@@ -111,3 +111,11 @@
 /* Right-to-left: text blocks take their direction from their own content, so business data written in
    French or English (names, product lines, generated sentences) keeps its punctuation and word order. */
 [dir='rtl'] :where(p, li, h1, h2, h3, h4, dt, dd, label, td, th, .truncate):not(.num) { unicode-bidi: plaintext; }
+
+/* Reports print as a clean document: no app chrome, white page, colours kept. */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  main#main { padding: 0 !important; max-width: none !important; }
+}

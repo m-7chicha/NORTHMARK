@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Dialog as BDialog } from '@base-ui/react/dialog';
 import {
-  Bell, BriefcaseBusiness, Building2, ChevronsLeft, ChevronsUpDown, CircleUser, Compass, Factory, FileText, FolderKanban, Gauge, Globe2, Handshake, LayoutGrid, Layers, LineChart, ListChecks, LogOut, Megaphone, Menu as MenuIcon,
+  Bell, BriefcaseBusiness, FileBarChart, Building2, ChevronsLeft, ChevronsUpDown, CircleUser, Compass, Factory, FileText, FolderKanban, Gauge, Globe2, Handshake, LayoutGrid, Layers, LineChart, ListChecks, LogOut, Megaphone, Menu as MenuIcon,
   MessagesSquare, Moon, Package, Plug, Receipt, Route, Scale, Search, Settings, ShieldAlert, ShieldCheck, ShoppingBag, SlidersHorizontal, Store, Sprout, Sun, Truck, Upload, Users, UsersRound, Wallet, X,
 } from 'lucide-react';
 import { api } from '../api';
@@ -15,6 +15,7 @@ import { useSession } from './session';
 import { SearchDialog } from './search';
 import { NotificationBell } from './notification-bell';
 import { UploadDialog } from './upload';
+import { ReportDialog } from './reports';
 
 type Profile = 'shop' | 'ecommerce' | 'sme';
 interface NavItem { to: string; label: string; labels?: Partial<Record<Profile, string>>; icon: ComponentType<{ className?: string }>; perm?: string; module?: string; badge?: 'approvals' | 'myTasks' | 'unread' | 'review' | 'opportunities' | 'risks'; end?: boolean }
@@ -76,7 +77,7 @@ const CONTEXT: [RegExp, string, string][] = [
   [/^\/strategies/, 'Insights', 'Strategies'], [/^\/execution/, 'Team', 'Approvals'], [/^\/work\/tasks/, 'Tasks', 'Task'],
   [/^\/work\/people/, 'Tasks', 'Team member'], [/^\/work\/warnings/, 'Tasks', 'Accountability notice'], [/^\/work/, 'Team', 'Tasks'],
   [/^\/integrations/, 'Settings', 'Connections'], [/^\/performance/, 'Insights', 'Performance'], [/^\/notifications/, 'Settings', 'Notifications'],
-  [/^\/ai\/jobs/, 'Administration', 'AI analysis'], [/^\/admin/, 'Settings', 'Administration'], [/^\/design/, 'Developers', 'Design system'],
+  [/^\/ai\/jobs/, 'Administration', 'AI analysis'], [/^\/admin/, 'Settings', 'Administration'], [/^\/design/, 'Developers', 'Design system'], [/^\/reports/, 'Reports', 'Report'],
 ];
 
 /** Count badges carry meaning by colour: red = risk, orange = waiting on you, green = upside, grey = info. */
@@ -161,7 +162,7 @@ function CompanySwitcher({ collapsed }: { collapsed: boolean }) {
 function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const t = useT();
   return (
-    <aside className={cn('sticky top-0 hidden h-dvh shrink-0 flex-col border-e border-nav-border bg-nav transition-[width] duration-200 ease-out-quint lg:flex', collapsed ? 'w-[68px]' : 'w-[248px]')}>
+    <aside className={cn('sticky top-0 hidden h-dvh shrink-0 flex-col print:!hidden border-e border-nav-border bg-nav transition-[width] duration-200 ease-out-quint lg:flex', collapsed ? 'w-[68px]' : 'w-[248px]')}>
       <div className={cn('flex h-14 items-center px-4', collapsed && 'justify-center px-0')}><Link to="/" className="rounded-md no-underline" aria-label={t('Overview')}><Logo collapsed={collapsed} /></Link></div>
       <div className={cn('px-3', collapsed && 'hidden')}><CompanySwitcher collapsed={collapsed} /></div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4"><NavList collapsed={collapsed} part="main" /></div>
@@ -224,6 +225,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobile, setMobile] = useState(false);
   const [search, setSearch] = useState(false);
   const [upload, setUpload] = useState(false);
+  const [report, setReport] = useState(false);
   const { groups, profile } = useNav();
   // Breadcrumb from the workspace navigation: "Group / Area", or "Area / Detail" on a detail page.
   const ctx = ((): [unknown, string, string] | undefined => {
@@ -248,7 +250,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Sidebar collapsed={!!prefs.sidebarCollapsed} onToggle={() => setPrefs({ sidebarCollapsed: !prefs.sidebarCollapsed })} />
       <MobileNav open={mobile} onOpenChange={setMobile} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface px-4 print:hidden sm:px-6">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobile(true)} aria-label={t('Open menu')}><MenuIcon /></Button>
           {ctx && <p className="hidden min-w-0 truncate text-[0.8125rem] sm:block"><span className="text-muted-foreground">{t(ctx[1])}</span><span className="mx-2 text-border-strong" aria-hidden>/</span><span className="font-semibold text-heading">{t(ctx[2])}</span></p>}
           <div className="ms-auto flex items-center gap-1.5">
@@ -256,6 +258,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Search className="size-4" aria-hidden />{t('Search')}<kbd className="ms-auto font-sans text-[0.6875rem]">Ctrl K</kbd>
             </button>
             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setSearch(true)} aria-label={t('Search')}><Search /></Button>
+            <Button variant="secondary" aria-label={t('Report')} onClick={() => setReport(true)}><FileBarChart /><span className="hidden sm:inline">{t('Report')}</span></Button>
             {can('intake:write') && <Button variant="primary" aria-label={t('Add files')} onClick={() => setUpload(true)}><Upload /><span className="hidden sm:inline">{t('Add files')}</span></Button>}
             <NotificationBell />
             <UserMenu />
@@ -271,6 +274,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <SearchDialog open={search} onOpenChange={setSearch} />
       <UploadDialog open={upload} onOpenChange={setUpload} />
+      {report && <ReportDialog open onOpenChange={setReport} />}
     </div>
   );
 }

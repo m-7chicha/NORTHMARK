@@ -11,6 +11,7 @@ import { AuthScreen, AcceptInvite, VerifyEmail } from './pages/auth';
 
 // Each page is its own chunk (heavy libraries such as charts load only where used).
 const Overview = lazy(() => import('./pages/overview'));
+const Reports = lazy(() => import('./pages/reports'));
 const Onboarding = lazy(() => import('./pages/onboarding'));
 const Profile = lazy(() => import('./pages/profile'));
 const Data = lazy(() => import('./pages/data'));
@@ -135,7 +136,8 @@ function WorkspaceRoutes() {
             <Route path="/work/warnings/:id" element={<WarningDetail />} />
             <Route path="/integrations" element={<Integrations />} />
             <Route path="/performance" element={<Performance />} />
-            <Route path="/notifications" element={<Navigate to="/" replace />} />
+            <Route path="/reports" element={<Reports />} />
+              <Route path="/notifications" element={<Navigate to="/" replace />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/ai/jobs/:id" element={<AiJob />} />
             <Route path="/design" element={<Catalog />} />

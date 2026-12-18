@@ -102,6 +102,10 @@ Astryx provides the interactive controls; `src/design-system/primitives.tsx` kee
 | `SignalStrip` | own (patterns) | the page's state in coloured counts |
 | `Section` | own (patterns) | `tone` + `count` put a signal mark and count chip on the title |
 
+## Reports
+
+Header button **Report** (next to Add files) opens a dialog: *Whole business* (key points only) or *One section* (a module, or one of its tabs), and a period. The report page (`/reports`) is print-ready and always reads in this order: **Decisions for you** (critical first, each with its action) → **Key figures** → *By area* (whole business only) → **Going well / Watch** → **Audit trail** (decisions recorded with who and when, data coverage, data sources and freshness). Sections come from the workspace's own modules, so shops, e-commerce and SME never see each other's reports. Definitions: `src/app/report-defs.ts`.
+
 ## Typography
 
 - Headings: Manrope SemiBold/Bold, −0.02em, navy. Page title 24px, section 16px, card 15px.
