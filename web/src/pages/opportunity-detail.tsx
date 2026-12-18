@@ -50,9 +50,9 @@ export default function OpportunityDetail() {
           <Card>
             <CardHeader title={t('Risks and what we assumed')} />
             <CardBody className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <div><p className="text-sm font-semibold">{t('Risks')}</p>{o.risks.length ? <ul className="mt-2 grid list-disc gap-1 ps-5 text-sm">{o.risks.map((x: string) => <li key={x}>{x}</li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">{t('None noted')}</p>}</div>
-              <div><p className="text-sm font-semibold">{t('Assumptions')}</p>{o.assumptions.length ? <ul className="mt-2 grid list-disc gap-1 ps-5 text-sm">{o.assumptions.map((x: string) => <li key={x}>{x}</li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">{t('None')}</p>}</div>
-              {o.data_limitations.length > 0 && <div className="sm:col-span-2"><p className="text-sm font-semibold">{t('Limits of the data')}</p><ul className="mt-2 grid list-disc gap-1 ps-5 text-sm text-muted-foreground">{o.data_limitations.map((x: string) => <li key={x}>{x}</li>)}</ul></div>}
+              <div><p className="text-sm font-semibold">{t('Risks')}</p>{o.risks?.length ? <ul className="mt-2 grid list-disc gap-1 ps-5 text-sm">{o.risks.map((x: string) => <li key={x}>{x}</li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">{t('None noted')}</p>}</div>
+              <div><p className="text-sm font-semibold">{t('Assumptions')}</p>{o.assumptions?.length ? <ul className="mt-2 grid list-disc gap-1 ps-5 text-sm">{o.assumptions.map((x: string) => <li key={x}>{x}</li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">{t('None')}</p>}</div>
+              {o.data_limitations?.length > 0 && <div className="sm:col-span-2"><p className="text-sm font-semibold">{t('Limits of the data')}</p><ul className="mt-2 grid list-disc gap-1 ps-5 text-sm text-muted-foreground">{o.data_limitations.map((x: string) => <li key={x}>{x}</li>)}</ul></div>}
             </CardBody>
           </Card>
         </div>
@@ -92,7 +92,7 @@ export default function OpportunityDetail() {
 
       <Section title={t('History')}>
         <Disclosure title={t('What happened to this opportunity')} defaultOpen={advanced}>
-          <ol className="grid gap-3">{o.history.map((h: any) => (
+          <ol className="grid gap-3">{(o.history ?? []).map((h: any) => (
             <li key={h.id} className="border-s-2 border-border ps-4 text-sm"><StatusBadge kind="opportunity" value={h.to_status} /> <span className="text-muted-foreground">{fmt.dateTime(h.created_at)}{h.actor_name && ` · ${h.actor_name}`}{h.note && ` · ${h.note}`}</span></li>
           ))}</ol>
           {advanced && <div className="mt-4"><p className="mb-2 text-sm font-semibold">{t('How it was ranked')}</p><Details items={Object.entries(o.score_breakdown).filter(([k]) => !['weights', 'period'].includes(k)).map(([k, v]) => [t(k), typeof v === 'object' ? JSON.stringify(v) : String(v)])} /></div>}

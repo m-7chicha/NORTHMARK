@@ -33,7 +33,7 @@ export default function Market() {
       {can('ai:run') && (
         <Card className="mb-8"><CardBody className="grid gap-4">
           <form className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); ask(); }}>
-            <Field label={t('What do you want to know about your market?')}><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Ask in plain words')} maxLength={300} /></Field>
+            <Field label={t('Research question')}><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('e.g. competitor prices')} maxLength={300} /></Field>
             <Button type="submit" variant="primary" size="lg" loading={busy} disabled={q.trim().length < 3}><Search />{t('Research')}</Button>
           </form>
           <div className="flex flex-wrap gap-2">{examples.map((x) => <button key={x} type="button" onClick={() => setQ(t(x))} className="min-h-9 cursor-pointer rounded-full border border-border px-3 text-[0.8125rem] text-muted-foreground hover:border-input hover:text-foreground">{t(x)}</button>)}</div>

@@ -26,7 +26,7 @@ function Brand({ children }: { children: ReactNode }) {
       <aside className="relative hidden overflow-hidden bg-navy p-12 text-[#F7F9FA] lg:flex lg:flex-col">
         <Logo tone="onDark" />
         <div className="relative mt-auto max-w-md">
-          <p className="font-heading text-[2.5rem] font-bold leading-[1.1] tracking-[-0.02em]">{t('Grow with clarity.')}</p>
+          <p className="font-heading text-[2.5rem] font-bold leading-[1.1] tracking-[-0.02em]">{t('Grow with clarity and evidence.')}</p>
           <ul className="mt-8 grid gap-3 text-sm text-[#CBD5E1]">
             {['Every figure from your own records', 'Risks in red, attention in orange, growth in green', 'Nothing runs without your approval'].map((s) => (
               <li key={s} className="flex gap-3"><span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#0D9488] text-white"><Check className="size-3.5" aria-hidden /></span>{t(s)}</li>

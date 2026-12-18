@@ -6,7 +6,7 @@ import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
-import { Alert, Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Switch, Tabs } from '../design-system/primitives';
+import { Alert, Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Switch, Tabs, Disclosure } from '../design-system/primitives';
 import { EmptyState, PageHeader } from '../design-system/patterns';
 import { daysAgoIso, PAYMENT_METHODS, RangeSwitch, Stat, today, useMoney, FigureRow } from './ops/kit';
 
@@ -66,7 +66,7 @@ export default function Expenses() {
                 : <EmptyState compact icon={<Wallet />} title={t('No expenses in this period')} description={t('Record rent, wages, utilities and other costs to see where the money goes.')} />}
             </CardBody></Card>
           </div>
-          <ul className="mt-4 grid list-disc gap-1 ps-5 text-xs text-muted-foreground">{s.notes.map((n: string) => <li key={n}>{t(n)}</li>)}</ul>
+          {s.notes?.length > 0 && <div className="mt-4"><Disclosure title={`${t('Notes')} (${s.notes.length})`}><ul className="grid list-disc gap-1 ps-5 text-xs text-muted-foreground">{s.notes.map((n: string) => <li key={n}>{t(n)}</li>)}</ul></Disclosure></div>}
         </>); })()}
       </>}
       {tab === 'expenses' && <DataTable stateKey="exp" columns={eCols} data={expenses.data ?? undefined} loading={expenses.loading} error={expenses.error} exportName="expenses" searchPlaceholder="Search expenses"

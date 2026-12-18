@@ -7,7 +7,7 @@ import { useSession } from '../app/session';
 import { cn } from '../design-system/cn';
 import { AiStatus } from '../app/ai-status';
 import { Alert, Badge, Button, buttonVariants, Card, CardBody, Details, Dialog, Disclosure, Field, Input, Skeleton } from '../design-system/primitives';
-import { EmptyState, PageHeader, Section, StatusBadge } from '../design-system/patterns';
+import { EmptyState, PageHeader, Section, StatusBadge, SignalStrip } from '../design-system/patterns';
 
 const CATS: [string, string, typeof Plug][] = [['pos', 'Till & POS', Store], ['ecommerce', 'Online store', ShoppingBag], ['social_ads', 'Social & ads', Megaphone], ['messaging', 'Messaging', MessageCircle], ['delivery', 'Delivery', Truck],
   ['payments', 'Bank & payments', CreditCard], ['accounting', 'Accounting', Calculator], ['crm', 'CRM', BookUser], ['team', 'Team & calendar', Users], ['files', 'Files & sheets', FileSpreadsheet]];
@@ -58,12 +58,12 @@ export default function Integrations() {
       {result && result !== 'connected' && <Alert tone="critical" className="mb-6" title={t('The connection did not complete')}>{t('See the details on the connection below and try again.')}</Alert>}
 
       {/* ── at a glance ── */}
-      {conns.data && <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Glance icon={<Plug />} label={t('Connected')} value={active.length - broken.length} hint={`${t('of')} ${active.length}`} />
-        <Glance icon={<RefreshCw />} label={t('Need attention')} value={broken.length} tone={broken.length ? 'warning' : 'success'} hint={broken.length ? t('Updates stopped') : t('All updating')} />
-        <Glance icon={<Zap />} label={t('Records brought in')} value={fmt.num(synced)} hint={t('without typing')} />
-        <Glance icon={<Clock />} label={t('Time saved')} value={`~${Math.max(1, Math.round(synced / 120))} h`} hint={t('per month, estimated')} />
-      </div>}
+      {conns.data && <SignalStrip className="mb-6" items={[
+        { tone: 'success', label: t('Connected'), count: active.length - broken.length },
+        { tone: 'critical', label: t('Need attention'), count: broken.length },
+        { tone: 'info', label: t('Records brought in'), count: synced, value: fmt.num(synced) },
+        { tone: 'info', label: t('Recommended for you'), count: recommended.length },
+      ]} />}
 
       {broken.map((c) => (
         <Alert key={c.id} tone={c.status === 'expired' ? 'warning' : 'critical'} className="mb-4" title={`${prov(c.provider_id)?.name ?? c.provider_id}: ${t(c.status === 'expired' ? 'sign in again to keep data updating' : 'updates stopped')}`}
@@ -77,10 +77,10 @@ export default function Integrations() {
           const d = prov(c.provider_id); const I = ICON[d?.category] ?? Plug;
           const ok = c.status === 'connected';
           return (
-            <Card key={c.id} className={cn(!ok && 'border-warning/50')}><CardBody className="grid gap-4">
-              <div className="flex flex-wrap items-start gap-3"><span className="grid size-11 place-items-center rounded-lg bg-primary-soft text-primary-text"><I className="size-5" aria-hidden /></span>
+            <Card key={c.id} tone={ok ? undefined : 'warning'}><CardBody className="grid gap-4">
+              <div className="flex flex-wrap items-start gap-3"><span className="grid size-9 place-items-center rounded-md bg-surface-secondary text-heading"><I className="size-5" aria-hidden /></span>
                 <div className="min-w-0 flex-1"><p className="font-semibold">{d?.name ?? c.provider_id}</p><p className="truncate text-sm text-muted-foreground">{c.external_account}</p></div><StatusBadge kind="connection" value={c.status} /></div>
-              <div className="grid grid-cols-3 gap-3 rounded-lg bg-surface-secondary px-3 py-2.5 text-sm">
+              <div className="grid grid-cols-3 gap-3 border-y border-border py-2.5 text-sm">
                 <div><p className="text-xs text-muted-foreground">{t('Brought in')}</p><p className="num font-semibold">{fmt.num(c.records_synced ?? 0)}</p></div>
                 <div><p className="text-xs text-muted-foreground">{t('Last update')}</p><p className="font-semibold">{c._new ? t('Just now') : fmt.dateTime(c.last_success_at)}</p></div>
                 <div><p className="text-xs text-muted-foreground">{t('Connection health')}</p><div className="mt-1.5 h-2 rounded-full bg-border"><div className={cn('h-2 rounded-full', (c.health ?? 0) >= 70 ? 'bg-success' : (c.health ?? 0) >= 40 ? 'bg-warning' : 'bg-critical')} style={{ width: `${c.health ?? 0}%` }} /></div></div>
@@ -97,13 +97,13 @@ export default function Integrations() {
         })}</div> : <EmptyState compact icon={<Plug />} title={t('Nothing connected yet')} description={t('Connecting is optional. You can always add information by dropping files instead.')} />}
       </Section>
 
-      {recommended.length > 0 && <Section title={<span className="inline-flex items-center gap-2"><Info className="size-4 text-primary-text" aria-hidden />{t('Recommended for you')}</span>} description={<span className="grid gap-1.5">{t('Picked from what your data shows. Each one removes manual work or fills a gap in your figures.')}<AiStatus loading={ai.loading} ok={!!ai.data} className="justify-self-start" /></span>}>
+      {recommended.length > 0 && <Section tone="success" title={t('Recommended for you')} description={<span className="grid gap-1.5">{t('Picked from what your data shows. Each one removes manual work or fills a gap in your figures.')}<AiStatus loading={ai.loading} ok={!!ai.data} className="justify-self-start" /></span>}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{recommended.slice(0, 4).map((d) => {
           const I = ICON[d.category] ?? Plug;
           return (
-            <Card key={d.id} className="border-primary/30"><CardBody className="flex h-full flex-col gap-3">
-              <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-primary text-primary-foreground"><I className="size-5" aria-hidden /></span><div className="min-w-0 flex-1"><p className="font-semibold">{t(d.name)}</p><p className="text-xs text-muted-foreground">{t('About')} {d.setupMinutes} {t('min to set up')}</p></div></div>
-              <p className="flex flex-1 gap-2 rounded-md bg-primary-soft px-3 py-2 text-sm"><Info className="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden /><span>{t(d.recommended)}</span></p>
+            <Card key={d.id} tone="success"><CardBody className="flex h-full flex-col gap-3">
+              <div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-md bg-surface-secondary text-heading"><I className="size-5" aria-hidden /></span><div className="min-w-0 flex-1"><p className="font-semibold">{t(d.name)}</p><p className="text-xs text-muted-foreground">{t('About')} {d.setupMinutes} {t('min to set up')}</p></div></div>
+              <p className="flex-1 text-sm text-foreground/85">{t(d.recommended)}</p>
               {can('integrations:manage') && <Button variant="primary" className="self-start" onClick={() => open(d)}>{t('Connect')} {t(d.name)}</Button>}
             </CardBody></Card>
           );
@@ -115,7 +115,7 @@ export default function Integrations() {
           <div className="relative max-w-sm"><Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden /><Input className="ps-9" placeholder={t('Search a platform')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('Search a platform')} /></div>
           <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('Category')}>
             {[['all', 'All', Plug] as const, ...CATS].map(([k, label, I]) => (
-              <button key={k} role="tab" aria-selected={cat === k} onClick={() => setCat(k)} className={cn('inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors', cat === k ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-surface hover:border-input')}><I className="size-3.5" aria-hidden />{t(label)}</button>
+              <button key={k} role="tab" aria-selected={cat === k} onClick={() => setCat(k)} className={cn('inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors', cat === k ? 'border-heading bg-heading text-white dark:text-navy' : 'border-border bg-surface hover:border-input')}><I className="size-3.5" aria-hidden />{t(label)}</button>
             ))}
           </div>
         </div>
@@ -123,7 +123,7 @@ export default function Integrations() {
           const I = ICON[d.category] ?? Plug; const on = connectedIds.has(d.id);
           return (
             <Card key={d.id} className="flex flex-col"><CardBody className="flex flex-1 flex-col gap-3">
-              <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-surface-secondary text-foreground"><I className="size-5" aria-hidden /></span><p className="min-w-0 flex-1 font-semibold">{t(d.name)}</p>{on && <Badge tone="success">{t('Connected')}</Badge>}</div>
+              <div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-md bg-surface-secondary text-heading"><I className="size-5" aria-hidden /></span><p className="min-w-0 flex-1 font-semibold">{t(d.name)}</p>{on && <Badge tone="success">{t('Connected')}</Badge>}</div>
               <p className="flex-1 text-sm text-muted-foreground">{t(d.blurb)}</p>
               <div className="flex flex-wrap gap-1.5">{d.dataTypes.map((x: string) => <Badge key={x} tone="neutral" icon={false}>{t(DATA[x] ?? x)}</Badge>)}</div>
               {d.authMethod === 'file_upload' ? <Link to="/data?tab=uploads" className={buttonVariants({ variant: 'secondary' }) + ' no-underline'}>{t('Upload files')}</Link>

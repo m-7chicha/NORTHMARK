@@ -11,7 +11,7 @@ import { AnswerView, EvidenceTag } from './ops/kit';
 
 interface Turn { q: string; jobId?: string; status: 'running' | 'done' | 'failed' | 'denied'; job?: any; error?: string }
 
-const TITLE: Record<string, string> = { shop: 'AI Shop Assistant', ecommerce: 'AI Marketing & Growth Assistant', sme: 'AI Business Assistant' };
+const TITLE: Record<string, string> = { shop: 'Assistant', ecommerce: 'Growth Assistant', sme: 'Assistant' };
 const INTRO: Record<string, string> = {
   shop: 'Ask about your shop in your own words. Answers come only from what you recorded — sales, stock, purchases, expenses — and say clearly what is missing.',
   ecommerce: 'Ask about orders, delivery, cash on delivery, campaigns and profit. The marketing, finance, operations, customer, product and supplier specialists work together; nothing is published or spent without your approval.',

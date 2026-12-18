@@ -201,8 +201,9 @@ export function FindingCard({ f, action, advanced }: { f: any; action?: ReactNod
           {f.period_start && <span className="num">{t('Period')}: {f.period_start} → {f.period_end}</span>}
           {f.confidence !== null && f.confidence !== undefined && <span className="num">{t('Confidence')}: {Math.round(f.confidence * 100)}%</span>}
         </div>
-        {f.limitations?.length > 0 && <p className="text-xs text-muted-foreground"><span className="font-medium text-foreground/80">{t('Limitations')}:</span> {f.limitations.join(' · ')}</p>}
-        {f.evidence?.length > 0 && <Disclosure title={`${t('Evidence')} (${f.evidence.length})`}><EvidenceList items={f.evidence} advanced={advanced} /></Disclosure>}
+        {(f.evidence?.length > 0 || f.limitations?.length > 0) && <Disclosure title={`${t('Evidence')} (${f.evidence?.length ?? 0})`}>
+          {f.limitations?.length > 0 && <p className="mb-3 text-xs text-muted-foreground"><span className="font-medium text-foreground/80">{t('Limitations')}:</span> {f.limitations.join(' · ')}</p>}
+          <EvidenceList items={f.evidence} advanced={advanced} /></Disclosure>}
       </div>
     </Card>
   );

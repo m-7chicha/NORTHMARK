@@ -1,6 +1,6 @@
 ---
 name: Northmark
-description: Universal SME Growth Intelligence Platform. Grow with clarity.
+description: Universal shop, e-commerce and SME Growth Intelligence Platform. Grow with clarity and evidence.
 colors:
   navy: "#0B192C"          # primary brand: logo ground, headings, dark theme field
   teal: "#0D9488"          # growth / action: active marks, icons, positive figures, chart series 1
@@ -65,9 +65,23 @@ Never use red, orange or green for decoration. Never use colour alone: badges ca
 - No AI personality: no "AI Business Assistant", sparkles, robots, chat-first layouts. The assistant is called "Assistant".
 - Empty states: what is missing + the one action. Long explanations only in advanced view.
 
+## Page anatomy (every page)
+
+1. **Header** — title (where am I), one line of facts in `meta`, actions on the right: **one** primary button; other actions in a `Menu asButton` ("More", "Record", "Adjust stock").
+2. **Signals** — `SignalStrip` when the page has states to watch. Tiles can be filters (`active`).
+3. **Figures** — `KpiCard` grid on overviews; on detail pages a single `FigureRow` (one surface, dividers) instead of separate stat boxes. `Stat`/`KpiCard` inside a `Card` render flat automatically: boxes never nest.
+4. **Work area** — the table or list the page exists for.
+5. **Everything else** — one `Disclosure` (trend, methodology, limits, notes, assumptions).
+
+Explanations use `Hint` (advanced view only). Header/section/card/disclosure descriptions are advanced-only too.
+
+## Tables
+
+Header row: 11px uppercase muted, no tint. Numeric columns `meta: { align: 'end' }` (tabular, right-aligned). Toolbar: search, basic filters, then quiet icon/ghost buttons (columns, export). Status = soft badge; only critical is solid.
+
 ## Shell (Meta Business Suite-style, lighter)
 
-- **Sidebar**: white, hairline border, 248px (68px collapsed). Logo, company card with the workspace accent dot (SME teal, Shop slate, E-commerce sky), grouped links. Active link: soft teal background, navy text, 3px teal bar, teal icon.
+- **Sidebar**: white, hairline border, 248px (68px collapsed). Logo, company card with the workspace accent dot (SME teal, Shop slate, E-commerce sky), grouped links: daily work first (My shop / Operations / Company + Departments), then Insights (Risk Center first), Team, and **Settings pinned to the bottom**. Labels are one or two words. Active link: soft teal background, navy text, 3px teal bar, teal icon.
 - **Nav counts are colour-coded**: Risk Center red, Approvals and file review orange, Opportunities green, tasks/notifications navy.
 - **Header**: white, 56px: breadcrumb (group / page), search, primary "Add files", notifications, account.
 - **Content**: canvas `#F7F9FA`, max 1320px, 24–32px gutters.
