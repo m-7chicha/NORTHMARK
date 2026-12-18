@@ -87,7 +87,7 @@ function InsightBody({ id, canGoBack, onBack, onFocus }: { id: string; canGoBack
             {r.metrics.map(([label, value, tn]: [string, string, string?]) => (
               <div key={label} className="min-w-0 rounded-lg border border-border bg-surface px-4 py-3">
                 <p className="text-[0.8125rem] text-muted-foreground">{t(label)}</p>
-                <p className={cn('num mt-0.5 truncate font-heading text-lg font-bold', tn && `text-${tn}-text`)}>{value}</p>
+                <p className={cn('num mt-0.5 truncate font-heading text-lg font-bold', tn && `text-${tn}-text`)}><bdi dir="auto">{value}</bdi></p>
               </div>
             ))}
           </div>
@@ -162,7 +162,7 @@ function SimilarCard({ s, onOpen }: { s: any; onOpen: (id: string) => void }) {
     <div className="grid gap-2 rounded-lg border border-border bg-surface p-3.5">
       <div className="flex items-center gap-3">
         <span className="num grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary-text">{Math.round(s.score * 100)}%</span>
-        <div className="min-w-0 flex-1"><p className="truncate font-semibold">{s.name}</p><p className="text-xs text-muted-foreground">{t(SEG[s.segment] ?? '')}{s.city ? ` · ${s.city}` : ''} · <span className="num">{money.num(s.total_spent)}</span> DZD</p></div>
+        <div className="min-w-0 flex-1"><p className="truncate font-semibold">{s.name}</p><p className="text-xs text-muted-foreground">{t(SEG[s.segment] ?? '')}{s.city ? ` · ${s.city}` : ''} · <bdi dir="ltr" className="num">{money.num(s.total_spent)} DZD</bdi></p></div>
         <Button size="sm" variant="ghost" onClick={() => onOpen(s.id)} aria-label={`${t('Open')} ${s.name}`}><ArrowRight /></Button>
       </div>
       <div className="flex flex-wrap gap-1.5">{s.reasons.map((x: string) => <span key={x} className="rounded-full bg-primary-soft px-2 py-0.5 text-xs text-primary-text">{t(x.split(': ')[1])}</span>)}</div>
@@ -305,7 +305,7 @@ function SimilarityGraph({ graph, selected, onSelect, onOpen }: { graph: { nodes
                   : <circle r={r} fill={n.type === 'self' ? 'url(#ci-self)' : SEG_COLOR[n.segment ?? ''] ?? 'var(--chart-5)'} stroke={isSel ? 'var(--foreground)' : 'var(--surface)'} strokeWidth={isSel ? 3 : 2} />}
                 {n.type === 'self' && <circle r={r + 7} fill="none" stroke="var(--primary)" strokeOpacity={0.35} strokeWidth={2} className="animate-pulse" />}
                 <text y={r + (n.type === 'trait' ? 13 : 15)} textAnchor="middle" className={cn(n.type === 'trait' ? 'fill-muted-foreground text-[10.5px]' : 'fill-foreground text-[12px] font-semibold', n.type === 'self' && 'text-[13.5px] font-bold')}
-                  style={{ paintOrder: 'stroke', stroke: 'var(--surface-secondary)', strokeWidth: 4, strokeLinejoin: 'round' }}>{n.label.length > 26 ? n.label.slice(0, 24) + '…' : n.label}</text>
+                  style={{ paintOrder: 'stroke', stroke: 'var(--surface-secondary)', strokeWidth: 4, strokeLinejoin: 'round' }}>{((x) => (x.length > 26 ? x.slice(0, 24) + '…' : x))(n.type === 'trait' ? t(n.label) : n.label)}</text>
               </g>
             );
           })}

@@ -12,7 +12,7 @@ import { Button, Dialog, Field, Input, Select, Skeleton, Tabs, Textarea } from '
 import { EmptyState, GrowthPath, PageHeader, StatusBadge } from '../design-system/patterns';
 import { growthStage } from '../design-system/status';
 
-export const KPIS = [['revenue', 'Revenue'], ['transactions', 'Number of sales'], ['avg_order_value', 'Average sale'], ['active_customers', 'Active customers'], ['repeat_rate', 'Repeat customers'], ['gross_margin_pct', 'Gross margin'], ['expenses', 'Expenses']];
+export const KPIS = [['revenue', 'Revenue'], ['transactions', 'Number of sales'], ['avg_order_value', 'Average sale'], ['active_customers', 'Active customers'], ['repeat_rate', 'Repeat customers'], ['gross_margin_pct', 'Gross margin'], ['expenses', 'Expenses'], ['delivery_rate_pct', 'Delivery rate'], ['collected_cash', 'Cash collected']];
 const schema = z.object({ title: z.string().trim().min(3, 'Give the plan a short name'), objective: z.string().trim().min(3, 'Describe what you want to achieve'), kpiKey: z.string(), budget: z.string().optional(), startDate: z.string().optional(), endDate: z.string().optional() });
 
 export default function Strategies() {

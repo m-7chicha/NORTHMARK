@@ -1,5 +1,6 @@
 import { APP_UI } from './translations-app';
 import { NICHE_UI } from './translations-niche';
+import { SETTINGS_UI } from './translations-settings';
 // English UI string → [French, Arabic]. Keys are the exact English text used in components.
 // Untranslated strings fall back to English. Business data (names, AI text) is never translated.
 export const UI: Record<string, [string, string]> = {
@@ -148,3 +149,4 @@ export const UI: Record<string, [string, string]> = {
 };
 for (const [k, v] of Object.entries(APP_UI)) UI[k] ??= v;
 for (const [k, v] of Object.entries(NICHE_UI)) UI[k] ??= v;
+for (const [k, v] of Object.entries(SETTINGS_UI)) UI[k] ??= v;

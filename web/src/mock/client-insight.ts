@@ -3,7 +3,13 @@
  * and a similarity graph of comparable clients with the shared traits that explain the link.
  * Similarity is a weighted overlap of traits derived from each client's (synthetic) history.
  */
-import { iso, ymd, type ProfileId } from './personas';
+import { iso, type ProfileId } from './personas';
+import { UI } from '../translations';
+
+/** The window's sentences are written in the viewer's language (names and numbers stay as they are). */
+const lng = (): 'en' | 'fr' | 'ar' => { try { const l = JSON.parse(localStorage.getItem('sgi.prefs') ?? '{}').locale; return l === 'fr' || l === 'ar' ? l : 'en'; } catch { return 'en'; } };
+const L = (en: string, fr: string, ar: string) => ({ en, fr, ar })[lng()];
+const tw = (s: string) => (lng() === 'en' ? s : UI[s]?.[lng() === 'fr' ? 0 : 1] ?? s);
 
 const h = (s: string) => { let x = 2166136261; for (const ch of s) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return Math.abs(x); };
 const pickBy = <T,>(key: string, a: T[]) => a[h(key) % a.length];
@@ -95,9 +101,9 @@ export function clientInsight(p: ProfileId, D: any, id: string) {
 
 function lessonFor(p: ProfileId, x: any, shared: Trait[]) {
   const g = new Set(shared.map((t) => t.group));
-  if (p === 'shop') return x.segment === 'loyal' ? `${x.name} became a regular with the same habits — what worked for them can work here.` : g.has('Favourite aisle') ? 'Same favourite aisle: a bundle offer would reach both.' : 'Similar habits; worth the same treatment.';
-  if (p === 'ecommerce') return shared.some((t) => t.label === 'Often refuses delivery') ? 'Also refuses deliveries — confirm by phone before shipping.' : x.segment === 'loyal' ? `${x.name} reordered ${x.purchases} times; a follow-up offer brought them back.` : 'Same audience — a lookalike ad can target both.';
-  return shared.some((t) => t.label.startsWith('Pays late')) ? 'Same late-payment habit: invoice earlier and follow up at day 25.' : g.has('Sector') ? `Same sector: a reference from ${x.name} can help win or keep this client.` : 'Comparable account; same service package fits.';
+  if (p === 'shop') return x.segment === 'loyal' ? L(`${x.name} became a regular with the same habits — what worked for them can work here.`, `${x.name} est devenu(e) un(e) habitué(e) avec les mêmes habitudes — ce qui a marché peut marcher ici.`, `أصبح ${x.name} زبونًا دائمًا بنفس العادات — ما نجح معه قد ينجح هنا.`) : g.has('Favourite aisle') ? L('Same favourite aisle: a bundle offer would reach both.', 'Même rayon préféré : une offre groupée toucherait les deux.', 'نفس الرف المفضل: عرض مجمّع يصل إلى الاثنين.') : L('Similar habits; worth the same treatment.', 'Habitudes proches ; à traiter de la même façon.', 'عادات متشابهة؛ تستحق نفس المعاملة.');
+  if (p === 'ecommerce') return shared.some((t) => t.label === 'Often refuses delivery') ? L('Also refuses deliveries — confirm by phone before shipping.', 'Refuse aussi des livraisons — confirmez par téléphone avant d’expédier.', 'يرفض الاستلام أيضًا — أكّد بالهاتف قبل الشحن.') : x.segment === 'loyal' ? L(`${x.name} reordered ${x.purchases} times; a follow-up offer brought them back.`, `${x.name} a recommandé ${x.purchases} fois ; une offre de relance l’a fait revenir.`, `أعاد ${x.name} الطلب ${x.purchases} مرات؛ عرض متابعة أعاده.`) : L('Same audience — a lookalike ad can target both.', 'Même audience — une publicité similaire peut cibler les deux.', 'نفس الجمهور — إعلان مشابه يمكنه استهداف الاثنين.');
+  return shared.some((t) => t.label.startsWith('Pays late')) ? L('Same late-payment habit: invoice earlier and follow up at day 25.', 'Même habitude de retard : facturez plus tôt et relancez au 25e jour.', 'نفس عادة التأخر في الدفع: أصدر الفاتورة مبكرًا وتابع في اليوم 25.') : g.has('Sector') ? L(`Same sector: a reference from ${x.name} can help win or keep this client.`, `Même secteur : une référence de ${x.name} peut aider à gagner ou garder ce client.`, `نفس القطاع: توصية من ${x.name} قد تساعد في كسب هذا العميل أو الحفاظ عليه.`) : L('Comparable account; same service package fits.', 'Compte comparable ; la même offre de service convient.', 'حساب مشابه؛ نفس باقة الخدمات تناسبه.');
 }
 
 function relation(p: ProfileId, c: any, D: any, tr: Trait[]) {
@@ -110,15 +116,15 @@ function relation(p: ProfileId, c: any, D: any, tr: Trait[]) {
     const score = Math.min(96, 40 + (c.purchases ?? 0) * 6 - (daysSince && daysSince > 30 ? 20 : 0) - (credit > 4000 ? 8 : 0));
     return {
       headline: c.segment === 'loyal' ? 'A regular of your shop' : c.segment === 'returning' ? 'Comes back from time to time' : 'Occasional visitor',
-      summary: `${c.name} visited ${c.purchases} times and spent ${fmtN(c.total_spent)} DZD. Average basket ${fmtN(c.avg_purchase ?? 0)} DZD against 420 DZD for an average walk-in sale.`,
+      summary: L(`${c.name} visited ${c.purchases} times and spent ${fmtN(c.total_spent)} DZD. Average basket ${fmtN(c.avg_purchase ?? 0)} DZD against 420 DZD for an average walk-in sale.`, `${c.name} est venu(e) ${c.purchases} fois et a dépensé ${fmtN(c.total_spent)} DZD. Panier moyen ${fmtN(c.avg_purchase ?? 0)} DZD contre 420 DZD pour une vente de passage.`, `زار ${c.name} المحل ${c.purchases} مرات وأنفق ${fmtN(c.total_spent)} دج. متوسط السلة ${fmtN(c.avg_purchase ?? 0)} دج مقابل 420 دج لزبون عابر.`),
       metrics: [['Visits', String(c.purchases)], ['Total spent', `${fmtN(c.total_spent)} DZD`], ['Average basket', `${fmtN(c.avg_purchase ?? 0)} DZD`, (c.avg_purchase ?? 0) > 420 ? 'success' : undefined], ['Owes you (carnet)', credit ? `${fmtN(credit)} DZD` : 'Nothing', credit > 4000 ? 'warning' : undefined]],
       ties: [['Favourite aisle', trait('Favourite aisle')], ['Usually comes', trait('Visit time')], ['Lives', trait('Lives')], ['Pays', trait('Payment')]],
       products: fav.map((i, k) => ({ name: i.name, share: [38, 26, 18, 12][k] })),
-      health: { score, label: score >= 70 ? 'Strong' : score >= 45 ? 'Steady' : 'Slipping', drivers: [daysSince !== null && daysSince > 30 ? `Not seen for ${daysSince} days` : 'Seen recently', credit > 4000 ? 'Credit above your 4,000 DZD comfort limit' : 'Credit under control', (c.purchases ?? 0) >= 4 ? 'Comes regularly' : 'Few visits so far'] },
+      health: { score, label: score >= 70 ? 'Strong' : score >= 45 ? 'Steady' : 'Slipping', drivers: [daysSince !== null && daysSince > 30 ? L(`Not seen for ${daysSince} days`, `Pas vu(e) depuis ${daysSince} jours`, `لم يأتِ منذ ${daysSince} يومًا`) : 'Seen recently', credit > 4000 ? 'Credit above your 4,000 DZD comfort limit' : 'Credit under control', (c.purchases ?? 0) >= 4 ? 'Comes regularly' : 'Few visits so far'] },
       next: credit > 4000 ? { title: 'Settle the carnet gently on the next visit', why: 'The balance is above what you usually allow; regular customers settle more easily when asked early.' }
         : daysSince !== null && daysSince > 30 ? { title: 'Say hello — they have not come for a month', why: 'Regulars who skip a month often moved to another shop. A small welcome-back gesture works.' }
-        : { title: `Offer a ${trait('Favourite aisle').toLowerCase()} bundle`, why: 'They already buy these products separately; a bundle raises the basket without discounting everything.' },
-      timeline: Array.from({ length: Math.min(5, c.purchases ?? 0) }, (_, i) => ({ date: iso(i * 6 + (h(c.id) % 4)), text: `Purchase · ${fmtN(Math.round((c.avg_purchase ?? 600) * (0.7 + (i % 3) * 0.25)))} DZD`, kind: 'sale' })),
+        : { title: L(`Offer a ${trait('Favourite aisle').toLowerCase()} bundle`, `Proposer un lot « ${tw(trait('Favourite aisle')).toLowerCase()} »`, `اقترح عرضًا مجمّعًا من ${tw(trait('Favourite aisle'))}`), why: 'They already buy these products separately; a bundle raises the basket without discounting everything.' },
+      timeline: Array.from({ length: Math.min(5, c.purchases ?? 0) }, (_, i) => ({ date: iso(i * 6 + (h(c.id) % 4)), text: `${L('Purchase', 'Achat', 'شراء')} · ${fmtN(Math.round((c.avg_purchase ?? 600) * (0.7 + (i % 3) * 0.25)))} DZD`, kind: 'sale' })),
     };
   }
   if (p === 'ecommerce') {
@@ -130,13 +136,13 @@ function relation(p: ProfileId, c: any, D: any, tr: Trait[]) {
     const score = Math.min(95, 35 + delivered.length * 9 - failed.length * 12);
     return {
       headline: failed.length >= 2 ? 'Orders often, but deliveries fail' : delivered.length >= 3 ? 'A repeat online customer' : 'A recent online customer',
-      summary: `${orders.length} orders, ${delivered.length} delivered (${fmtN(value)} DZD). Came from ${trait('Came from')}, ships to ${c.region}.`,
+      summary: L(`${orders.length} orders, ${delivered.length} delivered (${fmtN(value)} DZD). Came from ${trait('Came from')}, ships to ${c.region}.`, `${orders.length} commandes, ${delivered.length} livrées (${fmtN(value)} DZD). Venu(e) via ${tw(trait('Came from'))}, livré(e) à ${c.region}.`, `${orders.length} طلبات، ${delivered.length} مُسلّمة (${fmtN(value)} دج). جاء عن طريق ${tw(trait('Came from'))}، والتوصيل إلى ${c.region}.`),
       metrics: [['Orders', String(orders.length)], ['Delivered', rate === null ? '—' : `${rate}%`, rate !== null && rate < 70 ? 'critical' : 'success'], ['Delivered value', `${fmtN(value)} DZD`], ['Failed / returned', String(failed.length), failed.length >= 2 ? 'warning' : undefined]],
       ties: [['Came from', trait('Came from')], ['Likes', trait('Likes')], ['Ships to', c.region], ['Pays', trait('Pays')]],
       products: [...new Map(orders.map((o: any) => [o._product?.name, o])).keys()].filter(Boolean).slice(0, 4).map((name, k) => ({ name, share: [45, 30, 15, 10][k] })),
-      health: { score, label: score >= 70 ? 'Valuable' : score >= 45 ? 'Promising' : 'Risky', drivers: [failed.length >= 2 ? `${failed.length} failed deliveries cost you about ${fmtN(failed.length * 450)} DZD in shipping` : 'Accepts deliveries', delivered.length >= 3 ? 'Reorders without ads' : 'Still needs ads to come back', `${c.region}: ${c.region === 'Constantine' ? 'high' : 'normal'} delivery failure area`] },
+      health: { score, label: score >= 70 ? 'Valuable' : score >= 45 ? 'Promising' : 'Risky', drivers: [failed.length >= 2 ? L(`${failed.length} failed deliveries cost you about ${fmtN(failed.length * 450)} DZD in shipping`, `${failed.length} livraisons échouées vous ont coûté environ ${fmtN(failed.length * 450)} DZD de transport`, `${failed.length} توصيلات فاشلة كلّفتك حوالي ${fmtN(failed.length * 450)} دج شحنًا`) : 'Accepts deliveries', delivered.length >= 3 ? 'Reorders without ads' : 'Still needs ads to come back', L(`${c.region}: ${c.region === 'Constantine' ? 'high' : 'normal'} delivery failure area`, `${c.region} : zone à taux d’échec de livraison ${c.region === 'Constantine' ? 'élevé' : 'normal'}`, `${c.region}: منطقة نسبة فشل التوصيل فيها ${c.region === 'Constantine' ? 'مرتفعة' : 'عادية'}`)] },
       next: failed.length >= 2 ? { title: 'Confirm by phone or ask for a deposit next time', why: 'Two or more refused parcels. Confirming first protects shipping costs — this is about the order, not a judgement of the customer.' }
-        : { title: `Send a WhatsApp offer on ${trait('Likes').toLowerCase()} products`, why: 'Repeat buyers who get a personal message reorder without paying for ads again.' },
+        : { title: L(`Send a WhatsApp offer on ${trait('Likes').toLowerCase()} products`, `Envoyer une offre WhatsApp sur les produits ${tw(trait('Likes')).toLowerCase()}`, `أرسل عرضًا عبر واتساب على منتجات ${tw(trait('Likes'))}`), why: 'Repeat buyers who get a personal message reorder without paying for ads again.' },
       timeline: orders.slice(0, 5).map((o: any) => ({ date: o.ordered_at, text: `${o.external_ref} · ${o._product?.name ?? ''} · ${o.status}`, kind: o.status })),
     };
   }
@@ -150,18 +156,18 @@ function relation(p: ProfileId, c: any, D: any, tr: Trait[]) {
   const score = Math.min(95, 50 + contracts.length * 10 + projects.length * 5 - overdue.length * 6 - (trait('Pays').startsWith('Pays late') ? 10 : 0));
   return {
     headline: share && share > 15 ? 'One of your key accounts' : contracts.length ? 'A contract client' : 'A project client',
-    summary: `${trait('Sector')} client in ${c.city}. ${share ? `Brings ${share}% of your revenue. ` : ''}${contracts.length} contract(s), ${projects.length} project(s), ${open.length} open invoice(s).`,
+    summary: L(`${trait('Sector')} client in ${c.city}. ${share ? `Brings ${share}% of your revenue. ` : ''}${contracts.length} contract(s), ${projects.length} project(s), ${open.length} open invoice(s).`, `Client du secteur ${tw(trait('Sector')).toLowerCase()} à ${c.city}. ${share ? `Représente ${share} % de votre chiffre d’affaires. ` : ''}${contracts.length} contrat(s), ${projects.length} projet(s), ${open.length} facture(s) ouverte(s).`, `عميل من قطاع ${tw(trait('Sector'))} في ${c.city}. ${share ? `يمثل ${share}% من إيراداتك. ` : ''}${contracts.length} عقد، ${projects.length} مشروع، ${open.length} فاتورة مفتوحة.`),
     metrics: [['Revenue (6 months)', `${fmtN(c.total_spent)} DZD`], ['Share of revenue', share ? `${share}%` : '< 2%', share && share > 20 ? 'warning' : undefined], ['Open invoices', `${fmtN(open.reduce((a: number, x: any) => a + x.amount - x.paid_amount, 0))} DZD`, overdue.length ? 'critical' : undefined], ['Renewal', renewal ? ymdLabel(renewal) : 'No contract to renew']],
     ties: [['Sector', trait('Sector')], ['Buys', trait('Buys')], ['Relationship', trait('Relationship')], ['Pays', trait('Pays')]],
     products: [...contracts.map((x: any) => x.title), ...projects.map((x: any) => x.name)].slice(0, 4).map((name, k) => ({ name, share: [50, 25, 15, 10][k] })),
-    health: { score, label: score >= 70 ? 'Healthy' : score >= 45 ? 'Watch' : 'At risk', drivers: [overdue.length ? `${overdue.length} overdue invoice(s)` : 'No overdue invoices', renewal ? `Renewal on ${ymdLabel(renewal)}` : 'No recurring contract yet', share && share > 20 ? 'High dependency: losing them would hurt' : 'Healthy share of revenue'] },
+    health: { score, label: score >= 70 ? 'Healthy' : score >= 45 ? 'Watch' : 'At risk', drivers: [overdue.length ? L(`${overdue.length} overdue invoice(s)`, `${overdue.length} facture(s) en retard`, `${overdue.length} فاتورة متأخرة`) : 'No overdue invoices', renewal ? L(`Renewal on ${ymdLabel(renewal)}`, `Renouvellement le ${ymdLabel(renewal)}`, `التجديد في ${ymdLabel(renewal)}`) : 'No recurring contract yet', share && share > 20 ? 'High dependency: losing them would hurt' : 'Healthy share of revenue'] },
     next: renewal ? { title: 'Start the renewal conversation now', why: 'Renewals agreed 30+ days early are rarely lost. Bring the year’s intervention report as proof of value.' }
       : overdue.length ? { title: 'Call the finance contact about overdue invoices', why: 'A call before day 45 recovers most late invoices without hurting the relationship.' }
-      : { title: `Propose a ${trait('Buys').toLowerCase()} maintenance contract`, why: 'Similar clients moved from one-off projects to recurring contracts within a year.' },
+      : { title: L(`Propose a ${trait('Buys').toLowerCase()} maintenance contract`, `Proposer un contrat d’entretien (${tw(trait('Buys')).toLowerCase()})`, `اقترح عقد صيانة (${tw(trait('Buys'))})`), why: 'Similar clients moved from one-off projects to recurring contracts within a year.' },
     contacts: [{ name: pickBy(c.id + 'n', ['M. Bensalem', 'Mme Haddad', 'M. Cherif', 'Mme Boudiaf']), role: 'Decision maker' }, { name: pickBy(c.id + 'f', ['Mme Larbi', 'M. Saadi', 'Mme Khelifi']), role: 'Finance / payments' }],
-    timeline: [...invoices.slice(0, 3).map((x: any) => ({ date: x.issued_on, text: `${x.number} · ${fmtN(x.amount)} DZD · ${x.status === 'paid' ? 'paid' : x.days_overdue > 0 ? `${x.days_overdue} days late` : 'not yet due'}`, kind: x.status })),
-      ...projects.slice(0, 2).map((x: any) => ({ date: x.starts_on, text: `Project: ${x.name}`, kind: 'project' }))].sort((a, b) => String(b.date).localeCompare(String(a.date))),
+    timeline: [...invoices.slice(0, 3).map((x: any) => ({ date: x.issued_on, text: `${x.number} · ${fmtN(x.amount)} DZD · ${x.status === 'paid' ? L('paid', 'payée', 'مدفوعة') : x.days_overdue > 0 ? L(`${x.days_overdue} days late`, `${x.days_overdue} jours de retard`, `متأخرة ${x.days_overdue} يومًا`) : L('not yet due', 'pas encore échue', 'لم يحن أجلها')}`, kind: x.status })),
+      ...projects.slice(0, 2).map((x: any) => ({ date: x.starts_on, text: `${L('Project', 'Projet', 'مشروع')}: ${x.name}`, kind: 'project' }))].sort((a, b) => String(b.date).localeCompare(String(a.date))),
   };
 }
 const fmtN = (n: number) => Math.round(n).toLocaleString('fr-FR').replace(/ /g, ' ');
-const ymdLabel = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const ymdLabel = (d: string) => new Date(d).toLocaleDateString(({ en: 'en-GB', fr: 'fr-FR', ar: 'ar-DZ' })[lng()], { day: 'numeric', month: 'short', year: 'numeric' });

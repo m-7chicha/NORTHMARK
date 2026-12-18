@@ -308,7 +308,7 @@ const ADVICE = new Map<string, Promise<any>>();
 export function aiAdvice(p: ProfileId, path: string, D: any): Promise<any> | undefined {
   const seg = path.split('/').filter(Boolean);
   if (seg[0] !== 'ai' || seg[1] !== 'advice') return undefined;
-  const key = `${p}:${path}`;
+  const key = `${p}:${path}:${(() => { try { return JSON.parse(localStorage.getItem('sgi.prefs') ?? '{}').locale ?? 'en'; } catch { return 'en'; } })()}`; // AI text is written in the viewer's language
   if (!ADVICE.has(key)) {
     const run = async () => {
       if (seg[2] === 'files') return AI.filesAdvice(p, files(p).map((f) => ({ name: f.original_name, status: f.status, area: f.domain, rows: f.record_count, added: f.created_at.slice(0, 10) })), dataInsights(p).coverage, LINKS[p]);
