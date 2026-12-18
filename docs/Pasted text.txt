@@ -1,0 +1,307 @@
+IGNITE 3 — SME Growth Intelligence Platform
+
+Detailed Product Scope: Physical Shop Workspace & E-commerce Workspace
+
+1. Product Vision and Overall Architecture
+
+The project is a Universal SME Growth Intelligence Platform designed to help small and medium-sized businesses understand their performance, manage their activities, identify problems and growth opportunities, make better decisions, and improve profitability. The objective is not to create another website builder, online-store platform, or conventional management software. We are focusing specifically on business growth intelligence and execution. The platform will have three business profiles selected during onboarding: General SME Workspace, Physical Shop Workspace, and E-commerce Workspace. Each profile will provide a tailored experience, with its own interface, modules, KPIs, workflows, and AI-specialist configurations. However, all three profiles will operate on the same platform and share the same central AI intelligence engine, authentication system, data-processing infrastructure, permissions, subscription system, and AI orchestration layer. This means we are developing one integrated product with different business-specific workspaces, not three separate applications. The General SME Workspace remains the universal foundation, while the Physical Shop and E-commerce workspaces extend it with more specialized operational and analytical capabilities.
+
+⸻
+
+2. Physical Shop Workspace
+
+Objective: Provide traditional physical shops with a simple digital management and business-growth solution, particularly for shop owners who currently manage their activities manually, rely heavily on cash transactions, or do not use advanced point-of-sale systems. The experience must be extremely simple and practical for everyday use. We should not force shopkeepers to adopt complicated software or enter large amounts of information. They should be able to record essential activities manually, import existing documents, upload different file formats, and communicate directly with the AI assistant using natural language. The AI should progressively build an understanding of the shop from the information provided and transform basic operational data into useful recommendations.
+
+Physical Shop Workspace — Main Modules
+
+Module	Main functionalities	AI capabilities and business value
+1. Shop Dashboard	A simple overview of daily, weekly, and monthly activity. Display recorded sales, estimated revenue, expenses, purchases, stock alerts, best-selling products, and business trends.	Identify important changes, highlight problems, summarize business performance, and explain what requires the owner’s attention.
+2. Sales Management	Record daily sales manually, register individual transactions when needed, track quantities sold, selling prices, discounts, payment methods, and sales history. Allow bulk import through Excel or other supported files.	Analyze sales trends, identify peak periods, detect unusual changes, compare products, and identify opportunities to increase revenue.
+3. Products & Stock Management	Create and manage a product catalogue containing product names, categories, purchase prices, selling prices, quantities, and stock movements. Record incoming stock, outgoing stock, adjustments, and inventory counts.	Identify low-stock products, slow-moving products, best sellers, potential stock shortages, and products with weak margins. Suggest replenishment priorities based on historical demand and available information.
+4. Customer Management	Maintain basic customer profiles, contact information when provided, purchase history, preferences, and transaction records. Allow simple customer registration without making it compulsory for every sale.	Identify recurring customers, customer purchasing patterns, valuable customer segments, and opportunities to improve retention and repeat purchases.
+5. Suppliers & Purchases	Store supplier information, contact details, products supplied, purchase history, purchase prices, quantities, payment records, and expected deliveries.	Compare supplier prices, identify purchasing patterns, highlight possible cost increases, and suggest purchasing decisions based on sales and stock information.
+6. Expenses & Financial Overview	Record operating expenses, product purchasing costs, rent, salaries, utilities, and other expenses. Track cash movements and other payment methods where the information is available.	Estimate gross margins and business profitability, identify increasing expenses, compare revenue against costs, and explain where the shop may be losing profitability.
+7. AI Business Assistant	A conversational assistant accessible throughout the workspace. The shopkeeper can ask questions, upload documents, provide information, and request explanations or recommendations.	Understand the shop’s data and answer questions such as: Which products sell best? What should I reorder? Why did sales decrease? Which products have weak margins? What should I improve this week?
+
+Simple Data Input and Document Intelligence
+
+The Physical Shop Workspace must support multiple ways of collecting business information because many traditional shops do not have structured digital records. The owner should be able to:
+
+* Enter daily sales, expenses, purchases, and stock movements manually through simple forms.
+* Upload Excel and CSV files containing sales, stock, product, or financial information.
+* Upload PDFs, invoices, receipts, supplier documents, and other supported business files.
+* Upload photographs or scanned documents where supported, allowing document extraction and structured data conversion.
+* Import existing spreadsheets instead of entering the same information again.
+* Communicate with the AI assistant in natural language and ask questions about uploaded or recorded information.
+* Correct extracted information before it is saved to the business database.
+
+The system should use document-processing and data-extraction capabilities to identify relevant information, organize it into structured records, and connect it to the correct business modules. The AI must distinguish between confirmed figures, extracted information that needs verification, estimates, and missing data. It must never invent sales, expenses, inventory quantities, or profits.
+
+Example Physical Shop AI Use Cases
+
+Situation	AI analysis	Possible recommendation
+A product is selling quickly.	Compare its sales velocity with available stock and previous demand.	Recommend checking stock and planning a replenishment purchase.
+A product has remained in stock for a long time.	Identify slow-moving inventory and its financial impact.	Suggest reviewing its price, visibility, or promotional strategy.
+Revenue is increasing but profitability is decreasing.	Compare sales prices, purchasing costs, discounts, and recorded expenses.	Identify the likely causes and suggest ways to improve margins.
+A supplier increases prices.	Compare historical purchasing prices and available supplier offers.	Highlight the cost difference and suggest evaluating alternatives.
+Sales decrease during a particular period.	Compare daily, weekly, and monthly sales patterns.	Identify possible causes and suggest actions to investigate or improve sales.
+Certain products are frequently purchased together.	Analyze available transaction-level sales records.	Suggest product bundles or complementary-product promotions.
+
+Important design principle: The shop owner should not need to understand data analytics, accounting, or AI. The interface should remain simple, while the intelligence engine handles the complex analysis in the background. Manual-first operation is the priority, with the possibility of adding POS integrations and more advanced data connections later.
+
+⸻
+
+3. E-commerce Workspace
+
+Objective: Provide e-commerce businesses with an integrated management and growth-intelligence environment that connects their commercial operations, financial performance, customers, suppliers, delivery activities, and marketing channels. Unlike the Physical Shop Workspace, which prioritizes simple manual management, the E-commerce Workspace must handle the more complex workflow of an online business: orders arriving from different channels, product inventory, supplier purchases, customer information, delivery companies, cash-on-delivery reconciliation, advertising campaigns, and marketing performance. The platform will not create or host online stores. Merchants will continue using their existing sales channels and e-commerce platforms. Our system will connect to available services and import data through APIs, authorized integrations, file uploads, and manual input when necessary.
+
+E-commerce Workspace — Main Modules
+
+Module	Main functionalities	AI capabilities and business value
+1. Business Dashboard	A centralized overview of total orders, revenue, sales trends, expenses, product costs, estimated profit, average order value, cancellations, returns, delivery performance, marketing expenditure, and campaign results.	Provide an overall assessment of business performance, identify important changes, explain potential problems, and generate prioritized growth recommendations.
+2. Orders & Sales Management	Centralize orders from connected platforms and channels, with manual order registration where needed. Manage customer details, ordered products, quantities, variants, prices, discounts, payment methods, order confirmation, preparation, shipment, delivery, cancellations, returns, and order history.	Analyze order trends, identify cancellation patterns, calculate order-level profitability when sufficient data exists, identify high-performing products, and detect weaknesses in the order-processing workflow.
+3. Products & Inventory Management	Manage product catalogues, names, descriptions, images, categories, variants, purchase costs, selling prices, available quantities, stock movements, and inventory history. Support product imports and synchronization where integrations permit.	Identify best-selling and slow-moving products, monitor stock shortages, estimate future demand, recommend replenishment quantities, and analyze product-level margins.
+4. Suppliers & Procurement	Maintain supplier profiles, contact information, product sourcing details, purchase prices, purchase history, purchase orders, payment obligations, expected delivery dates, and supplier comparisons.	Compare purchasing costs, identify supplier price changes, evaluate supplier reliability where historical data exists, estimate purchasing needs, and recommend more efficient procurement decisions.
+5. Delivery & Logistics Management	Manage delivery companies, shipment records, tracking numbers, delivery statuses, shipping costs, delivery regions, failed deliveries, returned orders, and delivery history. Support integrations with delivery providers where APIs are available, as well as manual status updates and file imports.	Analyze delivery success rates, identify problematic regions, compare delivery-company performance, detect repeated delivery failures, calculate delivery costs, and identify how logistics affect profitability.
+6. Customer Management	Centralize customer profiles, contact information, order history, purchase frequency, average spending, preferences, customer segments, and available communication history.	Identify repeat customers, customer retention opportunities, high-value segments, purchasing patterns, and customers who may be less likely to return.
+7. Finance & Profitability Analysis	Consolidate product costs, advertising expenditure, delivery costs, supplier payments, refunds, operating expenses, collected payments, and available revenue information. Distinguish between revenue generated, payments received, and money still outstanding.	Estimate gross and net profitability where the required information exists, calculate contribution margins, identify hidden costs, analyze cash-flow patterns, and determine which products, campaigns, or channels generate the strongest financial results.
+8. AI Marketing & Growth Intelligence	Connect marketing accounts and advertising data, research public market information, analyze competitors’ public content, study trends, develop content strategies, generate marketing materials, and measure campaign performance against business results.	Act as an integrated marketing analyst and growth strategist, identifying what works, what does not, which products to promote, what content to create, how to improve campaigns, and how marketing decisions affect actual sales and profitability.
+
+⸻
+
+4. AI Marketing & Growth Intelligence — Major Differentiating Module
+
+This is one of the most important parts of the E-commerce Workspace. We do not want a basic AI content generator that simply produces captions or generic marketing ideas. We want a Marketing Intelligence System that collects authorized marketing performance data, researches public market and competitor information, understands the merchant’s products and customers, identifies opportunities, generates relevant marketing strategies and content, and measures the results against actual business performance.
+
+The module should combine five connected capabilities:
+
+A. Social Media and Advertising Data Integration
+
+The platform should connect to the merchant’s authorized social media and advertising accounts, collect available performance data, and organize it in one place.
+
+Platform / service	Integration approach	Information and capabilities
+Meta — Facebook Pages	Meta Graph API and available Page Insights endpoints, subject to permissions and app approval.	Retrieve available Page and content performance indicators, such as reach, impressions, engagement, and other supported metrics.
+Meta — Instagram Professional Accounts	Instagram Graph API / Meta Insights APIs, subject to account eligibility, permissions, and API availability.	Analyze available account and content insights, including supported post and Reels performance metrics.
+Meta Ads Manager	Meta Marketing API, especially the Ads Insights API, with the required authorization.	Retrieve advertising performance at account, campaign, ad-set, and ad levels, including available spending, impressions, clicks, and conversion-related metrics.
+Meta Business Suite	Connect through the relevant official Meta APIs rather than assuming a separate unrestricted Business Suite API exists.	Bring together eligible Facebook and Instagram account insights and advertising information exposed by the relevant APIs.
+TikTok for Business — Advertising	TikTok Marketing API and Reporting API, subject to developer access and advertiser authorization.	Retrieve available advertising reports, spending, campaign performance, video-ad metrics, and supported conversion events.
+TikTok — Organic Business Account	TikTok Accounts API, where approved and authorized.	Retrieve supported account and organic video insights, including available follower and engagement information.
+Other channels	Official APIs, approved connectors, exports, or manual file imports where available.	Extend the platform’s data coverage without depending on unsupported integrations.
+
+The platform should collect and analyze relevant metrics such as:
+
+* Reach, impressions, views, video views, and engagement.
+* Likes, comments, shares, saves, and other available interaction metrics.
+* Follower growth and audience information where the API provides it.
+* Advertising spend and budget utilization.
+* Click-through rate (CTR), cost per click (CPC), cost per thousand impressions (CPM), and other available advertising metrics.
+* Conversion events, purchases, cost per acquisition (CPA), and return on ad spend (ROAS), when tracking is configured and the relevant data is available.
+* Campaign, ad-set, advertisement, and creative-level performance.
+* Performance comparisons across time periods, platforms, campaigns, and content formats.
+
+The system should connect this information to the merchant’s internal orders and financial records whenever possible. For example, it should not only identify an advertisement that generates many clicks, but also investigate whether those clicks produce confirmed orders, delivered orders, collected payments, and actual profit.
+
+B. Market, Competitor and Trend Intelligence
+
+The platform should include a research engine that gathers information from publicly accessible online sources to understand the market and identify marketing opportunities. This can include:
+
+* Researching publicly accessible competitor websites and online catalogues.
+* Monitoring publicly displayed product prices, descriptions, offers, product categories, and positioning.
+* Studying public competitor social media content and available engagement indicators.
+* Identifying recurring content formats, popular themes, product-presentation approaches, and marketing messages.
+* Researching relevant trends, seasonal demand, public discussions, hashtags, keywords, and emerging customer interests.
+* Analyzing publicly visible Reels, TikTok videos, and other short-form content to identify common hooks, structures, formats, and calls to action.
+* Comparing the merchant’s public positioning and content strategy with publicly observable competitor activity.
+* Identifying potential market gaps, product opportunities, promotional angles, and content ideas.
+
+Website and public-content data collection: We can develop a research and data-collection system using approved APIs, permitted crawling, and web-scraping techniques for publicly accessible websites and pages. For example, it can collect publicly displayed product information, prices, promotional offers, product descriptions, and other relevant market signals from competitor websites. Social media research must use official APIs or permitted public access methods and respect each platform’s terms, technical restrictions, and privacy requirements. The system must not attempt to access private accounts, private analytics, restricted information, or personal data without authorization.
+
+An important distinction: we can observe public competitor content and its visible engagement, but we cannot know a competitor’s private advertising expenditure, conversion rate, sales volume, or actual profit unless that information is legitimately made available. The AI must clearly distinguish observed facts, estimates, and hypotheses.
+
+C. AI Marketing Analyst
+
+This component interprets the collected information and turns it into practical business recommendations. It should understand the merchant’s products, prices, margins, audience, historical performance, marketing channels, orders, and available financial information.
+
+Examples of questions it should answer:
+
+* Which products should we prioritize in our next marketing campaign?
+* Which content formats generate the strongest engagement for our business?
+* Which campaigns generate actual orders rather than only clicks?
+* Why is advertising expenditure increasing without a corresponding improvement in sales?
+* Which products receive attention but do not convert into purchases?
+* Which audience segments or regions generate better business results?
+* Which campaigns have the strongest ROAS and estimated profitability?
+* Should we increase, reduce, or redistribute a campaign budget?
+* What are competitors communicating about similar products?
+* Which market trends could create opportunities for our business?
+* What should our next week’s marketing priorities be?
+
+The AI should provide explanations and supporting data, not just recommendations. Every important recommendation should identify the data used, the reasoning, the expected benefit, and any uncertainty.
+
+D. AI Content & Copywriting Studio
+
+The platform should include a content-creation environment that produces marketing materials based on the merchant’s actual products, target audience, brand positioning, and performance history.
+
+Functionalities should include:
+
+* Generating Instagram post ideas and captions.
+* Writing Facebook advertising copy and promotional messages.
+* Creating TikTok and Instagram Reels video concepts.
+* Writing video scripts that the merchant or content creator can film.
+* Generating opening hooks designed to attract attention.
+* Suggesting calls to action (CTAs), captions, hashtags, and creative angles.
+* Developing product-presentation concepts and promotional campaigns.
+* Adapting messages to different audiences and customer segments.
+* Generating alternative versions of the same advertisement or content concept for testing.
+* Creating content calendars with suggested publication dates and themes.
+* Suggesting content based on current public trends and the merchant’s previous performance.
+* Supporting Arabic, Algerian Darja, French, and English content generation.
+
+The system should not generate generic content disconnected from the business. It should use the merchant’s product catalogue, product benefits, prices, audience, brand identity, previous campaign results, and current objectives to create relevant materials.
+
+For example, if a merchant sells a particular product, the AI should be able to propose several Reels concepts, write the scripts, create hooks and CTAs, recommend a target audience, and explain the marketing objective of each concept. The merchant can then film the content and upload or use it through the appropriate publishing workflow.
+
+E. Campaign Planning, Management and Optimization
+
+The system should help merchants organize and evaluate marketing campaigns from beginning to end.
+
+Stage	Platform functionality
+1. Objective definition	Define the campaign goal: awareness, engagement, traffic, leads, sales, product launch, or customer retention.
+2. Market research	Analyze relevant public trends, competitors, product positioning, and available customer information.
+3. Campaign strategy	Recommend the campaign concept, audience, communication angle, channels, and content formats.
+4. Content preparation	Generate advertising copy, hooks, scripts, captions, creative variations, and a publication calendar.
+5. Budget planning	Help evaluate budget allocation using historical campaign performance, margins, and business objectives.
+6. Campaign execution	Allow the merchant to prepare campaigns and, where the relevant API permissions and approvals permit, connect to supported publishing or advertising-management workflows.
+7. Performance monitoring	Track available campaign results and compare performance with objectives.
+8. Optimization	Identify weak-performing campaigns, recommend adjustments, and suggest where the merchant should focus next.
+9. Business impact measurement	Connect marketing results to orders, delivered sales, collected payments, costs, and estimated profitability.
+
+Publishing content or changing live advertising campaigns must require the appropriate platform authorization and clear merchant approval. The system should not automatically spend advertising budgets or make consequential changes without the merchant’s permission.
+
+F. Marketing Performance and Business Impact
+
+The Marketing Intelligence module should measure marketing performance beyond likes and views. Its strongest value comes from connecting marketing data with operational and financial data.
+
+Metric	What it measures
+CTR — Click-Through Rate	The proportion of impressions that result in clicks.
+CPC — Cost Per Click	The average advertising cost for each click.
+CPM — Cost Per Thousand Impressions	The cost of generating one thousand ad impressions.
+CPA — Cost Per Acquisition	The cost of acquiring a defined conversion or customer, depending on the configured event.
+ROAS — Return on Ad Spend	Revenue attributed to advertising divided by advertising spend, using a clearly defined attribution method.
+Conversion Rate	The proportion of relevant visitors or interactions that result in the defined conversion.
+AOV — Average Order Value	Average value of an order.
+CAC — Customer Acquisition Cost	The cost of acquiring a new customer, calculated using the defined acquisition-cost methodology.
+Repeat Purchase Rate	The proportion of customers who purchase again during the selected period.
+Product Profitability	The estimated financial contribution of each product after relevant costs.
+Campaign Profitability	The estimated financial contribution of a campaign after attributable costs, where sufficient data exists.
+
+The platform must clearly separate platform-reported conversions, store-recorded orders, delivered orders, collected payments, and estimated profitability. These are not automatically the same thing. Attribution methods, tracking quality, missing costs, cancelled orders, and failed deliveries can all affect the accuracy of the analysis.
+
+⸻
+
+5. The Shared AI Intelligence Engine
+
+Both workspaces will use the same central AI engine, but the engine will receive different business contexts and activate the relevant specialist capabilities. The objective is to create a coordinated intelligence system rather than several disconnected chatbots.
+
+AI specialist	Main responsibility
+Finance Analyst	Analyze revenue, expenses, margins, costs, cash movements, and profitability.
+Marketing Analyst	Analyze campaigns, advertising performance, content results, and marketing efficiency.
+Market Researcher	Research public market information, competitors, trends, and potential opportunities.
+Customer Analyst	Analyze customer behavior, purchasing history, retention, and customer segments.
+Product Analyst	Analyze product performance, pricing, stock movement, and product profitability.
+Operations Analyst	Analyze business processes, operational performance, delivery, and recurring inefficiencies.
+Supplier Analyst	Analyze suppliers, purchase history, purchasing costs, and procurement performance.
+Strategy Architect	Combine insights from the other specialists and translate them into priorities, strategies, objectives, and action plans.
+
+These specialists should not function as isolated systems. The orchestration engine should coordinate them, share relevant business context, and combine their findings to answer complex questions.
+
+Example: An e-commerce merchant increases advertising expenditure and receives more orders, but the business does not see a corresponding improvement in profitability. The Marketing Analyst identifies which campaigns generated the orders, the Finance Analyst evaluates product and advertising costs, the Operations Analyst examines delivery failures and shipping costs, and the Customer Analyst examines order and customer patterns. The Strategy Architect combines the findings and proposes a coordinated improvement plan. After the merchant implements the recommendations, the platform monitors the available results to determine whether performance improved.
+
+This cross-functional intelligence is a central part of the product’s value. A conventional marketing tool may show that an advertisement performs well, but our platform should help determine whether that advertisement contributes to a healthier and more profitable business.
+
+⸻
+
+6. Data Sources and Integration Strategy
+
+The platform should not depend on a single source of information. It must combine several data-collection methods according to what each merchant already uses and what each external service permits.
+
+Data source	Collection method	Examples of information
+Existing e-commerce platforms	Official APIs and authorized integrations where available	Orders, products, customers, stock, prices, and order statuses.
+Meta platforms	Meta Graph API, Insights APIs, and Marketing API	Facebook and Instagram insights, advertising metrics, and supported account information.
+TikTok	TikTok API for Business, Accounts API, Marketing API, and other eligible developer APIs	Authorized account insights, organic content information, and advertising reports.
+Delivery providers	Official provider APIs where available	Shipment creation, tracking, delivery status, costs, and collection information.
+Supplier documents	File upload and document extraction	Invoices, purchase orders, product costs, and supplier records.
+Business spreadsheets	Excel and CSV imports	Sales, inventory, customers, expenses, and historical transactions.
+Public websites	Permitted crawling and web scraping	Public product catalogues, displayed prices, offers, descriptions, and market information.
+Manual input	Simple forms and conversational AI	Sales, purchases, stock movements, expenses, delivery updates, and other business records.
+
+All external connections should use secure authorization, appropriate permissions, protected access tokens, data validation, and clear user consent. The platform should provide manual or file-import alternatives whenever a provider does not offer a suitable API or access is not approved.
+
+⸻
+
+7. Key Differences Between the Two Workspaces
+
+Dimension	Physical Shop Workspace	E-commerce Workspace
+Main target	Traditional physical shops and small retailers	Online merchants and e-commerce businesses
+Main priority	Simple daily management and better shop decisions	Integrated management and growth of online business operations
+Data collection	Primarily manual input, files, invoices, and documents	APIs, connected platforms, file imports, and manual input
+Sales	Daily sales and transaction recording	Centralized online orders and complete order lifecycle
+Inventory	Basic product and stock management	More detailed catalogue, variants, stock movements, and replenishment
+Customers	Basic customer records and purchase history	Customer profiles, order history, segmentation, and retention analysis
+Suppliers	Supplier information and purchase history	Supplier management, procurement, purchase orders, and price comparisons
+Delivery	Not a primary module; basic local delivery records if required	Dedicated logistics and delivery management
+Finance	Simple revenue, expenses, purchasing costs, and estimated profitability	More detailed profitability analysis across products, advertising, delivery, refunds, and payments
+Marketing	Basic business-growth recommendations and potential future marketing tools	Advanced Marketing Intelligence with social integrations, research, campaign analysis, and content strategy
+AI experience	Very simple assistant designed for shopkeepers	More advanced business intelligence and coordinated specialist workflows
+Main value	Make traditional shops easier to manage and more profitable	Connect operations, marketing, and financial performance to improve growth and profitability
+
+⸻
+
+8. Important Product and Technical Principles
+
+1. One platform, one intelligence engine: The workspaces must share the same underlying architecture. We should avoid developing three separate AI systems or duplicating common infrastructure.
+2. Business-specific experiences: Each business profile should have the modules, metrics, and workflows that actually matter to that type of business.
+3. Growth is the main objective: The platform is not intended to become a complete ERP, POS system, website builder, or online-store builder. Operational modules exist to collect and understand business activity and support better growth decisions.
+4. Simple for the user: Particularly in the Physical Shop Workspace, complexity must remain behind the interface. The shopkeeper should be able to use the platform without advanced technical or analytical knowledge.
+5. Data before recommendations: The AI must understand the available business information before generating recommendations. It should identify missing information and communicate uncertainty instead of inventing results.
+6. Integration flexibility: Use official APIs and authorized integrations when available, with imports, uploads, and manual alternatives when they are not.
+7. Real business outcomes: Measure the effect of recommendations through relevant business indicators, not merely the number of AI responses or dashboards viewed.
+8. Human approval for important actions: Merchants should remain in control of publishing, advertising expenditure, campaign changes, and other consequential operations.
+9. Scalable architecture: Build reusable data connectors, common business entities, shared AI capabilities, and configurable workflows so additional industries and integrations can be introduced later.
+10. Phased implementation: The complete vision is ambitious. We should prioritize the most valuable workflows and integrations first, validate them with real merchants, and expand based on actual customer needs and technical feasibility.
+
+⸻
+
+9. Suggested Development Priorities
+
+Phase	Main development focus	Expected outcome
+Phase 1 — Shared Foundation	Authentication, business onboarding, workspace selection, shared database structure, file uploads, data processing, and central AI assistant.	A functional platform foundation that supports the different business profiles.
+Phase 2 — Physical Shop Core	Simple dashboard, manual sales, products and stock, expenses, supplier records, document uploads, and AI analysis.	A usable first version for traditional shops that manage their activities manually.
+Phase 3 — E-commerce Core	Orders, products, inventory, customers, suppliers, delivery records, and business dashboard.	A centralized management workspace for online merchants.
+Phase 4 — Marketing Intelligence	Meta integrations, eligible TikTok integrations, advertising analytics, public market research, website data collection, competitor-content research, and AI content generation.	A differentiated marketing-intelligence module connected to business performance.
+Phase 5 — Cross-functional Intelligence	Coordinated AI specialists, profitability analysis, strategic recommendations, and performance monitoring.	A platform capable of identifying problems across departments and proposing integrated business-growth actions.
+Phase 6 — Expansion and Optimization	Additional integrations, automation with user authorization, advanced forecasting, industry-specific configurations, and improved analytics.	A more scalable and commercially mature platform.
+
+These phases represent a proposed development sequence, not a claim that every integration or feature is already available or approved. API access, platform reviews, data availability, and integration complexity must be validated before committing to specific delivery dates.
+
+⸻
+
+10. Final Product Definition
+
+The Universal SME Growth Intelligence Platform is a business-growth and decision-support platform with specialized workspaces for general SMEs, traditional physical shops, and e-commerce businesses. The Physical Shop Workspace digitizes essential daily activities through simple manual management, document uploads, sales and inventory tracking, supplier and expense records, and an accessible AI assistant. The E-commerce Workspace centralizes online-business operations, including orders, products, inventory, suppliers, customers, deliveries, finances, and profitability analysis. Its major differentiator is the AI Marketing & Growth Intelligence module, which combines authorized Meta and TikTok integrations, advertising analytics, public website and competitor research, trend intelligence, AI-generated content and campaign strategies, and measurement of marketing results against actual business performance. All workspaces are powered by one shared AI intelligence engine capable of coordinating specialized analysts, understanding the business as a whole, identifying opportunities and inefficiencies, recommending concrete actions, and helping merchants measure their impact. Our goal is not simply to help SMEs manage their activities; it is to help them understand their businesses, make better decisions, and grow more profitably.
+
+⸻
+
+Official Technical References
+
+These are useful starting points for the development team when planning API integrations. Access to specific endpoints and metrics depends on platform permissions, account eligibility, developer approval, and current platform policies.
+
+* Meta Insights API overview: https://developers.facebook.com/docs/insights/overview
+* Meta Graph API — Page Insights: https://developers.facebook.com/docs/graph-api/reference/insights
+* Meta Marketing API — Ads Insights: https://developers.facebook.com/docs/marketing-api/insights/
+* Meta Insights API references: https://developers.facebook.com/docs/insights/references/
+* TikTok API for Business: https://business-api.tiktok.com/portal/
+* TikTok Reporting API: https://business-api.tiktok.com/portal/docs/report-types/v2.0
+* TikTok Accounts API overview: https://business-api.tiktok.com/portal/docs/accounts-api-overview/v1.3
+* TikTok Display API: https://developers.tiktok.com/docs/en/display-api-overview
+* TikTok Content Posting API: https://developers.tiktok.com/docs/en/content-posting-api-overview

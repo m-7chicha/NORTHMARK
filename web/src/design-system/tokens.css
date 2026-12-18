@@ -1,0 +1,94 @@
+/*
+ * Intelligent Teal design tokens (source: docs/BRAND, DESIGN SYSTEM & UX IMPLEMENTATION.md).
+ * Components use only these semantic variables, never raw hex values.
+ * Contrast-adjusted where the brief allows it (WCAG 2.2 AA): muted text, input borders and
+ * status *text* colours are darker than the status hues, which stay for icons, borders and fills.
+ */
+:root {
+  /* brand */
+  --brand-deep: #153b3a;
+  --brand-primary: #167a73;
+  --brand-primary-hover: #11645e;
+  --brand-accent: #bfe66b;
+  --brand-accent-foreground: #153b3a;
+  --brand-mist: #e5eae5;
+
+  /* light theme (default) */
+  --background: #f4f5ef;
+  --surface: #ffffff;
+  --surface-secondary: #edf0e9;
+  --surface-raised: #ffffff;
+  --foreground: #263432;
+  --muted-foreground: #5b6a66;
+  --border: #e0e6df;
+  --input: #7f8d89;
+  --ring: #167a73;
+  --primary: var(--brand-primary);
+  --primary-hover: var(--brand-primary-hover);
+  --primary-foreground: #ffffff;
+  --primary-soft: #e3f0ed;
+  --primary-text: #146d67;
+  --accent: var(--brand-accent);
+  --accent-foreground: var(--brand-accent-foreground);
+  --accent-soft: #eef7d8;
+
+  /* navigation field (dark Deep Teal in both themes) */
+  --nav: var(--brand-deep);
+  --nav-foreground: #e5eae5;
+  --nav-muted: #9fb8b2;
+  --nav-hover: #1d4a48;
+  --nav-active: var(--brand-primary);
+  --nav-border: #24504d;
+
+  /* semantic states: hue (icons, borders, fills), text (AA on surface), tint (backgrounds) */
+  --success: #23865d;  --success-text: #1d7350;  --success-tint: #e6f3ec;
+  --warning: #d99032;  --warning-text: #8f5a10;  --warning-tint: #fbf0df;
+  --critical: #d84f55; --critical-text: #b3363c; --critical-tint: #fbe8e8; --critical-strong: #c2414a;
+  --info: #477fc5;     --info-text: #2f65a8;     --info-tint: #e6eef8;
+  --neutral: #7c8984;  --neutral-text: #5e6b67;  --neutral-tint: #edf0ee;
+
+  /* charts (validated against surface in both themes) */
+  --chart-1: #167a73; --chart-2: #477fc5; --chart-3: #8fae3c; --chart-4: #d99032; --chart-5: #7c8984;
+  --chart-grid: #e0e6df;
+
+  --shadow-sm: 0 1px 2px rgb(16 29 28 / 0.06);
+  --shadow-md: 0 4px 12px -2px rgb(16 29 28 / 0.08), 0 2px 4px -2px rgb(16 29 28 / 0.06);
+  --shadow-lg: 0 16px 40px -12px rgb(16 29 28 / 0.22);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #101d1c;
+  --surface: #172725;
+  --surface-secondary: #203532;
+  --surface-raised: #1c2e2c;
+  --foreground: #f4f5ef;
+  --muted-foreground: #b2c2bb;
+  --border: #304642;
+  --input: #68857f;
+  --ring: #66b8aa;
+  --primary: #167a73;
+  --primary-hover: #1b8f87;
+  --primary-foreground: #ffffff;
+  --primary-soft: #183f3b;
+  --primary-text: #66b8aa;
+  --accent-soft: #2a3a1d;
+
+  --nav: #0c1817;
+  --nav-hover: #172a28;
+  --nav-border: #1f3532;
+
+  --success: #5cc492;  --success-text: #6fd0a2;  --success-tint: #173527;
+  --warning: #e8a955;  --warning-text: #edb46a;  --warning-tint: #3a2c16;
+  --critical: #f07a7f; --critical-text: #f28c90; --critical-tint: #3e1e21; --critical-strong: #c2414a;
+  --info: #7fa8e0;     --info-text: #8fb3e6;     --info-tint: #1c2b40;
+  --neutral: #9aa8a3;  --neutral-text: #b2c2bb;  --neutral-tint: #22302e;
+
+  --chart-1: #4fb3a5; --chart-2: #7fa8e0; --chart-3: #bfe66b; --chart-4: #e8a955; --chart-5: #9aa8a3;
+  --chart-grid: #304642;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 18px 44px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}

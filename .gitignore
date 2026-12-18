@@ -1,0 +1,7 @@
+node_modules
+.env
+var/
+dist/
+**/graphify-out/cache/
+DEV_ACCOUNTS.local.md
+**/graphify-out/.graphify_*

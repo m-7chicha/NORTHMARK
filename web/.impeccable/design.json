@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T12:00:00Z",
+  "title": "Design System: Growth Intelligence",
+  "extensions": {
+    "colorMeta": {
+      "brand-primary": { "role": "primary", "displayName": "Intelligent Teal", "canonical": "#167a73", "tonalRamp": ["#0b2f2c", "#0f4844", "#11645e", "#167a73", "#3f9a91", "#79bbb3", "#b6dbd6", "#e3f0ed"] },
+      "brand-deep": { "role": "primary", "displayName": "Deep Teal", "canonical": "#153b3a", "tonalRamp": ["#0c1817", "#101d1c", "#153b3a", "#1d4a48", "#24504d", "#4d716d", "#9fb8b2", "#e5eae5"] },
+      "brand-accent": { "role": "secondary", "displayName": "Growth Lime", "canonical": "#bfe66b", "tonalRamp": ["#2a3a1d", "#4a6420", "#6f8f2c", "#8fae3c", "#bfe66b", "#d3ee98", "#e6f5c4", "#eef7d8"] },
+      "background": { "role": "neutral", "displayName": "Paper", "canonical": "#f4f5ef" },
+      "foreground": { "role": "neutral", "displayName": "Ink", "canonical": "#263432" },
+      "muted-foreground": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#5b6a66" },
+      "critical-strong": { "role": "status", "displayName": "Critical (filled)", "canonical": "#c2414a" }
+    },
+    "typographyMeta": {
+      "page-title": { "displayName": "Page title", "purpose": "One per page, in the page header." },
+      "section-title": { "displayName": "Section title", "purpose": "Sections inside a page." },
+      "card-title": { "displayName": "Card title", "purpose": "Card headers." },
+      "body": { "displayName": "Body", "purpose": "All running text." },
+      "label": { "displayName": "Label", "purpose": "Hints, captions, metadata." },
+      "figure": { "displayName": "Figure", "purpose": "KPI values, tabular numerals." }
+    },
+    "shadows": [
+      { "name": "shadow-sm", "value": "0 1px 2px rgb(16 29 28 / 0.06)", "purpose": "Cards and list rows." },
+      { "name": "shadow-md", "value": "0 4px 12px -2px rgb(16 29 28 / 0.08), 0 2px 4px -2px rgb(16 29 28 / 0.06)", "purpose": "Popovers and menus." },
+      { "name": "shadow-lg", "value": "0 16px 40px -12px rgb(16 29 28 / 0.22)", "purpose": "Dialogs and drawers." }
+    ],
+    "motion": [
+      { "name": "ease-out-quint", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Drawers, dialogs and menus entering; disabled under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" }, { "name": "md", "value": "768px" }, { "name": "lg", "value": "1024px" }, { "name": "xl", "value": "1280px" }, { "name": "2xl", "value": "1536px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button", "kind": "button", "refersTo": "button-primary",
+      "description": "The main action on a screen.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Turn this into a plan</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 16px; border-radius:8px; font:500 14px/1 'Inter Variable', system-ui, sans-serif; cursor:pointer; transition:background .15s; } .ds-btn-primary { background:#167a73; color:#fff; border:1px solid transparent; } .ds-btn-primary:hover { background:#11645e; } .ds-btn-primary:focus-visible { outline:2px solid #167a73; outline-offset:2px; } .ds-btn-primary:active { background:#0f4844; }"
+    },
+    {
+      "name": "Secondary Button", "kind": "button", "refersTo": "button-secondary",
+      "description": "Supporting actions next to a primary button.",
+      "html": "<button class=\"ds-btn2\">Worth doing — decide later</button>",
+      "css": ".ds-btn2 { display:inline-flex; align-items:center; height:40px; padding:0 16px; border-radius:8px; background:#fff; color:#263432; border:1px solid #e0e6df; font:500 14px/1 'Inter Variable', system-ui, sans-serif; cursor:pointer; } .ds-btn2:hover { background:#edf0e9; } .ds-btn2:focus-visible { outline:2px solid #167a73; outline-offset:2px; } .ds-btn2:active { background:#e0e6df; }"
+    },
+    {
+      "name": "Growth Button", "kind": "button", "refersTo": "button-growth",
+      "description": "Lime action reserved for growth moments.",
+      "html": "<button class=\"ds-btn-growth\">Start: create the tasks</button>",
+      "css": ".ds-btn-growth { height:40px; padding:0 16px; border-radius:8px; background:#bfe66b; color:#153b3a; border:none; font:600 14px/1 'Inter Variable', system-ui, sans-serif; cursor:pointer; } .ds-btn-growth:hover { background:#b0d95b; } .ds-btn-growth:focus-visible { outline:2px solid #167a73; outline-offset:2px; } .ds-btn-growth:active { background:#a3cc4e; }"
+    },
+    {
+      "name": "Text Input", "kind": "input", "refersTo": "input",
+      "description": "Labelled field with hint.",
+      "html": "<label class=\"ds-field\"><span>Business name</span><input class=\"ds-input\" value=\"Demo Coffee Co\"><small>Shown on reports.</small></label>",
+      "css": ".ds-field { display:grid; gap:6px; font:500 14px 'Inter Variable', system-ui, sans-serif; color:#263432; } .ds-field small { color:#5b6a66; font-weight:400; font-size:12px; } .ds-input { height:40px; padding:0 12px; border-radius:8px; border:1px solid #7f8d89; background:#fff; color:#263432; font:400 15px 'Inter Variable', system-ui, sans-serif; } .ds-input:hover { border-color:#5b6a66; } .ds-input:focus-visible { outline:2px solid #167a73; outline-offset:2px; }"
+    },
+    {
+      "name": "Card", "kind": "card", "refersTo": "card",
+      "description": "Default content container.",
+      "html": "<section class=\"ds-card\"><h2>Business pulse</h2><p>Compared with the previous 90 days.</p></section>",
+      "css": ".ds-card { background:#fff; border:1px solid #e0e6df; border-radius:12px; padding:24px; box-shadow:0 1px 2px rgb(16 29 28 / .06); font-family:'Inter Variable', system-ui, sans-serif; color:#263432; } .ds-card h2 { margin:0 0 4px; font:600 16px 'Manrope Variable', system-ui, sans-serif; } .ds-card p { margin:0; color:#5b6a66; font-size:14px; }"
+    },
+    {
+      "name": "Navigation Item", "kind": "nav", "refersTo": "nav-item-active",
+      "description": "Sidebar link on the Deep Teal field.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-a ds-on\" href=\"#\">Growth Overview</a><a class=\"ds-nav-a\" href=\"#\">Opportunities <b>2</b></a></nav>",
+      "css": ".ds-nav { background:#153b3a; padding:12px; width:240px; display:grid; gap:2px; } .ds-nav-a { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-radius:8px; color:#e5eae5; text-decoration:none; font:500 14px 'Inter Variable', system-ui, sans-serif; } .ds-nav-a:hover { background:#1d4a48; } .ds-nav-a:focus-visible { outline:2px solid #bfe66b; outline-offset:2px; } .ds-nav-a.ds-on { background:#167a73; color:#fff; } .ds-nav-a b { background:#bfe66b; color:#153b3a; border-radius:999px; font-size:11px; padding:1px 6px; }"
+    },
+    {
+      "name": "Growth Badge", "kind": "chip", "refersTo": "badge-growth",
+      "description": "Marks a growth signal.",
+      "html": "<span class=\"ds-badge\">Top opportunity</span>",
+      "css": ".ds-badge { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:6px; background:#eef7d8; color:#153b3a; border:1px solid #bfe66b; font:500 12px 'Inter Variable', system-ui, sans-serif; }"
+    },
+    {
+      "name": "Growth Path", "kind": "custom",
+      "description": "Six-step progress rail; current step in lime.",
+      "html": "<ol class=\"ds-path\"><li class=\"ds-done\">✓</li><li class=\"ds-done\">✓</li><li class=\"ds-cur\">3</li><li>4</li><li>5</li><li>6</li></ol>",
+      "css": ".ds-path { display:flex; gap:24px; list-style:none; padding:0; margin:0; font:700 11px 'Inter Variable', system-ui, sans-serif; } .ds-path li { width:24px; height:24px; border-radius:999px; display:grid; place-items:center; border:1px solid #e0e6df; background:#fff; color:#5b6a66; } .ds-path .ds-done { background:#167a73; border-color:#167a73; color:#fff; } .ds-path .ds-cur { background:#bfe66b; border-color:#bfe66b; color:#153b3a; box-shadow:0 0 0 4px rgb(191 230 107 / .3); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Field Ledger",
+    "overview": "Every screen reads like a page in a well-kept business ledger: what the situation is, the evidence behind it, and the next move. The product serves SME owners and managers who are not analysts, so the interface earns trust through plain words, visible sources and calm structure, not through spectacle. Numbers sit in tabular figures, every estimate says it is an estimate, and every consequential action shows exactly what will change before anyone approves it.",
+    "keyCharacteristics": [
+      "Dark Deep Teal navigation field in both themes; light content canvas by default.",
+      "Situation → evidence → next move on every decision surface.",
+      "Plain-language status labels with icons; colour never carries meaning alone.",
+      "Progressive disclosure: simple view by default, technical details behind \"Show advanced details\".",
+      "Full Arabic right-to-left with IBM Plex Sans Arabic; layouts use logical properties only."
+    ],
+    "rules": [
+      { "name": "The Lime Is Earned Rule", "body": "Lime appears only where growth is being signalled; it is never a decorative accent, a background wash or a button colour for routine actions.", "section": "colors" },
+      { "name": "The Hue-Is-Not-Text Rule", "body": "Status hues mark icons, borders and fills; any status word uses the matching `-text` token so it passes AA on its surface.", "section": "colors" },
+      { "name": "The Border-First Rule", "body": "Separation comes from hairline borders and surface tone; shadows never stand in for structure.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use the semantic tokens in `src/design-system/tokens.css`; never write raw hex in components.",
+      "Do label every estimate as an estimate and show the period and source behind every figure.",
+      "Do pair every status colour with an icon or word.",
+      "Do use logical properties (`ms-`, `pe-`, `start-`) and flip directional icons with `rtl:-scale-x-100`.",
+      "Do keep technical details (IDs, hashes, provider names, raw parameters) behind \"Show advanced details\".",
+      "Do give every icon-only control an accessible name."
+    ],
+    "donts": [
+      "Don't use gradients, glows, sparkles or chat bubbles to signal intelligence — the product must not look like an \"AI product\".",
+      "Don't use lime for routine actions or decoration.",
+      "Don't show raw JSON, enum values or database terms to users; map them through `status.ts` and `ChangeList`.",
+      "Don't hide or remove a capability to simplify a screen; move it behind progressive disclosure instead.",
+      "Don't treat the current logo mark as final — it is provisional."
+    ]
+  }
+}

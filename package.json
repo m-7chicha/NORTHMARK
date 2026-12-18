@@ -1,0 +1,16 @@
+{
+  "name": "sme-growth-intelligence",
+  "private": true,
+  "workspaces": ["server", "web"],
+  "scripts": {
+    "db:up": "podman start sgi-postgres || podman run -d --name sgi-postgres -e POSTGRES_USER=sgi_admin -e POSTGRES_PASSWORD=sgi_admin_dev -e POSTGRES_DB=sgi -p 55432:5432 -v sgi-pgdata:/var/lib/postgresql/data docker.io/library/postgres:17-alpine",
+    "migrate": "npm -w server run migrate",
+    "dev:api": "npm -w server run dev",
+    "dev:worker": "npm -w server run worker",
+    "dev:web": "npm -w web run dev",
+    "test": "npm -w server test",
+    "build": "npm -w server run build && npm -w web run build",
+    "backup": "scripts/backup.sh --verify",
+    "demo:seed": "npm -w server run demo:seed"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "@sgi/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=../.env src/main.ts",
+    "worker": "tsx --env-file=../.env src/worker.ts",
+    "migrate": "tsx --env-file=../.env src/db/migrate.ts",
+    "build": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run",
+    "demo:seed": "tsx --env-file=../.env src/demo/seed.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/multipart": "^10.1.10",
+    "@fastify/rate-limit": "^11.3.0",
+    "@tesseract.js-data/ara": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/fra": "^1.0.0",
+    "csv-parse": "^7.0.3",
+    "exceljs": "^4.4.0",
+    "fast-xml-parser": "^5.12.1",
+    "fastify": "^5.12.10",
+    "file-type": "^22.4.0",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.1",
+    "nodemailer": "^10.6.7",
+    "pg": "^8.23.1",
+    "tesseract.js": "^7.0.0",
+    "unpdf": "^3.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
