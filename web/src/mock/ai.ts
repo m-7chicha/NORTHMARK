@@ -85,12 +85,15 @@ export async function research(p: ProfileId, query: string) {
     prompt: `BUSINESS DATA (for context only):\n${businessData(p).slice(0, 4000)}\n\nMARKET QUESTION:\n${query}\n\nReply as JSON: {"title": short answer headline, "summary": 2-4 short sentences, "limitations": [what is uncertain]}` });
   const a = parse(r.text);
   return {
-    id: `f-ai-${Date.now()}`, title: a.title ?? query, summary: a.summary ?? r.text, severity: 'info', confidence: r.sources.length ? 0.7 : 0.4,
+    id: `f-ai-${Date.now()}`, title: a.title ?? query, summary: friendly(a.summary ?? r.text), severity: 'info', confidence: r.sources.length ? 0.7 : 0.4,
     evidence_class: r.sources.length ? 'external_sourced' : 'ai_estimate', period_start: ymd(0), period_end: ymd(0),
     limitations: [...(a.limitations ?? []), ...(r.sources.length ? [] : [WEB_NOTE[lang()] ?? WEB_NOTE.en])],
     evidence: r.sources.slice(0, 5).map((s) => ({ label: s.title ?? s.url, url: s.url, evidence_class: 'external_sourced', accessed_at: new Date().toISOString() })),
   };
 }
+/** Evidence tags the model writes inline become plain words for the owner. */
+const TAG: Record<string, Record<string, string>> = { verified_internal: { en: 'your records', fr: 'vos données', ar: 'سجلاتك' }, calculated: { en: 'calculated', fr: 'calculé', ar: 'محسوب' }, ai_estimate: { en: 'AI estimate', fr: 'estimation IA', ar: 'تقدير الذكاء الاصطناعي' } };
+const friendly = (x: string) => x.replace(/\((verified_internal|calculated|ai_estimate)(:[^)]*)?\)/g, (_m, k: string, rest?: string) => `(${TAG[k][lang()] ?? TAG[k].en}${rest ?? ''})`);
 const WEB_NOTE: Record<string, string> = { en: 'Not checked on the web: live search is not available with this AI key.', fr: 'Non vérifié sur le web : la recherche en ligne n’est pas disponible avec cette clé IA.', ar: 'لم يُتحقق منه على الإنترنت: البحث المباشر غير متاح بمفتاح الذكاء الاصطناعي هذا.' };
 
 /** Idea discovery: new opportunities found in the data, in the same shape as the existing ones. */
@@ -130,7 +133,7 @@ export async function clientAdvice(p: ProfileId, ins: any) {
 /** Files & Imports: what the files taught us, and which file to add next. Links are limited to the persona's pages. */
 export async function filesAdvice(p: ProfileId, files: any[], coverage: any[], links: string[]) {
   const schema = S({ learned: { type: 'ARRAY', items: S({ source: STR, text: STR, link: { type: 'STRING', enum: links } }) }, next: { type: 'ARRAY', items: S({ title: STR, why: STR, priority: { type: 'STRING', enum: ['High', 'Medium', 'Low'] } }) } });
-  const r = await gemini({ system: rules(p) + PLAIN, schema, prompt: `BUSINESS DATA:\n${businessData(p).slice(0, 9000)}\n\nFILES ADDED:\n${JSON.stringify(files)}\n\nCOVERAGE BY AREA (%):\n${JSON.stringify(coverage)}\n\n"learned" = 3 concrete things found in this data, each tied to the file or connection it most likely came from ("source" like: From “file name”), one short sentence with a number, and the most relevant page link. "next" = the 3 files or records that would most improve the figures, ranked, each with a one-sentence reason tied to a gap above.` });
+  const r = await gemini({ system: rules(p) + PLAIN, schema, prompt: `BUSINESS DATA:\n${businessData(p).slice(0, 9000)}\n\nFILES ADDED:\n${JSON.stringify(files)}\n\nCOVERAGE BY AREA (%):\n${JSON.stringify(coverage)}\n\n"learned" = 3 concrete things found in this data, each tied to the file or connection it most likely came from ("source" like: From “file name”), one short sentence with a number, and the most relevant page link. "next" = 3 NEW files or records to add (not files already in the list above, never rejected or personal files) that would most improve the figures, ranked, each with a one-sentence reason tied to a gap above.` });
   return parse(r.text) as { learned: { source: string; text: string; link: string }[]; next: { title: string; why: string; priority: string }[] };
 }
 

@@ -33,7 +33,7 @@ function notes(p: ProfileId, D: any) {
 }
 
 const SHOP_TEAM = [{ id: 'emp-owner', full_name: 'Samir B.', job_title: 'Owner', department: null, skills: [], status: 'active' }, { id: 'emp-s2', full_name: 'Yacine', job_title: 'Cashier', department: null, skills: [], status: 'active' }, { id: 'emp-s3', full_name: 'Fatima', job_title: 'Shelves & stock', department: null, skills: [], status: 'active' }];
-type Job = { type: string; text: string; status: 'running' | 'succeeded' | 'failed'; output?: any; error?: string; created: string };
+type Job = { type: string; text: string; status: 'running' | 'succeeded' | 'failed'; output?: any; error?: string; created: string; findings?: any[] };
 const JOBS = new Map<string, Job>();
 const CONTENT: Partial<Record<ProfileId, any[]>> = {};
 class MockError extends Error { constructor(public status: number, public code: string, m: string) { super(m); } }
@@ -93,8 +93,8 @@ async function resolve(p: ProfileId, method: string, path: string, body: any): P
       const job: Job = { type, text, status: 'running', created: new Date().toISOString() }; JOBS.set(jid, job);
       const run = async () => {
         if (type === 'ask') job.output = { answer: await AI.ask(p, text) };
-        else if (type === 'research_market') { const f = AI.research(p, text); addFinding(p, await f); job.output = { summary: (await f).title, narrative: (await f).summary }; }
-        else if (type === 'discover_opportunities') { const added = addIdeas(p, await AI.discover(p, ideaTitles(p))); job.output = { summary: added.map((o) => o.title).join(' · '), created: added.length, existing: ideaTitles(p).length - added.length, skipped: 0 }; }
+        else if (type === 'research_market') { const f = await AI.research(p, text); addFinding(p, f); job.findings = [f]; job.output = { narrative: { headline: f.title, summary: f.summary, caveats: f.limitations } }; }
+        else if (type === 'discover_opportunities') { const added = addIdeas(p, await AI.discover(p, ideaTitles(p))); job.output = { summary: added.map((o) => o.title).join(' · '), created: added.map((o) => o.title), existing: ideaTitles(p).length - added.length, skipped: [] }; }
         else job.output = { summary: '' };
         job.status = 'succeeded';
       };
@@ -118,7 +118,7 @@ async function resolve(p: ProfileId, method: string, path: string, body: any): P
   if (seg[0] === 'ai' && seg[1] === 'jobs' && seg[2]) {
     const job = JOBS.get(seg[2]);
     if (!job) notFound();
-    const base = { id: seg[2], task_type: job!.type, created_at: job!.created, started_at: job!.created, finished_at: job!.status === 'running' ? null : new Date().toISOString(), provider: 'gemini', model: job!.output?.answer?.model ?? 'gemini', usage: null, toolCalls: [], findings: [], purpose: loc(job!.type === 'research_market' ? 'Market research' : job!.type === 'discover_opportunities' ? 'Look for new opportunities' : 'Ask the assistant') };
+    const base = { id: seg[2], task_type: job!.type, created_at: job!.created, started_at: job!.created, finished_at: job!.status === 'running' ? null : new Date().toISOString(), provider: 'gemini', model: job!.output?.answer?.model ?? 'gemini', usage: null, toolCalls: [], findings: job!.findings ?? [], purpose: loc(job!.type === 'research_market' ? 'Market research' : job!.type === 'discover_opportunities' ? 'Look for new opportunities' : 'Ask the assistant') };
     return { ...base, status: job!.status, error: job!.error, output: job!.output ?? null };
   }
 

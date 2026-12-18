@@ -58,8 +58,9 @@ export function clientInsight(p: ProfileId, D: any, id: string) {
   // Online customers: pattern and place come from their orders, so the window never contradicts the order history.
   const all: any[] = (D.custs ?? []).map((x: any) => {
     if (p !== 'ecommerce') return x;
-    const n = (D.orders ?? []).filter((o: any) => o.customer_id === x.id).length;
-    return { ...x, city: x.region, purchases: n, segment: n >= 4 ? 'loyal' : n >= 2 ? 'returning' : n === 1 ? 'one_time' : 'no_purchases' };
+    const os = (D.orders ?? []).filter((o: any) => o.customer_id === x.id);
+    const n = os.length, spent = os.filter((o: any) => o.status === 'delivered').reduce((a: number, o: any) => a + o.total, 0);
+    return { ...x, city: x.region, purchases: n, total_spent: spent, avg_purchase: n ? Math.round(spent / Math.max(1, os.filter((o: any) => o.status === 'delivered').length)) : null, segment: n >= 4 ? 'loyal' : n >= 2 ? 'returning' : n === 1 ? 'one_time' : 'no_purchases' };
   });
   const c = all.find((x) => x.id === id);
   if (!c) return null;
@@ -135,7 +136,7 @@ function relation(p: ProfileId, c: any, D: any, tr: Trait[]) {
       products: [...new Map(orders.map((o: any) => [o._product?.name, o])).keys()].filter(Boolean).slice(0, 4).map((name, k) => ({ name, share: [45, 30, 15, 10][k] })),
       health: { score, label: score >= 70 ? 'Valuable' : score >= 45 ? 'Promising' : 'Risky', drivers: [failed.length >= 2 ? `${failed.length} failed deliveries cost you about ${fmtN(failed.length * 450)} DZD in shipping` : 'Accepts deliveries', delivered.length >= 3 ? 'Reorders without ads' : 'Still needs ads to come back', `${c.region}: ${c.region === 'Constantine' ? 'high' : 'normal'} delivery failure area`] },
       next: failed.length >= 2 ? { title: 'Confirm by phone or ask for a deposit next time', why: 'Two or more refused parcels. Confirming first protects shipping costs — this is about the order, not a judgement of the customer.' }
-        : { title: `Send a ${trait('Likes').toLowerCase()} offer on WhatsApp`, why: 'Repeat buyers who get a personal message reorder without paying for ads again.' },
+        : { title: `Send a WhatsApp offer on ${trait('Likes').toLowerCase()} products`, why: 'Repeat buyers who get a personal message reorder without paying for ads again.' },
       timeline: orders.slice(0, 5).map((o: any) => ({ date: o.ordered_at, text: `${o.external_ref} · ${o._product?.name ?? ''} · ${o.status}`, kind: o.status })),
     };
   }

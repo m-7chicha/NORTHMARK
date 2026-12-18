@@ -39,9 +39,12 @@ function geminiProxy(env: Record<string, string>): Plugin {
         };
         try {
           let searched = !!input.search;
+          const busy = (x: { status: number }) => x.status === 429 || x.status === 503;
+          const pause = () => new Promise((ok) => setTimeout(ok, 2500));
           let r = await call(searched);
+          if (busy(r) && !searched) { await pause(); r = await call(false); } // demand spikes usually pass within seconds
           if (searched && r.status === 429) { searched = false; r = await call(false); } // web search not in this key's quota
-          for (const next of models.slice(1)) { if (r.status !== 429 && r.status !== 503) break; model = next; r = await call(false); }
+          for (const next of models.slice(1)) { if (!busy(r)) break; model = next; r = await call(false); if (busy(r)) { await pause(); r = await call(false); } }
           if (r.status === 503 || r.status === 429) return send(503, { error: 'The AI service is very busy right now. Nothing was lost — please try again in a few minutes.' });
           if (r.status !== 200) return send(502, { error: r.data?.error?.message ?? `Gemini error ${r.status}` });
           const cand = r.data.candidates?.[0];
