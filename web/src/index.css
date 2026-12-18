@@ -6,6 +6,7 @@
 /* Map semantic tokens into Tailwind utilities (bg-surface, text-muted-foreground, border-border, …). */
 @theme inline {
   --color-background: var(--background);
+  --color-chart-1: var(--chart-1); --color-chart-2: var(--chart-2); --color-chart-3: var(--chart-3); --color-chart-4: var(--chart-4); --color-chart-5: var(--chart-5);
   --color-surface: var(--surface);
   --color-surface-secondary: var(--surface-secondary);
   --color-surface-raised: var(--surface-raised);
@@ -87,3 +88,7 @@
 }
 
 @utility num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* Right-to-left: text blocks take their direction from their own content, so business data written in
+   French or English (names, product lines, generated sentences) keeps its punctuation and word order. */
+[dir='rtl'] :where(p, li, h1, h2, h3, h4, dt, dd, label, td, th, .truncate):not(.num) { unicode-bidi: plaintext; }

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { api, setCsrf } from '../api';
+import { COMPANIES, mockOn, setMockPersona, type ProfileId } from '../mock';
 import { useT } from '../i18n';
 import { readLocalPrefs } from '../app/session';
 import { cn } from '../design-system/cn';
@@ -47,7 +48,24 @@ const loginSchema = z.object({ email: z.string().email('Enter a valid email addr
 const accountSchema = z.object({ fullName: z.string().trim().min(2, 'Enter your name'), email: z.string().email('Enter a valid email address'), password: z.string().min(10, 'Use at least 10 characters') });
 const companySchema = z.object({ companyName: z.string().trim().min(2, 'Enter your business name'), city: z.string().trim().max(80).optional(), country: z.string().trim().max(80).optional(), editionId: z.string(), currency: z.string().regex(/^[A-Z]{3}$/, 'Use a 3-letter code such as EUR, USD, MAD') });
 
-function SignIn({ onDone }: { onDone: () => void }) {
+/** Mock mode: one card per demo persona instead of a password form. */
+function PersonaPicker({ onDone }: { onDone: () => void }) {
+  const t = useT();
+  return (
+    <div className="grid gap-3">
+      <p className="text-sm text-muted-foreground">{t('Demo mode: pick a workspace. All data is synthetic.')}</p>
+      {(Object.keys(COMPANIES) as ProfileId[]).map((k) => (
+        <button key={k} type="button" onClick={() => { setMockPersona(k); onDone(); }} className="grid gap-0.5 rounded-lg border border-border bg-card p-4 text-start transition-colors hover:border-primary hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-primary">
+          <span className="font-medium">{COMPANIES[k].name}</span>
+          <span className="text-sm text-muted-foreground">{t(COMPANIES[k].editionName)} · {COMPANIES[k].owner}</span>
+        </button>))}
+    </div>
+  );
+}
+
+const SignIn = ({ onDone }: { onDone: () => void }) => (mockOn() ? <PersonaPicker onDone={onDone} /> : <PasswordSignIn onDone={onDone} />);
+
+function PasswordSignIn({ onDone }: { onDone: () => void }) {
   const t = useT();
   const [err, setErr] = useState<string | null>(null);
   const f = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema) });
@@ -80,14 +98,14 @@ function Register({ onDone }: { onDone: () => void }) {
         ))}
       </ol>
       {step === 0 ? (
-        <form noValidate className="grid gap-5" onSubmit={a.handleSubmit((v) => { setAccount(v); setStep(1); })}>
+        <form key="account" noValidate className="grid gap-5" onSubmit={a.handleSubmit((v) => { setAccount(v); setStep(1); })}>
           <Field label={t('Your name')} error={a.formState.errors.fullName && t(a.formState.errors.fullName.message!)}><Input autoComplete="name" aria-invalid={!!a.formState.errors.fullName} {...a.register('fullName')} /></Field>
           <Field label={t('Work email')} error={a.formState.errors.email && t(a.formState.errors.email.message!)}><Input type="email" autoComplete="email" aria-invalid={!!a.formState.errors.email} {...a.register('email')} /></Field>
           <Field label={t('Password')} hint={t('At least 10 characters.')} error={a.formState.errors.password && t(a.formState.errors.password.message!)}><Input type="password" autoComplete="new-password" aria-invalid={!!a.formState.errors.password} {...a.register('password')} /></Field>
           <Button variant="primary" size="lg" type="submit">{t('Continue')}<ArrowRight className="rtl:-scale-x-100" /></Button>
         </form>
       ) : (
-        <form noValidate className="grid gap-5" onSubmit={c.handleSubmit(async (v) => {
+        <form key="company" noValidate className="grid gap-5" onSubmit={c.handleSubmit(async (v) => {
           setErr(null);
           try {
             const r = await api('/auth/register', { body: { ...account, companyName: v.companyName, editionId: v.editionId, currency: v.currency, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', locale: readLocalPrefs().locale ?? 'en' } });

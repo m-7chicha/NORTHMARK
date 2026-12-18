@@ -6,6 +6,7 @@ import { enqueueDueSyncs, registerIntegrationJobs } from './integrations/service
 import { evaluateDeadlines } from './team/accountability.js';
 import { notify, recipientsWith } from './core/notify.js';
 import { storage } from './intake/storage.js';
+import { registerRiskJobs } from './risk/engine.js';
 
 let registered = false;
 export function registerJobs() {
@@ -14,6 +15,7 @@ export function registerJobs() {
   registerIntakeJobs();
   registerIntelligenceJobs();
   registerIntegrationJobs();
+  registerRiskJobs();
   registerJob('tasks.evaluate_deadlines', async (db) => { await evaluateDeadlines(db); });
   // Escalate unresolved critical/red alerts older than 24h to everyone with tasks:manage (once).
   registerJob('notifications.escalate', async (db) => {
@@ -38,6 +40,8 @@ export async function schedulerTick() {
     for (const t of tenants) {
       await enqueue(db, 'tasks.evaluate_deadlines', {}, { tenantId: t.id, idempotencyKey: `deadlines:${t.id}:${bucket10}`, maxAttempts: 3 });
       await enqueue(db, 'notifications.escalate', {}, { tenantId: t.id, idempotencyKey: `escalate:${t.id}:${bucketHour}`, maxAttempts: 3 });
+      await enqueue(db, 'risk.evaluate', { reason: 'schedule' }, { tenantId: t.id, idempotencyKey: `risk-hourly:${t.id}:${bucketHour}`, maxAttempts: 3 });
+      if (new Date().getUTCDay() === 1) await enqueue(db, 'risk.weekly_summary', {}, { tenantId: t.id, idempotencyKey: `risk-weekly:${t.id}:${Math.floor(bucketHour / 168)}`, maxAttempts: 3 });
       await enqueue(db, 'retention.purge', {}, { tenantId: t.id, idempotencyKey: `purge:${t.id}:${Math.floor(bucketHour / 24)}`, maxAttempts: 3 });
     }
     await enqueueDueSyncs(db);

@@ -11,6 +11,7 @@ import { ConnectorAuthError, type CanonicalBatch, type ConnectorCredentials, typ
 import { shopify } from './shopify.js';
 import { square } from './square.js';
 import { metaAds } from './meta-ads.js';
+import { SANDBOX_CONNECTORS } from './sandbox.js';
 
 const csvExcel: ConnectorDef = {
   id: 'csv_excel', name: 'CSV / Excel files', category: 'files', editions: '*', modules: ['data', 'intake'], authMethod: 'file_upload', scopes: [],
@@ -18,7 +19,7 @@ const csvExcel: ConnectorDef = {
   rateLimit: 'n/a', syncStrategy: 'on upload via Universal AI Intake', mappingVersion: MAPPING_VERSION, configured: () => null,
 };
 
-const REGISTRY = new Map<string, ConnectorDef>([csvExcel, shopify, square, metaAds].map((c) => [c.id, c]));
+const REGISTRY = new Map<string, ConnectorDef>([csvExcel, shopify, square, metaAds, ...SANDBOX_CONNECTORS].map((c) => [c.id, c]));
 /** Extension point: future connectors (accounting, POS, ads) register here with the same contract. */
 export const registerConnector = (c: ConnectorDef) => REGISTRY.set(c.id, c);
 export const getConnector = (id: string) => REGISTRY.get(id);
@@ -41,6 +42,14 @@ export async function loadCredentials(db: Db, credentialId: string): Promise<Con
 export async function startConnection(db: Db, tenantId: string, userId: string, providerId: string, account: string) {
   const c = getConnector(providerId);
   if (!c) throw notFound('Connector');
+  if (c.authMethod === 'sandbox') {
+    // Sandbox: no external account, no credentials. Clearly labelled; produces synthetic data only.
+    const conn = await one(db, `INSERT INTO integration_connections (tenant_id, provider_id, status, scopes, data_types, can_read, can_write, created_by, mapping_version, external_account, sync_interval_minutes)
+      VALUES (app_tenant(), $1, 'connected', $2, $3, true, false, $4, $5, $6, 360) RETURNING id`, [c.id, c.scopes, c.dataTypes, userId, c.mappingVersion, `Sandbox — ${account}`]);
+    await audit(db, { tenantId, actorType: 'user', actorUserId: userId, action: 'integration.sandbox_connected', targetType: 'integration', targetId: conn.id, after: { provider: c.id } });
+    await enqueue(db, 'integrations.sync', { connectionId: conn.id, kind: 'initial' }, { tenantId, idempotencyKey: `sync:${conn.id}:initial` });
+    return { connectionId: conn.id, authorizeUrl: null, scopes: c.scopes, explanation: `${c.name} creates synthetic test data only. No real account is connected.` };
+  }
   if (c.authMethod !== 'oauth2' || !c.connect) throw badRequest(`${c.name} is used through Universal AI Intake; no account connection is needed`);
   const missing = c.configured();
   if (missing) throw badRequest(missing);
@@ -107,6 +116,14 @@ export async function runSync(db: Db, p: { connectionId: string; kind: 'initial'
   if (!conn || ['revoked', 'pending_authorization'].includes(conn.status)) return;
   if (conn.status === 'expired') throw new PermanentError('Credentials expired; reconnect required');
   const c = getConnector(conn.provider_id);
+  if (c?.syncNative) {
+    const run = await one(db, `INSERT INTO sync_runs (tenant_id, connection_id, kind, status) VALUES (app_tenant(), $1, $2, 'running') RETURNING id`, [conn.id, p.kind]);
+    const stats = await c.syncNative(db, conn);
+    await db.query(`UPDATE sync_runs SET status = 'succeeded', stats = $2, finished_at = now() WHERE id = $1`, [run.id, JSON.stringify(stats)]);
+    await db.query(`UPDATE integration_connections SET status = 'connected', last_sync_at = now(), last_success_at = now(), last_error = NULL, consecutive_failures = 0, cursor = $2 WHERE id = $1`, [conn.id, JSON.stringify({ lastDay: new Date().toISOString().slice(0, 10) })]);
+    await audit(db, { tenantId: conn.tenant_id, actorType: 'integration', action: 'integration.synced', targetType: 'integration', targetId: conn.id, after: stats });
+    return stats;
+  }
   if (!c?.fetchInitialData) throw new PermanentError('Connector does not support sync');
   const run = await one(db, `INSERT INTO sync_runs (tenant_id, connection_id, kind, status) VALUES (app_tenant(), $1, $2, 'running') RETURNING id`, [conn.id, p.kind]);
   await db.query(`UPDATE integration_connections SET status = 'syncing', last_sync_at = now() WHERE id = $1`, [conn.id]);

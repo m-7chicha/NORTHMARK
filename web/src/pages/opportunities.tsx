@@ -4,6 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { LayoutGrid, Rows3, Search, Sprout, Star } from 'lucide-react';
 import { api, useApi } from '../api';
 import { useT } from '../i18n';
+import { SectionGuide } from './ops/guide';
 import { useSession } from '../app/session';
 import { cn } from '../design-system/cn';
 import { DataTable } from '../design-system/data-table';
@@ -46,6 +47,7 @@ export default function Opportunities() {
           </div>
           {can('ai:run') && <Button variant="primary" onClick={find} loading={finding}><Search />{t('Look for new opportunities')}</Button>}
         </>} />
+      <SectionGuide section="opportunities" />
       <Tabs className="mb-6" value={view} onValueChange={(v) => setSp((p) => { p.set('view', v); return p; })} items={[
         { value: 'open', label: t('To review'), count: count('open') }, { value: 'planned', label: t('Being worked on'), count: count('planned') },
         { value: 'done', label: t('Completed'), count: count('done') }, { value: 'saved', label: t('Saved'), count: count('saved') }, { value: 'dismissed', label: t('Dismissed') },

@@ -27,7 +27,9 @@ export function adminRoutes(app: FastifyInstance) {
   route(app, 'GET', '/api/me/context', { perm: null }, async ({ ctx }) => {
     const ed = getEdition(ctx.editionId);
     return { permissions: ctx.permissions, role: ctx.roleKey, employeeId: ctx.employeeId, modules: Object.fromEntries(MODULES.map((m) => [m.id, ctx.enabledModules.has(m.id)])),
-      currency: ctx.currency, edition: { id: ed.id, name: ed.name }, terminology: ed.terminology };
+      currency: ctx.currency, edition: { id: ed.id, name: ed.name, profile: ed.profile }, terminology: ed.terminology,
+      workspace: { profile: ed.profile, nav: ed.nav, home: ed.home, kpis: ed.kpis, riskCategories: ed.riskCategories, specialists: ed.specialists,
+        intakeGuidance: ed.intakeGuidance, assistantExamples: ed.assistantExamples, onboardingChecklist: ed.onboardingChecklist } };
   });
 
   route(app, 'GET', '/api/admin/settings', { perm: 'admin:read' }, async ({ ctx, db }) => {
@@ -49,7 +51,7 @@ export function adminRoutes(app: FastifyInstance) {
     const ed = getEdition(ctx.editionId);
     return {
       edition: { id: ed.id, version: ed.version, name: ed.name, terminology: ed.terminology, kpis: ed.kpis, onboardingChecklist: ed.onboardingChecklist },
-      editions: EDITIONS.map((e) => ({ id: e.id, name: e.name, version: e.version, industry: e.industry })),
+      editions: EDITIONS.filter((e) => e.selectable || e.id === ed.id).map((e) => ({ id: e.id, name: e.name, version: e.version, industry: e.industry, profile: e.profile, description: e.description })),
       modules: MODULES.map((m) => ({ ...m, enabled: ctx.enabledModules.has(m.id), stored: rows.find((r) => r.module_id === m.id)?.enabled ?? false,
         entitled: ctx.entitlements.modules === '*' || ctx.entitlements.modules.includes(m.id) })),
     };
@@ -76,7 +78,9 @@ export function adminRoutes(app: FastifyInstance) {
     if (!ed) throw notFound('Edition');
     const before = await one(db, `SELECT edition_id, edition_version FROM tenants`);
     await db.query(`UPDATE tenants SET edition_id = $1, edition_version = $2`, [ed.id, ed.version]);
-    for (const mid of ed.modules) await db.query(`UPDATE tenant_modules SET enabled = true WHERE module_id = $1`, [mid]);
+    // Profile modules are switched on; nothing else is switched off, so no capability disappears silently.
+    for (const mid of ed.modules) await db.query(`INSERT INTO tenant_modules (tenant_id, module_id, enabled) VALUES (app_tenant(), $1, true)
+      ON CONFLICT (tenant_id, module_id) DO UPDATE SET enabled = true, updated_at = now()`, [mid]);
     await audit(db, { tenantId: ctx.tenantId, actorType: 'user', actorUserId: ctx.userId, action: 'edition.changed', targetType: 'tenant', targetId: ctx.tenantId, before, after: { edition_id: ed.id, edition_version: ed.version }, permission: 'admin:manage', requestId: ctx.requestId });
     return { editionId: ed.id, version: ed.version };
   });

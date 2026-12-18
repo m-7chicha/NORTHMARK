@@ -6,6 +6,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Check, FileUp, Minus, ShieldCheck, Upload } from 'lucide-react';
 import { useT } from '../i18n';
+import { useSession } from '../app/session';
 import { cn } from './cn';
 import { Badge, Button, Card, Details, Disclosure, type Tone } from './primitives';
 import { FILE_STAGES, fileStageIndex, GROWTH_STAGES, status } from './status';
@@ -174,9 +175,11 @@ export function FindingCard({ f, action, advanced }: { f: any; action?: ReactNod
 // ───────────────────────── Growth Opportunity ─────────────────────────
 export function ImpactRange({ low, high, currency }: { low: number | null; high: number | null; currency?: string | null }) {
   const t = useT();
+  const { fmt } = useSession();
   if (high === null || high === undefined) return <span className="text-sm text-muted-foreground">{t('Not estimated — not enough data')}</span>;
-  const f = (n: number) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
-  return <span className="num font-heading text-lg font-bold">{f(low!)}–{f(high)} <span className="text-sm font-semibold text-muted-foreground">{currency}</span></span>;
+  // The range and its currency stay one unit in right-to-left text ("6,000–10,000 د.ج", never "-6,000 / 10,000").
+  const cur = fmt.money(0, currency).replace(/[\u2068\u2069]/g, '').replace(/^0\s*/, '');
+  return <bdi className="num font-heading text-lg font-bold">{fmt.num(low)}–{fmt.num(high)} <span className="text-sm font-semibold text-muted-foreground">{cur}</span></bdi>;
 }
 
 export function OpportunityCard({ o, to, lead }: { o: any; to: string; lead?: boolean }) {

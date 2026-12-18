@@ -13,6 +13,14 @@ const STEPS = ['What you do', 'Your goals', 'Locations and teams', 'Your busines
 const KEYS = ['model', 'objectives', 'structure', 'data', 'team', 'review'];
 const CHANNELS = ['Physical shop', 'Website / online shop', 'Marketplaces', 'Phone / WhatsApp', 'Sales team', 'Wholesale / B2B', 'Social media'];
 const MODELS = [['b2c', 'We sell to individuals'], ['b2b', 'We sell to other businesses'], ['products', 'We sell products'], ['services', 'We sell services'], ['subscriptions', 'Customers pay regularly (subscriptions, retainers)']];
+const HINTS: Record<string, { sell: string; customers: string; goals: string[] }> = {
+  shop: { sell: 'Example: “Groceries, dairy, drinks and cleaning products.”', customers: 'Example: “Families in the neighbourhood, a few cafés that buy in bulk.”',
+    goals: ['Never run out of best-sellers', 'Stop losing money on stock', 'Improve profit margins', 'Bring customers back more often', 'Reduce costs'] },
+  ecommerce: { sell: 'Example: “Phone accessories and small home gadgets, sold on Instagram and TikTok.”', customers: 'Example: “Young adults in the big cities, paying cash on delivery.”',
+    goals: ['Deliver more orders, return fewer', 'Collect cash on delivery faster', 'Make ads profitable', 'Improve profit margins', 'Bring customers back more often'] },
+  sme: { sell: 'Example: “Air-conditioning installation and maintenance contracts for hotels and clinics.”', customers: 'Example: “Hotels, clinics, schools and factories in Algiers and Oran.”',
+    goals: ['Keep enough cash ahead', 'Deliver projects on time and on margin', 'Win and keep key clients', 'Organise the team and follow-up', 'Reduce dependence on one person or supplier'] },
+};
 const GOALS = ['Win more customers', 'Bring customers back more often', 'Increase average sale value', 'Improve profit margins', 'Reduce costs', 'Launch new products or services', 'Grow into new markets or channels', 'Organise the team and follow-up'];
 
 function Chips({ options, value, onChange }: { options: [string, string][]; value: string[]; onChange: (v: string[]) => void }) {
@@ -33,7 +41,8 @@ function Chips({ options, value, onChange }: { options: [string, string][]; valu
 export default function Onboarding() {
   const t = useT();
   const nav = useNavigate();
-  const { can, notify, refreshCounters } = useSession();
+  const { can, notify, refreshCounters, ws } = useSession();
+  const H = HINTS[ws.workspace?.profile ?? ''];
   const profile = useApi<any>('/profile');
   const ob = useApi<any>('/onboarding');
   const branches = useApi<any[]>('/branches');
@@ -82,15 +91,15 @@ export default function Onboarding() {
             <div><p className="num text-xs font-medium text-muted-foreground">{t('Step')} {step + 1} {t('of')} {STEPS.length}{optional && ` · ${t('optional')}`}</p><h2 className="mt-1 text-xl font-bold">{t(STEPS[step])}</h2></div>
 
             {step === 0 && <>
-              <Field label={t('What do you sell?')} hint={t('In your own words. Example: “Specialty coffee beans, brewing equipment and barista training.”')}><Textarea value={form.productsServices} onChange={(e) => setForm({ ...form, productsServices: e.target.value })} /></Field>
-              <Field label={t('Who are your customers?')} hint={t('Example: “Cafés and offices in the city, plus coffee lovers who order online.”')}><Textarea value={form.targetCustomers} onChange={(e) => setForm({ ...form, targetCustomers: e.target.value })} /></Field>
+              <Field label={t('What do you sell?')} hint={`${t('In your own words.')} ${t(H?.sell ?? 'Example: “Specialty coffee beans, brewing equipment and barista training.”')}`}><Textarea value={form.productsServices} onChange={(e) => setForm({ ...form, productsServices: e.target.value })} /></Field>
+              <Field label={t('Who are your customers?')} hint={t(H?.customers ?? 'Example: “Cafés and offices in the city, plus coffee lovers who order online.”')}><Textarea value={form.targetCustomers} onChange={(e) => setForm({ ...form, targetCustomers: e.target.value })} /></Field>
               <div className="grid gap-2"><p className="text-sm font-medium">{t('How does your business work?')} <span className="font-normal text-muted-foreground">({t('choose all that apply')})</span></p><Chips options={MODELS as [string, string][]} value={form.businessModels} onChange={(v) => setForm({ ...form, businessModels: v })} /></div>
               <div className="grid gap-2"><p className="text-sm font-medium">{t('Where do you sell?')}</p><Chips options={CHANNELS.map((c) => [c, c])} value={form.salesChannels} onChange={(v) => setForm({ ...form, salesChannels: v })} /></div>
             </>}
 
             {step === 1 && <>
               <p className="text-sm text-muted-foreground">{t('We use your goals to rank opportunities. Pick up to four.')}</p>
-              <Chips options={GOALS.map((g) => [g, g])} value={form.objectives} onChange={(v) => setForm({ ...form, objectives: v.slice(0, 4) })} />
+              <Chips options={(H?.goals ?? GOALS).map((g) => [g, g])} value={form.objectives} onChange={(v) => setForm({ ...form, objectives: v.slice(0, 4) })} />
               <Field label={t('Another goal (optional)')}><Input value={form.otherGoal} onChange={(e) => setForm({ ...form, otherGoal: e.target.value })} placeholder={t('e.g. Open a second shop next year')} /></Field>
             </>}
 

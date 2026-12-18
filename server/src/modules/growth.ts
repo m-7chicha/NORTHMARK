@@ -135,7 +135,7 @@ export function growthRoutes(app: FastifyInstance) {
 
   // ---------- central approval inbox ----------
   route(app, 'GET', '/api/approvals', { perm: null, query: paging.extend({ status: z.string().max(20).optional() }) }, async ({ ctx, db, query }) => {
-    const types = [hasPerm(ctx, 'strategies:approve') && 'strategy', hasPerm(ctx, 'execution:approve') && 'execution_action'].filter(Boolean);
+    const types = [hasPerm(ctx, 'strategies:approve') && 'strategy', hasPerm(ctx, 'execution:approve') && 'execution_action', hasPerm(ctx, 'marketing:approve') && 'campaign_plan'].filter(Boolean);
     return many(db, `SELECT a.*, u.full_name AS requested_by_name, d.full_name AS decided_by_name FROM approvals a LEFT JOIN users u ON u.id = a.requested_by_user_id LEFT JOIN users d ON d.id = a.decided_by
       WHERE (a.subject_type = ANY($3) OR a.requested_by_user_id = $4) AND ($5::text IS NULL OR a.status = $5) ORDER BY (a.status = 'pending') DESC, a.created_at DESC LIMIT $1 OFFSET $2`, [query.limit, query.offset, types, ctx.userId, query.status ?? null]);
   });

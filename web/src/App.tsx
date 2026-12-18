@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from '
 import { Toaster } from 'sonner';
 import { useT } from './i18n';
 import { AppShell } from './app/shell';
-import { loadSession, PrefsShell, SessionProvider, type Me, type WorkspaceCtx } from './app/session';
+import { loadSession, PrefsShell, SessionProvider, useSession, type Me, type WorkspaceCtx } from './app/session';
 import { Alert, Button, Skeleton, TooltipProvider } from './design-system/primitives';
 import { AuthScreen, AcceptInvite, VerifyEmail } from './pages/auth';
 
@@ -26,10 +26,42 @@ const PersonDetail = lazy(() => import('./pages/person-detail'));
 const WarningDetail = lazy(() => import('./pages/warning-detail'));
 const Integrations = lazy(() => import('./pages/integrations'));
 const Performance = lazy(() => import('./pages/performance'));
-const Notifications = lazy(() => import('./pages/notifications'));
 const Admin = lazy(() => import('./pages/admin'));
 const AiJob = lazy(() => import('./pages/ai-job'));
 const Catalog = lazy(() => import('./pages/catalog'));
+const ShopOverview = lazy(() => import('./pages/shop-overview'));
+const Sales = lazy(() => import('./pages/sales'));
+const Stock = lazy(() => import('./pages/stock'));
+const ProductDetail = lazy(() => import('./pages/stock').then((m) => ({ default: m.ProductDetail })));
+const Customers = lazy(() => import('./pages/customers'));
+const CustomerDetail = lazy(() => import('./pages/customers').then((m) => ({ default: m.CustomerDetail })));
+const Suppliers = lazy(() => import('./pages/suppliers'));
+const SupplierDetail = lazy(() => import('./pages/suppliers').then((m) => ({ default: m.SupplierDetail })));
+const Expenses = lazy(() => import('./pages/expenses'));
+const Risks = lazy(() => import('./pages/risks'));
+const RiskDetail = lazy(() => import('./pages/risks').then((m) => ({ default: m.RiskDetail })));
+const Assistant = lazy(() => import('./pages/assistant'));
+const CommerceOverview = lazy(() => import('./pages/commerce-overview'));
+const Orders = lazy(() => import('./pages/orders'));
+const OrderDetail = lazy(() => import('./pages/orders').then((m) => ({ default: m.OrderDetail })));
+const Delivery = lazy(() => import('./pages/delivery'));
+const Profitability = lazy(() => import('./pages/profitability'));
+const Marketing = lazy(() => import('./pages/marketing'));
+const CampaignDetail = lazy(() => import('./pages/marketing').then((m) => ({ default: m.CampaignDetail })));
+const CompanyOverview = lazy(() => import('./pages/company-overview'));
+const Crm = lazy(() => import('./pages/crm'));
+const Projects = lazy(() => import('./pages/projects'));
+const ProjectDetail = lazy(() => import('./pages/projects').then((m) => ({ default: m.ProjectDetail })));
+const Invoicing = lazy(() => import('./pages/invoicing'));
+const Services = lazy(() => import('./pages/services'));
+const Hr = lazy(() => import('./pages/hr'));
+
+/** The home page is the workspace's own overview: shop, e-commerce or company-wide. */
+function Home() {
+  const { ws } = useSession();
+  const p = ws.workspace?.profile;
+  return p === 'shop' ? <ShopOverview /> : p === 'ecommerce' ? <CommerceOverview /> : p === 'sme' ? <CompanyOverview /> : <Overview />;
+}
 
 /** One broken page never blanks the workspace; resets on navigation. */
 class ErrorBoundary extends Component<{ children: ReactNode; resetKey: string }, { error: Error | null }> {
@@ -54,10 +86,34 @@ function WorkspaceRoutes() {
   const loc = useLocation();
   return (
     <AppShell>
-      <ErrorBoundary resetKey={loc.pathname}>
+      <ErrorBoundary resetKey={loc.pathname + loc.search}>
         <Suspense fallback={<PageFallback />}>
           <Routes>
-            <Route path="/" element={<Overview />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/sales" element={<Sales />} />
+            <Route path="/stock" element={<Stock />} />
+            <Route path="/stock/:id" element={<ProductDetail />} />
+            <Route path="/customers" element={<Customers />} />
+            <Route path="/customers/:id" element={<CustomerDetail />} />
+            <Route path="/suppliers" element={<Suppliers />} />
+            <Route path="/suppliers/:id" element={<SupplierDetail />} />
+            <Route path="/expenses" element={<Expenses />} />
+            <Route path="/risks" element={<Risks />} />
+            <Route path="/risks/:id" element={<RiskDetail />} />
+            <Route path="/assistant" element={<Assistant />} />
+            <Route path="/orders" element={<Orders />} />
+            <Route path="/orders/:id" element={<OrderDetail />} />
+            <Route path="/delivery" element={<Delivery />} />
+            <Route path="/profitability" element={<Profitability />} />
+            <Route path="/marketing" element={<Marketing />} />
+            <Route path="/marketing/campaigns/:id" element={<CampaignDetail />} />
+            <Route path="/crm" element={<Crm />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/projects/:id" element={<ProjectDetail />} />
+            <Route path="/invoicing" element={<Invoicing />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/hr" element={<Hr />} />
+            <Route path="/growth-overview" element={<Overview />} />
             <Route path="/welcome" element={<Onboarding />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/data" element={<Data />} />
@@ -77,7 +133,7 @@ function WorkspaceRoutes() {
             <Route path="/work/warnings/:id" element={<WarningDetail />} />
             <Route path="/integrations" element={<Integrations />} />
             <Route path="/performance" element={<Performance />} />
-            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/notifications" element={<Navigate to="/" replace />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/ai/jobs/:id" element={<AiJob />} />
             <Route path="/design" element={<Catalog />} />

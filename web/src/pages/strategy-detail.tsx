@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { CalendarClock, CircleCheck, Pause, Pencil, Play, Plus, Ruler, Send, Trash2, X } from 'lucide-react';
+import { CalendarClock, Check, CircleCheck, Pause, Pencil, Play, Plus, Ruler, Send, Trash2, X } from 'lucide-react';
 import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
@@ -70,6 +70,7 @@ export default function StrategyDetail() {
                   <div className="grid gap-3">
                     <div className="flex flex-wrap items-start justify-between gap-2"><p className="text-sm font-medium">{a.title}</p>{!draft && <Badge tone={a.status === 'done' ? 'success' : 'info'}>{t(a.status === 'done' ? 'Done' : a.status === 'task_created' ? 'Task created' : 'Planned')}</Badge>}</div>
                     {a.description && <p className="text-[0.8125rem] text-muted-foreground">{a.description}</p>}
+                    {!draft && write && s.status === 'in_progress' && a.status !== 'done' && <Button size="sm" variant="secondary" className="w-fit" onClick={async () => { await api(`/strategy-actions/${a.id}`, { method: 'PATCH', body: { status: 'done' } }); notify(t('Step done')); reload(); }}><Check />{t('Mark this step done')}</Button>}
                     {draft && write ? (
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_170px_auto]">
                         <Select aria-label={t('Owner')} value={a.owner_employee_id ?? ''} onChange={async (e) => { await api(`/strategy-actions/${a.id}`, { method: 'PATCH', body: { ownerEmployeeId: e.target.value || null } }); reload(); }}>

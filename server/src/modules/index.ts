@@ -11,6 +11,13 @@ import { teamRoutes } from './team.js';
 import { integrationRoutes } from './integrations.js';
 import { registerJobs } from '../jobs.js';
 import { workspaceRoutes } from './workspace.js';
+import { stockSalesRoutes } from './stock-sales.js';
+import { suppliersMoneyRoutes } from './suppliers-money.js';
+import { customerRoutes } from './customers.js';
+import { commerceRoutes } from './commerce.js';
+import { marketingRoutes } from './marketing.js';
+import { companyRoutes } from './company.js';
+import { riskRoutes } from './risk.js';
 
 export function registerModules(app: FastifyInstance) {
   registerJobs();
@@ -25,4 +32,11 @@ export function registerModules(app: FastifyInstance) {
   teamRoutes(app);
   integrationRoutes(app);
   workspaceRoutes(app);
+  stockSalesRoutes(app);
+  suppliersMoneyRoutes(app);
+  customerRoutes(app);
+  commerceRoutes(app);
+  marketingRoutes(app);
+  companyRoutes(app);
+  riskRoutes(app);
 }

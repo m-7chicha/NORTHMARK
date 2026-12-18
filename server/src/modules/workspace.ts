@@ -25,15 +25,16 @@ export function workspaceRoutes(app: FastifyInstance) {
 
   // Counters for navigation badges (only what the user may see).
   route(app, 'GET', '/api/me/counters', { perm: null }, async ({ ctx, db }) => {
-    const approvalTypes = [hasPerm(ctx, 'strategies:approve') && 'strategy', hasPerm(ctx, 'execution:approve') && 'execution_action'].filter(Boolean);
-    const [unread, approvals, review, myTasks, opportunities] = await Promise.all([
+    const approvalTypes = [hasPerm(ctx, 'strategies:approve') && 'strategy', hasPerm(ctx, 'execution:approve') && 'execution_action', hasPerm(ctx, 'marketing:approve') && 'campaign_plan'].filter(Boolean);
+    const [unread, approvals, review, myTasks, opportunities, risks] = await Promise.all([
       one(db, `SELECT count(*)::int n FROM notifications WHERE recipient_user_id = $1 AND read_at IS NULL`, [ctx.userId]),
       approvalTypes.length ? one(db, `SELECT count(*)::int n FROM approvals WHERE status = 'pending' AND subject_type = ANY($1)`, [approvalTypes]) : { n: 0 },
       hasPerm(ctx, 'intake:read') ? one(db, `SELECT count(*)::int n FROM uploaded_files WHERE deleted_at IS NULL AND status = 'needs_review' AND ($1 OR NOT sensitive OR uploaded_by = app_user())`, [hasPerm(ctx, 'intake:review')]) : { n: 0 },
       ctx.employeeId ? one(db, `SELECT count(*)::int n FROM tasks WHERE assignee_employee_id = $1 AND status NOT IN ('completed','cancelled')`, [ctx.employeeId]) : { n: 0 },
       hasPerm(ctx, 'opportunities:read') ? one(db, `SELECT count(*)::int n FROM opportunities WHERE status = 'new'`) : { n: 0 },
+      hasPerm(ctx, 'risk:read') && ctx.enabledModules.has('risk') ? one(db, `SELECT count(*)::int n FROM risks WHERE status IN ('new','action_required') AND severity IN ('high','critical','review')`) : { n: 0 },
     ]);
-    return { unread: unread.n, approvals: approvals.n, review: review.n, myTasks: myTasks.n, opportunities: opportunities.n };
+    return { unread: unread.n, approvals: approvals.n, review: review.n, myTasks: myTasks.n, opportunities: opportunities.n, risks: risks.n };
   });
 
   // Global search across authorised records and work items; each source is permission-filtered.

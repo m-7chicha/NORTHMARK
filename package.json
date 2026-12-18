@@ -3,6 +3,7 @@
   "private": true,
   "workspaces": ["server", "web"],
   "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names api,worker,web \"npm run dev:api\" \"npm run dev:worker\" \"npm run dev:web\"",
     "db:up": "podman start sgi-postgres || podman run -d --name sgi-postgres -e POSTGRES_USER=sgi_admin -e POSTGRES_PASSWORD=sgi_admin_dev -e POSTGRES_DB=sgi -p 55432:5432 -v sgi-pgdata:/var/lib/postgresql/data docker.io/library/postgres:17-alpine",
     "migrate": "npm -w server run migrate",
     "dev:api": "npm -w server run dev",
@@ -12,5 +13,8 @@
     "build": "npm -w server run build && npm -w web run build",
     "backup": "scripts/backup.sh --verify",
     "demo:seed": "npm -w server run demo:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
   }
 }

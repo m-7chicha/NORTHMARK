@@ -15,8 +15,12 @@ export interface Me {
   csrfToken: string;
 }
 export interface Prefs { theme?: 'light' | 'dark' | 'system'; locale?: Lang; detail?: 'simple' | 'advanced'; sidebarCollapsed?: boolean }
-export interface WorkspaceCtx { permissions: string[]; role: string; employeeId: string | null; modules: Record<string, boolean>; currency: string; edition: { id: string; name: string }; terminology: Record<string, string> }
-export interface Counters { unread: number; approvals: number; review: number; myTasks: number; opportunities: number }
+export interface WorkspaceConfig { profile: 'shop' | 'ecommerce' | 'sme'; nav: { group: string; items: string[] }[]; home: string; kpis: string[]; riskCategories: { key: string; name: string }[]; specialists: string[]; intakeGuidance: { spreadsheets: string; pdf: string; images: string; manual: string }; assistantExamples: string[]; onboardingChecklist: string[] }
+export interface WorkspaceCtx { permissions: string[]; role: string; employeeId: string | null; modules: Record<string, boolean>; currency: string; edition: { id: string; name: string; profile?: string }; terminology: Record<string, string>; workspace?: WorkspaceConfig }
+/** Arabic currency names for the currencies offered at sign-up. */
+const CUR_AR: Record<string, string> = { DZD: 'د.ج', MAD: 'د.م', TND: 'د.ت', AED: 'د.إ', SAR: 'ر.س', XOF: 'فرنك' };
+
+export interface Counters { unread: number; approvals: number; review: number; myTasks: number; opportunities: number; risks: number }
 
 interface SessionValue {
   me: Me; ws: WorkspaceCtx; prefs: Prefs; counters: Counters;
@@ -49,7 +53,7 @@ export function PrefsShell({ children }: { children: ReactNode }) {
 export function SessionProvider({ me, ws, onRefresh, children }: { me: Me; ws: WorkspaceCtx; onRefresh: () => Promise<void>; children: ReactNode }) {
   const { lang, setLang } = useContext(LangContext);
   const [prefs, setPrefsState] = useState<Prefs>(() => ({ theme: 'light', detail: 'simple', ...readLocalPrefs(), ...me.user.preferences }));
-  const [counters, setCounters] = useState<Counters>({ unread: 0, approvals: 0, review: 0, myTasks: 0, opportunities: 0 });
+  const [counters, setCounters] = useState<Counters>({ unread: 0, approvals: 0, review: 0, myTasks: 0, opportunities: 0, risks: 0 });
 
   // Server preferences win on sign-in; keep the local copy in sync.
   useEffect(() => {
@@ -86,7 +90,8 @@ export function SessionProvider({ me, ws, onRefresh, children }: { me: Me; ws: W
       notify: (m, kind = 'success') => (kind === 'error' ? toast.error(m) : kind === 'info' ? toast(m) : toast.success(m)),
       fmt: {
         num: (v, d = 0) => (v === null || v === undefined || v === '' ? '—' : nf(d).format(Number(v))),
-        money: (v, cur) => (v === null || v === undefined ? '—' : `${nf(2).format(Number(v))}${cur ? ` ${cur}` : ''}`),
+        // Isolated so a right-to-left page never splits the amount from its currency ("123,262 DZD", never "DZD 123,262").
+        money: (v, cur) => (v === null || v === undefined ? '—' : `\u2068${nf(2).format(Number(v))}${cur ? ` ${lang === 'ar' ? (CUR_AR[cur] ?? cur) : cur}` : ''}\u2069`),
         date: (v) => (v ? new Date(String(v)).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' }) : '—'),
         dateTime: (v) => (v ? new Date(String(v)).toLocaleString(loc, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'),
         pct: (v) => (v === null || v === undefined ? '—' : `${nf(1).format(Number(v))}%`),

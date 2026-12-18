@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { mockApi, mockOn } from './mock';
 
 let csrf = '';
 export const setCsrf = (t: string) => { csrf = t; };
@@ -9,6 +10,7 @@ export class ApiError extends Error {
 
 export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
   const method = opts.method ?? (opts.body !== undefined || opts.form ? 'POST' : 'GET');
+  if (mockOn()) { try { return await mockApi(method, path, opts.form ? { names: opts.form.getAll('file').map((f) => (f as File).name) } : opts.body); } catch (e: any) { throw new ApiError(e.status ?? 500, e.code ?? 'error', e.message); } }
   const headers: Record<string, string> = {};
   if (method !== 'GET') headers['x-csrf-token'] = csrf;
   if (opts.body !== undefined) headers['content-type'] = 'application/json';

@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Boxes, Building, FileText, Receipt, ShoppingCart, Truck, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Boxes, Building, Clock, FileText, Lightbulb, Receipt, ShoppingCart, Sparkles, Truck, Users } from 'lucide-react';
 import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
@@ -10,6 +11,7 @@ import { DataTable } from '../design-system/data-table';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Dialog, Field, Progress, Skeleton, Tabs, Textarea } from '../design-system/primitives';
 import { EmptyState, FileDropZone, PageHeader, Section, StatusBadge } from '../design-system/patterns';
 import { cn } from '../design-system/cn';
+import { AiStatus } from '../app/ai-status';
 
 const ENTITIES = [
   { id: 'transactions', label: 'Sales', icon: ShoppingCart, perm: 'data:read' }, { id: 'customers', label: 'Customers', icon: Users, perm: 'data:read' },
@@ -20,12 +22,14 @@ const ENTITIES = [
 export default function DataPage() {
   const t = useT();
   const [sp, setSp] = useSearchParams();
-  const { counters, can } = useSession();
+  const { counters, can, ws } = useSession();
+  const shop = ws.workspace?.profile === 'shop';
   const tab = sp.get('tab') ?? (sp.get('entity') ? 'records' : counters.review > 0 ? 'uploads' : 'records');
   const setTab = (v: string) => setSp((p) => { const n = new URLSearchParams(); n.set('tab', v); if (v === 'records' && p.get('entity')) n.set('entity', p.get('entity')!); return n; });
   return (
     <div>
-      <PageHeader title={t('Business Data')} description={t('Everything the platform knows about your business, where each record came from, and how complete it is. Add information by dropping files or connecting a platform.')} />
+      <PageHeader title={t(shop ? 'Files & Imports' : 'Business Data')} description={t('Everything the platform knows about your business, where each record came from, and how complete it is. Add information by dropping files or connecting a platform.')} />
+      <Insights onUpload={() => setTab('uploads')} />
       <Tabs value={tab} onValueChange={setTab} className="mb-6" items={[
         { value: 'uploads', label: t('Files you added'), count: counters.review },
         { value: 'records', label: t('Your records') },
@@ -36,6 +40,48 @@ export default function DataPage() {
       {tab === 'records' && <Records />}
       {tab === 'history' && <History />}
       {tab === 'quality' && <Quality />}
+    </div>
+  );
+}
+
+/** Plain-language summary: how complete each area is, what the files taught us, and the most useful file to add next. */
+function Insights({ onUpload }: { onUpload: () => void }) {
+  const t = useT();
+  const { data } = useApi<any>('/data/insights');
+  const ai = useApi<any>('/ai/advice/files');
+  if (!data?.coverage) return null;
+  const learned = ai.data?.learned?.length ? ai.data.learned : data.learned;
+  const next = ai.data?.next?.length ? ai.data.next : data.next;
+  const tone = (p: number) => (p >= 80 ? 'bg-success' : p >= 55 ? 'bg-warning' : 'bg-critical');
+  return (
+    <div className="mb-8 grid grid-cols-1 gap-4 xl:grid-cols-3">
+      <Card><CardHeader title={t('How complete is your picture?')} description={t('The fuller each bar, the more reliable your figures.')} /><CardBody className="grid gap-3">
+        {data.coverage.map((c: any) => (
+          <div key={c.key} className="grid gap-1">
+            <div className="flex items-baseline justify-between gap-2 text-sm"><span className="font-medium">{t(c.label)}</span><span className="num text-muted-foreground">{c.pct}%</span></div>
+            <div className="h-2 rounded-full bg-surface-secondary"><div className={cn('h-2 rounded-full', tone(c.pct))} style={{ width: `${c.pct}%` }} /></div>
+            <p className="text-xs text-muted-foreground">{t(c.note)}</p>
+          </div>
+        ))}
+      </CardBody></Card>
+      <Card><CardHeader icon={<Sparkles />} title={t('What your files taught us')} description={<AiStatus loading={ai.loading} ok={!!ai.data} />} /><CardBody className="grid gap-2.5">
+        {learned.map((l: any) => (
+          <Link key={l.text} to={l.link} className="group grid gap-0.5 rounded-lg border border-border px-3.5 py-3 no-underline transition-colors hover:border-primary">
+            <span className="text-xs text-muted-foreground">{t(l.source)}</span>
+            <span className="flex items-start justify-between gap-2 text-sm font-medium text-foreground">{t(l.text)}<ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary-text" aria-hidden /></span>
+          </Link>
+        ))}
+        <p className="mt-1 text-xs text-muted-foreground"><Clock className="me-1.5 inline size-3.5 align-[-2px]" aria-hidden />{t('Reading files instead of typing saved you about')} <span className="num font-semibold text-foreground">{data.timeSavedHours} h</span> {t('this month')}</p>
+      </CardBody></Card>
+      <Card><CardHeader icon={<Lightbulb />} title={t('Most useful to add next')} description={t('Ranked by how much each file would improve your figures.')} /><CardBody className="grid gap-2.5">
+        {next.map((n: any) => (
+          <div key={n.title} className="grid gap-1 rounded-lg bg-surface-secondary px-3.5 py-3">
+            <div className="flex items-start justify-between gap-2"><span className="text-sm font-medium">{t(n.title)}</span><Badge tone={n.priority === 'High' ? 'warning' : 'neutral'} icon={false}>{t(n.priority)}</Badge></div>
+            <span className="text-xs text-muted-foreground">{t(n.why)}</span>
+          </div>
+        ))}
+        <Button variant="primary" className="justify-self-start" onClick={onUpload}>{t('Add a file')}</Button>
+      </CardBody></Card>
     </div>
   );
 }

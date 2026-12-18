@@ -5,6 +5,20 @@ import type { Tone } from './primitives';
  * Unknown values fall back to a humanised string with a neutral tone.
  */
 const MAP: Record<string, Record<string, [string, Tone]>> = {
+  order: { new: ['New — to confirm', 'info'], confirmed: ['Confirmed', 'primary'], preparing: ['Being prepared', 'primary'], shipped: ['Shipped', 'info'], delivered: ['Delivered', 'success'], cancelled: ['Cancelled', 'neutral'], returned: ['Returned', 'warning'] },
+  payment: { unpaid: ['Not paid', 'neutral'], pending_collection: ['To collect (COD)', 'warning'], collected: ['Collected by courier', 'info'], paid: ['Paid', 'success'], refunded: ['Refunded', 'neutral'] },
+  shipment: { pending: ['Waiting', 'neutral'], in_transit: ['In transit', 'info'], delivered: ['Delivered', 'success'], failed: ['Failed', 'critical'], returned: ['Returned', 'warning'] },
+  settlement: { open: ['Waiting for money', 'warning'], reconciled: ['Reconciled', 'success'], discrepancy: ['Amounts differ', 'critical'] },
+  purchase: { draft: ['Draft', 'neutral'], ordered: ['Ordered', 'info'], partially_received: ['Partly received', 'warning'], received: ['Received', 'success'], cancelled: ['Cancelled', 'neutral'] },
+  invoice: { draft: ['Draft', 'neutral'], issued: ['Issued', 'info'], partially_paid: ['Partly paid', 'warning'], paid: ['Paid', 'success'], cancelled: ['Cancelled', 'neutral'] },
+  project: { planned: ['Planned', 'neutral'], active: ['In progress', 'primary'], on_hold: ['On hold', 'warning'], completed: ['Completed', 'success'], cancelled: ['Cancelled', 'neutral'] },
+  schedule: { on_track: ['On track', 'success'], late: ['Behind schedule', 'critical'], blocked: ['Blocked', 'warning'], done: ['Done', 'success'] },
+  lead: { new: ['New', 'info'], qualified: ['Qualified', 'primary'], proposal: ['Proposal sent', 'primary'], negotiation: ['Negotiating', 'warning'], won: ['Won', 'success'], lost: ['Lost', 'neutral'] },
+  contract: { draft: ['Draft', 'neutral'], active: ['Active', 'success'], expired: ['Ended', 'neutral'], terminated: ['Terminated', 'neutral'], renewed: ['Renewed', 'success'] },
+  plan: { draft: ['Draft', 'neutral'], awaiting_approval: ['Waiting for approval', 'warning'], approved: ['Approved', 'success'], running: ['Running', 'primary'], completed: ['Completed', 'success'], cancelled: ['Cancelled', 'neutral'] },
+  content: { draft: ['Draft', 'neutral'], approved: ['Approved', 'success'], scheduled: ['Scheduled', 'info'], published: ['Published', 'success'], discarded: ['Discarded', 'neutral'] },
+  risk: { new: ['New', 'info'], under_review: ['Under review', 'primary'], action_required: ['Action required', 'warning'], monitoring: ['Monitoring', 'info'], resolved: ['Resolved', 'success'], dismissed: ['Dismissed', 'neutral'] },
+  deadline: { needs_verification: ['Check this date', 'warning'], confirmed: ['Confirmed', 'success'], dismissed: ['Dismissed', 'neutral'], done: ['Done', 'success'] },
   file: {
     received: ['Uploaded', 'neutral'], security_check: ['Reading', 'info'], format_detection: ['Reading', 'info'], extracting: ['Reading', 'info'],
     classifying: ['Understanding', 'info'], validating: ['Organizing', 'info'], needs_review: ['Needs your review', 'warning'], ready_to_import: ['Ready to add', 'primary'],

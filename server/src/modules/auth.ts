@@ -14,7 +14,7 @@ import { audit } from '../core/audit.js';
 const SESSION_DAYS = 14;
 const companySchema = z.object({
   companyName: z.string().trim().min(2).max(120),
-  editionId: z.enum(EDITIONS.map((e) => e.id) as [string, ...string[]]).default('universal-starter'),
+  editionId: z.enum(EDITIONS.map((e) => e.id) as [string, ...string[]]).default('sme'),
   currency: z.string().regex(/^[A-Z]{3}$/).default('USD'),
   timezone: z.string().min(2).max(64).default('UTC'),
   locale: z.enum(['en', 'fr', 'ar']).default('en'),
@@ -140,5 +140,5 @@ export function authRoutes(app: FastifyInstance) {
     return { tenantId };
   });
 
-  app.get('/api/editions', async () => EDITIONS.map((e) => ({ id: e.id, version: e.version, name: e.name, industry: e.industry, businessModels: e.businessModels })));
+  app.get('/api/editions', async () => EDITIONS.filter((e) => e.selectable).map((e) => ({ id: e.id, version: e.version, name: e.name, profile: e.profile, description: e.description, industry: e.industry, businessModels: e.businessModels })));
 }

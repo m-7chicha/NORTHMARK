@@ -14,6 +14,7 @@ const taskBody = z.object({
   title: z.string().min(2).max(200), description: z.string().max(4000).nullable().optional(), expectedOutcome: z.string().max(2000).nullable().optional(),
   priority: z.enum(['low', 'medium', 'high', 'critical']).optional(), assigneeEmployeeId: z.string().uuid().nullable().optional(),
   dueAt: z.string().datetime({ offset: true }).nullable().optional(), branchId: z.string().uuid().nullable().optional(),
+  projectId: z.string().uuid().nullable().optional(), relatedType: z.enum(['order', 'product', 'supplier', 'risk', 'campaign', 'customer', 'invoice', 'project']).nullable().optional(), relatedId: z.string().uuid().nullable().optional(),
 });
 
 export function teamRoutes(app: FastifyInstance) {

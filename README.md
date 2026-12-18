@@ -33,7 +33,13 @@ cp -n .env.example .env && sed -i "s/^ENCRYPTION_KEY=$/ENCRYPTION_KEY=$(openssl 
 npm run migrate
 ```
 
-Then run these three in separate terminals:
+Start the API, worker, and web app together:
+
+```bash
+npm run dev
+```
+
+Or run these three in separate terminals:
 
 ```bash
 npm run dev:api

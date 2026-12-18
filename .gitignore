@@ -5,3 +5,8 @@ dist/
 **/graphify-out/cache/
 DEV_ACCOUNTS.local.md
 **/graphify-out/.graphify_*
+
+# Local secrets (never committed)
+.env.local
+.env.*.local
+*.tsbuildinfo

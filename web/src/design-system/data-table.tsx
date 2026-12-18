@@ -38,6 +38,8 @@ export interface DataTableProps<T> {
   toolbar?: ReactNode;
   reloadKey?: unknown;
   dense?: boolean;
+  /** Columns hidden until the person turns them on with "Choose columns" (simpler first view). */
+  defaultHidden?: string[];
 }
 
 function useUrlState(key: string) {
@@ -63,7 +65,7 @@ export function DataTable<T extends Record<string, any>>(p: DataTableProps<T>) {
   const sorting = useMemo<SortingState>(() => (sortParam ? [{ id: sortParam.replace(/^-/, ''), desc: sortParam.startsWith('-') }] : []), [sortParam]);
   const filterValues = Object.fromEntries((p.filters ?? []).map((f) => [f.id, url.get(`f.${f.id}`)]).filter(([, v]) => v));
   const [qDraft, setQDraft] = useState(q);
-  const [visibility, setVisibility] = useState<VisibilityState>(() => { try { return JSON.parse(localStorage.getItem(`cols.${p.stateKey}`) ?? '{}'); } catch { return {}; } });
+  const [visibility, setVisibility] = useState<VisibilityState>(() => { const dflt = Object.fromEntries((p.defaultHidden ?? []).map((c) => [c, false])); try { const saved = localStorage.getItem(`cols.${p.stateKey}`); return saved ? JSON.parse(saved) : dflt; } catch { return dflt; } });
   const [selection, setSelection] = useState<RowSelectionState>({});
   const [grouping, setGrouping] = useState<string[]>([]);
   const [showAdvanced, setShowAdvanced] = useState(Object.keys(filterValues).some((k) => p.filters?.find((f) => f.id === k)?.advanced));
@@ -73,7 +75,14 @@ export function DataTable<T extends Record<string, any>>(p: DataTableProps<T>) {
 
   useEffect(() => { setQDraft(q); }, [q]);
   useEffect(() => { const h = setTimeout(() => { if (qDraft !== q) url.set({ q: qDraft, page: null }); }, 300); return () => clearTimeout(h); }, [qDraft]);
-  useEffect(() => { try { localStorage.setItem(`cols.${p.stateKey}`, JSON.stringify(visibility)); } catch { /* storage unavailable */ } }, [visibility, p.stateKey]);
+  // Only a choice the person made is remembered; until then the persona's default columns apply (and follow the detail level).
+  const hiddenKey = (p.defaultHidden ?? []).join(',');
+  useEffect(() => { try { if (!localStorage.getItem(`cols.${p.stateKey}`)) setVisibility(Object.fromEntries((p.defaultHidden ?? []).map((c) => [c, false]))); } catch { /* storage unavailable */ } }, [hiddenKey, p.stateKey]);
+  const chooseColumns = (u: VisibilityState | ((old: VisibilityState) => VisibilityState)) => setVisibility((old) => {
+    const next = typeof u === 'function' ? u(old) : u;
+    try { localStorage.setItem(`cols.${p.stateKey}`, JSON.stringify(next)); } catch { /* storage unavailable */ }
+    return next;
+  });
 
   const filterKey = JSON.stringify(filterValues);
   useEffect(() => {
@@ -97,7 +106,7 @@ export function DataTable<T extends Record<string, any>>(p: DataTableProps<T>) {
     data: rows, columns: p.columns,
     state: { sorting, columnVisibility: visibility, rowSelection: selection, grouping, globalFilter: p.fetchPage ? '' : q, pagination: { pageIndex: p.fetchPage ? 0 : page, pageSize: p.fetchPage ? rows.length || pageSize : pageSize } },
     onSortingChange: (u) => { const n = typeof u === 'function' ? u(sorting) : u; url.set({ sort: n[0] ? `${n[0].desc ? '-' : ''}${n[0].id}` : null }); },
-    onColumnVisibilityChange: setVisibility, onRowSelectionChange: setSelection, onGroupingChange: setGrouping,
+    onColumnVisibilityChange: chooseColumns, onRowSelectionChange: setSelection, onGroupingChange: setGrouping,
     getRowId: p.getRowId ? (r) => p.getRowId!(r) : (r: any, i) => String(r.id ?? i),
     enableRowSelection: !!p.bulkActions, enableColumnResizing: true, columnResizeMode: 'onChange',
     getCoreRowModel: getCoreRowModel(), getSortedRowModel: getSortedRowModel(), getFilteredRowModel: getFilteredRowModel(),

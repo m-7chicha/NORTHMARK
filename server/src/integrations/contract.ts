@@ -12,7 +12,7 @@ export interface ConnectorDef {
   category: 'accounting' | 'pos' | 'ecommerce' | 'marketplace' | 'social_ads' | 'crm' | 'inventory' | 'email_calendar' | 'storage' | 'research' | 'files';
   editions: string[] | '*';
   modules: string[];
-  authMethod: 'oauth2' | 'file_upload' | 'api_key';
+  authMethod: 'oauth2' | 'file_upload' | 'api_key' | 'sandbox';
   scopes: string[];
   dataTypes: Entity[];
   capabilities: { read: boolean; write: boolean; webhooks: boolean };
@@ -41,6 +41,8 @@ export interface ConnectorDef {
   writeApprovedAction?(c: ConnectorCredentials, action: { kind: string; payload: any }): Promise<ActionResult>;
   refreshCredentials?(c: ConnectorCredentials): Promise<ConnectorCredentials>;
   disconnect?(c: ConnectorCredentials): Promise<{ revoked: boolean; error?: string }>;
+  /** Sandbox/native connectors write their records directly (orders, ad metrics, shipments) inside the sync transaction. */
+  syncNative?(db: import('../db/pool.js').Db, conn: any): Promise<{ created: Record<string, number>; note: string }>;
 }
 
 export class ConnectorAuthError extends Error {}

@@ -7,9 +7,11 @@
 web
 
 ## Users
-Primary (now): owners and managers of small and medium enterprises (SMEs) who run several departments and employees. They check how the business is doing, decide what to act on, approve work, and follow up on their team. Most are not technical and do not know analytics, integration or AI terminology.
-Later editions (same product, different sections and defaults per edition): physical shop owners (Retail) and e-commerce operators. They must stay supported by the same core; their tailored sections come later.
-Secondary: analysts, department managers and employees with narrower permissions (employees mostly upload files, update their tasks and explain delays).
+Three equal primary personas, each with its own workspace type, sidebar and words (full detail: docs/UX_AUDIT.md):
+- Shop owner (Samir, Demo Corner Market): neighbourhood shop, mostly cash, low tech comfort, phone-first. Jobs: record the day, know what to reorder, spot losses.
+- E-commerce owner (Lina, Demo Nova Store): social-media store, couriers, cash on delivery. Jobs: move orders to delivered and collected, collect COD from couriers, keep only profitable ads.
+- SME director (Karim, Demo Atlas Services): services company with departments. Jobs: avoid a cash gap, keep projects on margin and time, keep key clients, reduce key-person and single-supplier dependence.
+None of them knows analytics, integration or AI terminology. Secondary: department managers and employees with narrower permissions.
 
 ## Product Purpose
 A growth-intelligence layer over a company's own records and tools: it reads uploaded files and connected platforms, organises them into trustworthy business data, finds evidence-backed growth opportunities, turns them into approved strategies and tasks, and measures the results against baselines. Success: a non-technical owner understands the business situation, acts on one opportunity, and later sees measured results, without ever needing technical vocabulary.

@@ -1,6 +1,6 @@
 import { type Db, many } from '../db/pool.js';
 
-export type NotificationType = 'ai_alert' | 'task' | 'approval' | 'integration' | 'data_processing' | 'strategy' | 'system' | 'accountability';
+export type NotificationType = 'ai_alert' | 'task' | 'approval' | 'integration' | 'data_processing' | 'strategy' | 'system' | 'accountability' | 'risk';
 
 export interface NotifyInput {
   tenantId: string;

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Plus, Route } from 'lucide-react';
 import { api, useApi } from '../api';
 import { useT } from '../i18n';
+import { SectionGuide } from './ops/guide';
 import { useSession } from '../app/session';
 import { Button, Dialog, Field, Input, Select, Skeleton, Tabs, Textarea } from '../design-system/primitives';
 import { EmptyState, GrowthPath, PageHeader, StatusBadge } from '../design-system/patterns';
@@ -29,6 +30,7 @@ export default function Strategies() {
     <div>
       <PageHeader title={t('Growth Strategies')} description={t('Plans that turn opportunities into results: who does what by when, with a baseline captured before work starts so results can be measured honestly.')}
         actions={can('strategies:write') && <Button variant="primary" onClick={() => setCreate(true)}><Plus />{t('New strategy')}</Button>} />
+      <SectionGuide section="strategies" />
       <Tabs className="mb-6" value={view} onValueChange={(v) => setSp({ view: v })} items={[
         { value: 'active', label: t('In motion'), count: (data ?? []).filter(g.active).length }, { value: 'draft', label: t('Drafts'), count: (data ?? []).filter(g.draft).length },
         { value: 'done', label: t('Finished') }, { value: 'all', label: t('All') },

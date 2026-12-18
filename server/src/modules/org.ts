@@ -19,7 +19,7 @@ const employeeSchema = z.object({
   status: z.enum(['active', 'on_leave', 'inactive']).optional(),
 });
 const profileSchema = z.object({
-  identity: z.object({ legalName: z.string().max(200).optional(), tradingName: z.string().max(200).optional(), website: z.string().max(300).optional(), country: z.string().max(80).optional(), city: z.string().max(80).optional(), founded: z.string().max(10).optional(), description: z.string().max(4000).optional() }).optional(),
+  identity: z.object({ legalName: z.string().max(200).optional(), tradingName: z.string().max(200).optional(), website: z.string().max(300).optional(), country: z.string().max(80).optional(), city: z.string().max(80).optional(), openingHours: z.string().max(200).optional(), staffCount: z.coerce.number().int().min(0).max(100000).optional(), founded: z.string().max(10).optional(), description: z.string().max(4000).optional() }).optional(),
   industry: z.string().max(120).optional(),
   businessModels: z.array(z.string().max(60)).max(10).optional(),
   productsServices: z.string().max(4000).optional(),

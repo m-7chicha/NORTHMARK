@@ -12,6 +12,7 @@ import { discoverOpportunities } from '../growth/opportunities.js';
 import { draftStrategyFromOpportunity, evaluateStrategy } from '../growth/strategies.js';
 import { warningEvidence } from '../team/accountability.js';
 import { webSearch } from './research.js';
+import { EXTRA_HANDLERS } from './specialists.js';
 
 export const WORKFLOW_VERSION = 'orchestrator@1.0';
 
@@ -21,32 +22,49 @@ export const SPECIALISTS: Specialist[] = [
   { id: 'orchestrator', name: 'Orchestrator', description: 'Routes requests to the right specialist', modules: [], taskTypes: ['ask'], promptVersion: '1' },
   { id: 'file_analyst', name: 'File Analyst', description: 'Extraction and classification of uploaded files', modules: ['intake'], taskTypes: ['classify_file'], promptVersion: '1' },
   { id: 'data_analyst', name: 'Data Analyst', description: 'Mapping, validation and data quality', modules: ['data'], taskTypes: ['assess_data_quality'], promptVersion: '1' },
-  { id: 'finance_analyst', name: 'Finance Analyst', description: 'Revenue, costs and margins', modules: ['finance'], taskTypes: ['analyze_finance'], promptVersion: '1' },
+  { id: 'finance_analyst', name: 'Finance Analyst', description: 'Revenue, costs and margins', modules: ['finance'], taskTypes: ['analyze_finance', 'explain_sales_change'], promptVersion: '1' },
   { id: 'customer_analyst', name: 'Customer Analyst', description: 'Behaviour, retention and segments', modules: ['customers'], taskTypes: ['analyze_customers'], promptVersion: '1' },
-  { id: 'product_analyst', name: 'Product Analyst', description: 'Products, services, pricing and combinations', modules: ['products'], taskTypes: ['analyze_products'], promptVersion: '1' },
+  { id: 'product_analyst', name: 'Product Analyst', description: 'Products, services, pricing and combinations', modules: ['products'], taskTypes: ['analyze_products', 'analyze_stock'], promptVersion: '1' },
   { id: 'market_researcher', name: 'Market Researcher', description: 'Competitors, markets, demand and sources', modules: ['market'], taskTypes: ['research_market'], promptVersion: '1' },
   { id: 'opportunity_analyst', name: 'Opportunity Analyst', description: 'Discovery, evidence and prioritisation', modules: ['opportunities', 'customers', 'products', 'finance'], taskTypes: ['discover_opportunities'], promptVersion: '1' },
-  { id: 'strategy_architect', name: 'Strategy Architect', description: 'Structured plans and actions', modules: ['strategies', 'opportunities'], taskTypes: ['draft_strategy'], promptVersion: '1' },
+  { id: 'strategy_architect', name: 'Strategy Architect', description: 'Structured plans and actions', modules: ['strategies', 'opportunities'], taskTypes: ['draft_strategy', 'diagnose_profitability', 'weekly_priorities'], promptVersion: '1' },
   { id: 'execution_assistant', name: 'Execution Assistant', description: 'Prepares authorised actions', modules: ['execution'], taskTypes: ['prepare_action'], promptVersion: '1' },
   { id: 'performance_evaluator', name: 'Performance Evaluator', description: 'Baseline and outcome measurement', modules: ['performance', 'strategies'], taskTypes: ['evaluate_strategy'], promptVersion: '1' },
+  { id: 'marketing_analyst', name: 'Marketing Analyst', description: 'Campaigns, ad efficiency, content results and their effect on delivered, collected and profitable orders', modules: ['marketing', 'orders'], taskTypes: ['analyze_marketing'], promptVersion: '1' },
+  { id: 'operations_analyst', name: 'Operations Analyst', description: 'Delivery, order processing, projects and recurring inefficiencies', modules: ['delivery', 'orders', 'projects', 'tasks'], taskTypes: ['analyze_operations'], promptVersion: '1' },
+  { id: 'supplier_analyst', name: 'Supplier Analyst', description: 'Supplier prices, reliability, dependency and purchasing needs', modules: ['suppliers', 'stock'], taskTypes: ['analyze_suppliers'], promptVersion: '1' },
+  { id: 'risk_analyst', name: 'Risk Analyst', description: 'Runs the risk engine and explains the main exposures', modules: ['risk'], taskTypes: ['analyze_risks'], promptVersion: '1' },
+  { id: 'content_studio', name: 'Content Studio', description: 'Marketing copy grounded in the product catalogue', modules: ['marketing'], taskTypes: [], promptVersion: '1' },
   { id: 'team_coordinator', name: 'Team Coordinator', description: 'Task, blocker and accountability summaries', modules: ['tasks', 'team'], taskTypes: ['summarize_warning', 'summarize_team'], promptVersion: '1' },
 ];
 export const specialistFor = (taskType: string) => SPECIALISTS.find((s) => s.taskTypes.includes(taskType));
 
 /** Request classifier: maps a free-text request to a task type (transparent keyword routing). */
-export function classifyRequest(text: string): { taskType: string; reason: string } {
+export function classifyRequest(text: string, profile: 'shop' | 'ecommerce' | 'sme' = 'sme'): { taskType: string; reason: string } {
   const t = text.toLowerCase();
-  const rules: [RegExp, string][] = [
-    [/opportunit|grow|increase sales|ideas?\b/, 'discover_opportunities'],
-    [/competitor|market|trend|pricing research|demand/, 'research_market'],
-    [/customer|client|retention|churn|repeat|segment/, 'analyze_customers'],
-    [/product|service|bundle|margin by item|best.?sell/, 'analyze_products'],
-    [/revenue|cost|expense|profit|margin|cash|finance/, 'analyze_finance'],
+  // Most specific intents first. French and Arabic keywords are included for the main questions.
+  const rules: [RegExp, string, ('shop' | 'ecommerce' | 'sme')[]?][] = [
+    [/why.*(sales|revenue).*(down|drop|decreas|fall)|pourquoi.*(vente|chiffre).*(baiss|diminu)|لماذا.*(المبيعات|انخفض)/, 'explain_sales_change'],
+    [/what should (i|we) (improve|do|focus)|this week|priorit|que dois-je|cette semaine|أولويات|هذا الأسبوع/, 'weekly_priorities'],
+    [/reorder|restock|run out|out of stock|low stock|slow.?mov|stock|inventor|réapprovision|rupture|recommander|مخزون|إعادة الطلب/, 'analyze_stock', ['shop', 'ecommerce']],
+    [/weak margin|low margin|marge faible|best.?sell|sell (best|fastest)|bought together|bundle|se vend|meilleures ventes/, 'analyze_stock', ['shop', 'ecommerce']],
+    [/supplier|purchase cost|price increase|procure|fournisseur|achat|مورد/, 'analyze_suppliers'],
+    [/campaign|ad spend|ads\b|advertis|roas|cpa|marketing|content|reel|tiktok|instagram|campagne|publicit|إعلان|حملة/, 'analyze_marketing', ['ecommerce']],
+    [/profit(ab)? .*(not|without|isn)|why.*profit|more orders.*(no|less) profit|rentabilit|ربح/, 'diagnose_profitability', ['ecommerce']],
+    [/deliver|courier|cod|cash on delivery|failed|return|livraison|livreur|توصيل/, 'analyze_operations', ['ecommerce']],
+    [/project|milestone|delay|blocked|projet|retard|مشروع/, 'analyze_operations', ['sme']],
+    [/risk|danger|threat|exposure|risque|خطر|مخاطر/, 'analyze_risks'],
+    [/cash|liquid|60 days|trésorerie|سيولة/, 'analyze_finance'],
+    [/opportunit|grow|increase sales|ideas?\b|opportunité|croissance|فرص/, 'discover_opportunities'],
+    [/competitor|market|trend|pricing research|demand|concurren|marché|منافس|سوق/, 'research_market'],
+    [/customer|client|retention|churn|repeat|segment|renewal|fidél|عملاء|زبائن/, 'analyze_customers'],
+    [/product|service|bundle|margin by item|produit/, 'analyze_products'],
+    [/revenue|cost|expense|profit|margin|finance|dépense|chiffre|إيرادات|مصاريف/, 'analyze_finance'],
     [/data quality|missing|duplicate|clean/, 'assess_data_quality'],
-    [/team|task|overdue|missed|blocker|workload/, 'summarize_team'],
+    [/team|task|overdue|missed|blocker|workload|tâche|équipe|فريق|مهام/, 'summarize_team'],
   ];
-  for (const [re, tt] of rules) if (re.test(t)) return { taskType: tt, reason: `matched ${re.source}` };
-  return { taskType: 'assess_data_quality', reason: 'no specific intent detected; starting with a data overview' };
+  for (const [re, tt, only] of rules) if ((!only || only.includes(profile)) && re.test(t)) return { taskType: tt, reason: `matched ${re.source.slice(0, 60)} for the ${profile} workspace` };
+  return { taskType: profile === 'sme' ? 'assess_data_quality' : 'weekly_priorities', reason: 'no specific intent detected' };
 }
 
 // ---------------- findings & evidence ----------------
@@ -60,9 +78,9 @@ export async function saveEvidence(db: Db, ownerType: string, ownerId: string, i
   }
 }
 
-interface FindingInput { module: string; kind: string; title: string; summary: string; evidenceClass: 'verified_internal' | 'external_sourced' | 'calculated' | 'ai_estimate' | 'hypothesis' | 'unknown'; confidence?: number; limitations?: string[]; period?: M.Period | null; severity?: 'info' | 'positive' | 'warning' | 'critical'; data?: unknown; dedupeKey?: string; evidence: EvidenceInput[] }
+export interface FindingInput { module: string; kind: string; title: string; summary: string; evidenceClass: 'verified_internal' | 'external_sourced' | 'calculated' | 'ai_estimate' | 'hypothesis' | 'unknown'; confidence?: number; limitations?: string[]; period?: M.Period | null; severity?: 'info' | 'positive' | 'warning' | 'critical'; data?: unknown; dedupeKey?: string; evidence: EvidenceInput[] }
 
-async function saveFinding(db: Db, jobId: string, f: FindingInput) {
+export async function saveFinding(db: Db, jobId: string, f: FindingInput) {
   if (!f.evidence.length) throw new Error('Findings must be evidence-linked');
   if (f.dedupeKey) await db.query(`UPDATE ai_findings SET status = 'superseded' WHERE dedupe_key = $1 AND status = 'active'`, [f.dedupeKey]);
   const r = await one(db, `INSERT INTO ai_findings (tenant_id, ai_job_id, module_id, kind, title, summary, evidence_class, confidence, limitations, period_start, period_end, severity, data, dedupe_key)
@@ -82,7 +100,7 @@ async function buildContext(db: Db, gate: AiGate) {
 
 /** Optional AI narrative over already-calculated metrics. Absent provider ⇒ no narrative (never fabricated). */
 const Narrative = z.object({ headline: z.string().max(200), summary: z.string().max(1500), caveats: z.array(z.string().max(300)).max(5) });
-async function narrate(gate: AiGate, module: string, task: string, metrics: unknown, usage: { inputTokens: number; outputTokens: number }) {
+export async function narrate(gate: AiGate, module: string, task: string, metrics: unknown, usage: { inputTokens: number; outputTokens: number }) {
   const p = getProvider();
   if (!p.available) return { narrative: null, note: p.unavailableReason };
   const ctx = await buildContext(gate.db, gate);
@@ -100,14 +118,14 @@ async function narrate(gate: AiGate, module: string, task: string, metrics: unkn
 }
 
 // ---------------- specialist handlers ----------------
-type Handler = (a: { db: Db; gate: AiGate; jobId: string; input: any; usage: { inputTokens: number; outputTokens: number }; settings: typeof DEFAULT_TENANT_SETTINGS; editionId: string }) => Promise<{ output: unknown; refs: { type: string; id: string }[] }>;
+export type Handler = (a: { db: Db; gate: AiGate; jobId: string; input: any; usage: { inputTokens: number; outputTokens: number }; settings: typeof DEFAULT_TENANT_SETTINGS; editionId: string }) => Promise<{ output: unknown; refs: { type: string; id: string }[] }>;
 
-async function periodOrNull(db: Db, input: any): Promise<M.Period | null> {
+export async function periodOrNull(db: Db, input: any): Promise<M.Period | null> {
   if (input?.from && input?.to) return { from: input.from, to: input.to };
   return M.defaultPeriod(db);
 }
 
-const insufficient = async (db: Db, jobId: string, module: string, kind: string, what: string) => {
+export const insufficient = async (db: Db, jobId: string, module: string, kind: string, what: string) => {
   const id = await saveFinding(db, jobId, { module, kind, title: `Not enough data for ${what}`, summary: `No ${what} records are available yet. Upload sales, product, customer or expense files through Universal Intake, or connect a platform.`,
     evidenceClass: 'unknown', severity: 'info', dedupeKey: `${kind}:insufficient`, evidence: [{ kind: 'calculation', evidenceClass: 'unknown', label: 'No canonical records found for this analysis' }] });
   return { output: { insufficientData: true }, refs: [{ type: 'finding', id }] };
@@ -281,6 +299,10 @@ const HANDLERS: Record<string, Handler> = {
   },
 };
 
+export const BASE_HANDLERS = HANDLERS;
+// Workspace specialists take precedence (they extend the shared handlers, e.g. analyze_finance).
+const handlerFor = (t: string): Handler | undefined => EXTRA_HANDLERS[t] ?? HANDLERS[t];
+
 // ---------------- job lifecycle ----------------
 export interface AiJobRequest { taskType: string; input?: Record<string, unknown>; purpose?: string; trigger?: 'user' | 'system' | 'schedule' }
 
@@ -288,9 +310,12 @@ export interface AiJobRequest { taskType: string; input?: Record<string, unknown
 export async function createAiJob(db: Db, ctx: Ctx | null, tenantId: string, req: AiJobRequest) {
   let taskType = req.taskType;
   let routing: string | null = null;
-  if (taskType === 'ask') { const c = classifyRequest(String(req.input?.question ?? '')); taskType = c.taskType; routing = c.reason; }
+  if (taskType === 'ask') {
+    const profile = getEdition((await one(db, `SELECT edition_id FROM tenants`)).edition_id).profile;
+    const c = classifyRequest(String(req.input?.question ?? ''), profile); taskType = c.taskType; routing = c.reason;
+  }
   const sp = specialistFor(taskType);
-  if (!sp || (!HANDLERS[taskType] && taskType !== 'classify_file')) throw badRequest(`Unknown AI task type ${req.taskType}`);
+  if (!sp || (!handlerFor(taskType) && taskType !== 'classify_file')) throw badRequest(`Unknown AI task type ${req.taskType}`);
   if (ctx) await checkLimit(db, ctx, 'ai_jobs');
   else {
     const e = await loadEntitlements(db, tenantId);
@@ -323,7 +348,7 @@ export async function runAiJob(db: Db, jobId: string) {
   const usage = { inputTokens: 0, outputTokens: 0 };
   await db.query(`SELECT set_config('app.ai', 'on', true)`);
   try {
-    const r = await HANDLERS[job.task_type]({ db, gate, jobId: job.id, input: job.input, usage, settings, editionId: t.edition_id });
+    const r = await handlerFor(job.task_type)!({ db, gate, jobId: job.id, input: job.input, usage, settings, editionId: t.edition_id });
     await db.query(`SELECT set_config('app.ai', '', true)`);
     return finish(db, job, 'succeeded', r.output, r.refs, null, gate.checks, usage);
   } catch (e) {

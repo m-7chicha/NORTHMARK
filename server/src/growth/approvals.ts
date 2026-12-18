@@ -6,7 +6,7 @@ import { type Ctx, hasPerm } from '../core/context.js';
 import { notify, recipientsWith } from '../core/notify.js';
 
 export interface ApprovalRequest {
-  subjectType: 'strategy' | 'execution_action';
+  subjectType: 'strategy' | 'execution_action' | 'campaign_plan';
   subjectId: string;
   action: string;
   riskLevel: 0 | 1 | 2 | 3 | 4;
@@ -21,7 +21,7 @@ export interface ApprovalRequest {
   requestedByAiJobId?: string | null;
 }
 
-const APPROVER_PERM: Record<ApprovalRequest['subjectType'], string> = { strategy: 'strategies:approve', execution_action: 'execution:approve' };
+const APPROVER_PERM: Record<ApprovalRequest['subjectType'], string> = { strategy: 'strategies:approve', execution_action: 'execution:approve', campaign_plan: 'marketing:approve' };
 
 export async function requestApproval(db: Db, tenantId: string, r: ApprovalRequest) {
   const a = await one(db, `INSERT INTO approvals (tenant_id, subject_type, subject_id, action, risk_level, summary, target, changes, consequences, scope, payload_hash,
@@ -48,6 +48,7 @@ export async function decideApproval(db: Db, ctx: Ctx, id: string, d: { decision
   }
   const status = d.decision === 'approve' ? 'approved' : 'rejected';
   const u = await one(db, `UPDATE approvals SET status = $2, decided_by = $3, decided_at = now(), decision_note = $4 WHERE id = $1 RETURNING *`, [id, status, ctx.userId, d.note ?? null]);
+  if (a.subject_type === 'campaign_plan') await db.query(`UPDATE campaign_plans SET status = $2, updated_at = now() WHERE id = $1 AND approval_id = $3`, [a.subject_id, status === 'approved' ? 'approved' : 'draft', id]);
   await audit(db, { tenantId: ctx.tenantId, actorType: 'user', actorUserId: ctx.userId, action: `approval.${status}`, targetType: a.subject_type, targetId: a.subject_id, approvalId: id, permission: perm, requestId: ctx.requestId, after: { note: d.note ?? null, hash: a.payload_hash } });
   if (a.requested_by_user_id && a.requested_by_user_id !== ctx.userId) await notify(db, [a.requested_by_user_id], { tenantId: ctx.tenantId, type: 'approval', title: `${a.summary}: ${status}`, sourceType: 'approval', sourceId: id, link: '/approvals' });
   return u;

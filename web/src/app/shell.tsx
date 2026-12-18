@@ -2,44 +2,70 @@ import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Dialog as BDialog } from '@base-ui/react/dialog';
 import {
-  Bell, Building2, ChevronsLeft, ChevronsUpDown, CircleUser, Compass, Gauge, Globe2, LayoutGrid, Layers, LineChart, ListChecks, LogOut, Menu as MenuIcon,
-  Moon, Package, Plug, Route, Search, Settings, ShieldCheck, SlidersHorizontal, Sprout, Sun, Upload, Users, X,
+  Bell, BriefcaseBusiness, Building2, ChevronsLeft, ChevronsUpDown, CircleUser, Compass, Factory, FileText, FolderKanban, Gauge, Globe2, Handshake, LayoutGrid, Layers, LineChart, ListChecks, LogOut, Megaphone, Menu as MenuIcon,
+  MessagesSquare, Moon, Package, Plug, Receipt, Route, Scale, Search, Settings, ShieldAlert, ShieldCheck, ShoppingBag, SlidersHorizontal, Store, Sprout, Sun, Truck, Upload, Users, UsersRound, Wallet, X,
 } from 'lucide-react';
 import { api } from '../api';
+import { COMPANIES, mockOn, mockPersona, setMockPersona, type ProfileId } from '../mock';
 import { useT } from '../i18n';
 import { cn } from '../design-system/cn';
 import { Logo } from '../design-system/logo';
 import { Button, buttonVariants, Menu, Tooltip } from '../design-system/primitives';
 import { useSession } from './session';
 import { SearchDialog } from './search';
+import { NotificationBell } from './notification-bell';
 import { UploadDialog } from './upload';
 
-interface NavItem { to: string; label: string; icon: ComponentType<{ className?: string }>; perm?: string; module?: string; badge?: 'approvals' | 'myTasks' | 'unread' | 'review' | 'opportunities'; end?: boolean }
-export const NAV: { group: string; items: NavItem[] }[] = [
-  { group: 'Business', items: [
-    { to: '/', label: 'Growth Overview', icon: Compass, module: 'overview', end: true },
-    { to: '/profile', label: 'Business Profile', icon: Building2, perm: 'profile:read', module: 'profile' },
-    { to: '/data', label: 'Business Data', icon: Layers, perm: 'data:read', module: 'data', badge: 'review' },
-    { to: '/intelligence', label: 'Business Intelligence', icon: LineChart, perm: 'finance:read', module: 'finance', end: true },
-  ] },
-  { group: 'Intelligence', items: [
-    { to: '/market', label: 'Market Intelligence', icon: Globe2, perm: 'market:read', module: 'market' },
-    { to: '/intelligence/customers', label: 'Customer Intelligence', icon: Users, perm: 'customers:read', module: 'customers' },
-    { to: '/intelligence/products', label: 'Product & Revenue', icon: Package, perm: 'products:read', module: 'products' },
-    { to: '/opportunities', label: 'Opportunities', icon: Sprout, perm: 'opportunities:read', module: 'opportunities', badge: 'opportunities' },
-  ] },
-  { group: 'Execution', items: [
-    { to: '/strategies', label: 'Growth Strategies', icon: Route, perm: 'strategies:read', module: 'strategies' },
-    { to: '/execution', label: 'Approvals & Actions', icon: ShieldCheck, badge: 'approvals' },
-    { to: '/work', label: 'Tasks & Team', icon: ListChecks, perm: 'tasks:read', module: 'tasks', badge: 'myTasks' },
-  ] },
-  { group: 'Management', items: [
-    { to: '/integrations', label: 'Connected Platforms', icon: Plug, perm: 'integrations:read', module: 'integrations' },
-    { to: '/performance', label: 'Performance & Evidence', icon: Gauge, perm: 'performance:read', module: 'performance' },
-    { to: '/notifications', label: 'Notifications', icon: Bell, perm: 'notifications:read', badge: 'unread' },
-    { to: '/admin', label: 'Administration', icon: Settings, perm: 'admin:read' },
-  ] },
+type Profile = 'shop' | 'ecommerce' | 'sme';
+interface NavItem { to: string; label: string; labels?: Partial<Record<Profile, string>>; icon: ComponentType<{ className?: string }>; perm?: string; module?: string; badge?: 'approvals' | 'myTasks' | 'unread' | 'review' | 'opportunities' | 'risks'; end?: boolean }
+
+/** Every navigable area. Which ones a company sees, in which group and order, comes from its workspace configuration (server). */
+export const NAV_ITEMS: Record<string, NavItem> = {
+  overview: { to: '/', label: 'Growth Overview', labels: { shop: 'Shop Overview', ecommerce: 'E-commerce Overview' }, icon: Compass, module: 'overview', end: true },
+  sales: { to: '/sales', label: 'Sales', icon: Receipt, perm: 'sales:read', module: 'sales' },
+  stock: { to: '/stock', label: 'Products & Stock', labels: { ecommerce: 'Products & Inventory' }, icon: Package, perm: 'stock:read', module: 'stock' },
+  customers: { to: '/customers', label: 'Customers', icon: Users, perm: 'customers:read', module: 'customers' },
+  suppliers: { to: '/suppliers', label: 'Suppliers & Purchases', labels: { ecommerce: 'Suppliers & Procurement', sme: 'Suppliers & Procurement' }, icon: Factory, perm: 'suppliers:read', module: 'suppliers' },
+  expenses: { to: '/expenses', label: 'Expenses & Finance', icon: Wallet, perm: 'expenses:read', module: 'expenses' },
+  orders: { to: '/orders', label: 'Orders', icon: ShoppingBag, perm: 'orders:read', module: 'orders' },
+  delivery: { to: '/delivery', label: 'Delivery & Logistics', icon: Truck, perm: 'delivery:read', module: 'delivery' },
+  profitability: { to: '/profitability', label: 'Finance & Profitability', icon: Scale, perm: 'expenses:read', module: 'orders' },
+  marketing: { to: '/marketing', label: 'Marketing Intelligence', icon: Megaphone, perm: 'marketing:read', module: 'marketing' },
+  assistant: { to: '/assistant', label: 'AI Business Assistant', labels: { shop: 'AI Shop Assistant', ecommerce: 'AI Marketing & Growth Assistant' }, icon: MessagesSquare, perm: 'ai:run' },
+  crm: { to: '/crm', label: 'CRM & Clients', icon: Handshake, perm: 'crm:read', module: 'crm' },
+  projects: { to: '/projects', label: 'Projects & Operations', icon: FolderKanban, perm: 'projects:read', module: 'projects' },
+  invoicing: { to: '/invoicing', label: 'Finance & Invoicing', icon: FileText, perm: 'invoicing:read', module: 'invoicing' },
+  services: { to: '/services', label: 'Services & Revenue', icon: BriefcaseBusiness, perm: 'products:read', module: 'products' },
+  hr: { to: '/hr', label: 'HR & Team', icon: UsersRound, perm: 'team:read', module: 'team' },
+  risk: { to: '/risks', label: 'Risk Center', icon: ShieldAlert, perm: 'risk:read', module: 'risk', badge: 'risks' },
+  profile: { to: '/profile', label: 'Business Profile', labels: { shop: 'Shop Profile & Settings' }, icon: Building2, perm: 'profile:read', module: 'profile' },
+  data: { to: '/data', label: 'Business Data', labels: { shop: 'Files & Imports' }, icon: Layers, perm: 'data:read', module: 'data', badge: 'review' },
+  intelligence: { to: '/intelligence', label: 'Business Intelligence', icon: LineChart, perm: 'finance:read', module: 'finance', end: true },
+  market: { to: '/market', label: 'Market Intelligence', labels: { sme: 'Marketing & Market Intelligence', shop: 'Local Market' }, icon: Globe2, perm: 'market:read', module: 'market' },
+  opportunities: { to: '/opportunities', label: 'Opportunities', labels: { shop: 'Opportunities & Growth' }, icon: Sprout, perm: 'opportunities:read', module: 'opportunities', badge: 'opportunities' },
+  strategies: { to: '/strategies', label: 'Growth Strategies', icon: Route, perm: 'strategies:read', module: 'strategies' },
+  approvals: { to: '/execution', label: 'Approvals & Actions', icon: ShieldCheck, badge: 'approvals' },
+  tasks: { to: '/work', label: 'Tasks & Team', labels: { shop: 'Tasks', sme: 'Tasks & Accountability' }, icon: ListChecks, perm: 'tasks:read', module: 'tasks', badge: 'myTasks' },
+  integrations: { to: '/integrations', label: 'Connected Platforms', icon: Plug, perm: 'integrations:read', module: 'integrations' },
+  performance: { to: '/performance', label: 'Performance & Evidence', icon: Gauge, perm: 'performance:read', module: 'performance' },
+  notifications: { to: '/notifications', label: 'Notifications', icon: Bell, perm: 'notifications:read', badge: 'unread' },
+  admin: { to: '/admin', label: 'Administration', icon: Settings, perm: 'admin:read' },
+};
+const FALLBACK_NAV = [
+  { group: 'Business', items: ['overview', 'profile', 'data', 'intelligence'] },
+  { group: 'Intelligence', items: ['market', 'customers', 'opportunities', 'risk'] },
+  { group: 'Execution', items: ['strategies', 'approvals', 'tasks'] },
+  { group: 'Management', items: ['integrations', 'performance', 'notifications', 'admin'] },
 ];
+export const navLabel = (i: NavItem, profile?: Profile) => (profile && i.labels?.[profile]) || i.label;
+export function useNav() {
+  const { ws } = useSession();
+  const profile = ws.workspace?.profile as Profile | undefined;
+  return { profile, groups: (ws.workspace?.nav ?? FALLBACK_NAV).map((g) => ({ group: g.group, items: g.items.map((k) => NAV_ITEMS[k]).filter(Boolean) })) };
+}
+
+/** Detail-page names under each area. */
+const DETAIL: Record<string, string> = { '/stock': 'Product', '/customers': 'Customer', '/suppliers': 'Supplier', '/orders': 'Order', '/risks': 'Risk', '/projects': 'Project', '/marketing': 'Campaign', '/crm': 'Client' };
 
 /** Route → page context shown in the header ("Where am I?"). */
 const CONTEXT: [RegExp, string, string][] = [
@@ -53,12 +79,31 @@ const CONTEXT: [RegExp, string, string][] = [
   [/^\/ai\/jobs/, 'Administration', 'AI analysis'], [/^\/admin/, 'Management', 'Administration'], [/^\/design/, 'Developers', 'Design system'],
 ];
 
+function NavItemLink({ i, collapsed, onNavigate, profile }: { i: NavItem; collapsed: boolean; onNavigate?: () => void; profile?: Profile }) {
+  const t = useT();
+  const { counters } = useSession();
+  const count = i.badge ? counters[i.badge] : 0;
+  const link = (
+    <NavLink to={i.to} end={i.end} onClick={onNavigate}
+      className={({ isActive }) => cn('relative flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent',
+        isActive ? 'bg-nav-active text-white' : 'text-nav-foreground/85 hover:bg-nav-hover hover:text-white', collapsed && 'justify-center px-0')}>
+      <i.icon className="size-[18px] shrink-0" aria-hidden />
+      {collapsed ? <span className="sr-only">{t(navLabel(i, profile))}</span> : <span className="truncate">{t(navLabel(i, profile))}</span>}
+      {count > 0 && (collapsed
+        ? <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent" aria-label={`${count}`} />
+        : <span className="num ms-auto rounded-full bg-accent px-1.5 text-[0.6875rem] font-bold leading-5 text-accent-foreground">{count > 99 ? '99+' : count}</span>)}
+    </NavLink>
+  );
+  return collapsed ? <Tooltip content={t(navLabel(i, profile))}>{link}</Tooltip> : link;
+}
+
 function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const t = useT();
-  const { can, mod, counters } = useSession();
+  const { can, mod } = useSession();
+  const { groups, profile } = useNav();
   return (
     <nav aria-label={t('Main')} className="grid gap-6">
-      {NAV.map((g) => {
+      {groups.map((g) => {
         const items = g.items.filter((i) => (!i.perm || can(i.perm)) && (!i.module || mod(i.module)));
         if (!items.length) return null;
         return (
@@ -66,21 +111,7 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
             {!collapsed && <p className="mb-1.5 px-3 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-nav-muted">{t(g.group)}</p>}
             {collapsed && <div className="mx-3 mb-2 h-px bg-nav-border" aria-hidden />}
             <ul className="grid gap-0.5">
-              {items.map((i) => {
-                const count = i.badge ? counters[i.badge] : 0;
-                const link = (
-                  <NavLink to={i.to} end={i.end} onClick={onNavigate}
-                    className={({ isActive }) => cn('relative flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent',
-                      isActive ? 'bg-nav-active text-white' : 'text-nav-foreground/85 hover:bg-nav-hover hover:text-white', collapsed && 'justify-center px-0')}>
-                    <i.icon className="size-[18px] shrink-0" aria-hidden />
-                    {collapsed ? <span className="sr-only">{t(i.label)}</span> : <span className="truncate">{t(i.label)}</span>}
-                    {count > 0 && (collapsed
-                      ? <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent" aria-label={`${count}`} />
-                      : <span className="num ms-auto rounded-full bg-accent px-1.5 text-[0.6875rem] font-bold leading-5 text-accent-foreground">{count > 99 ? '99+' : count}</span>)}
-                  </NavLink>
-                );
-                return <li key={i.to}>{collapsed ? <Tooltip content={t(i.label)}>{link}</Tooltip> : link}</li>;
-              })}
+              {items.map((i) => <li key={i.to + i.label}><NavItemLink i={i} collapsed={collapsed} onNavigate={onNavigate} profile={profile} /></li>)}
             </ul>
           </div>
         );
@@ -158,6 +189,7 @@ function UserMenu() {
         { label: 'Français', icon: <span className="w-4 text-center text-xs font-bold">FR</span>, onSelect: () => setPrefs({ locale: 'fr' }), disabled: prefs.locale === 'fr' },
         { label: 'العربية', icon: <span className="w-4 text-center text-xs font-bold">ع</span>, onSelect: () => setPrefs({ locale: 'ar' }), disabled: prefs.locale === 'ar' },
         ...(advanced ? [{ label: t('Design system'), icon: <LayoutGrid />, onSelect: () => nav('/design') }] : []),
+        ...(mockOn() ? ['separator' as const, ...(Object.keys(COMPANIES) as ProfileId[]).map((k) => ({ label: <span className="grid"><span>{t('Switch to')} {COMPANIES[k].name}</span><span className="text-xs text-muted-foreground">{t(COMPANIES[k].editionName)} · {COMPANIES[k].owner}</span></span>, icon: <Store />, disabled: mockPersona() === k, onSelect: () => { setMockPersona(k); location.href = '/'; } }))] : []),
         'separator',
         { label: t('Sign out'), icon: <LogOut />, onSelect: async () => { await api('/auth/logout', { body: {} }); location.href = '/'; } },
       ]} />
@@ -171,7 +203,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobile, setMobile] = useState(false);
   const [search, setSearch] = useState(false);
   const [upload, setUpload] = useState(false);
-  const ctx = CONTEXT.find(([re]) => re.test(loc.pathname));
+  const { groups, profile } = useNav();
+  // Breadcrumb from the workspace navigation: "Group / Area", or "Area / Detail" on a detail page.
+  const ctx = ((): [unknown, string, string] | undefined => {
+    let best: { group: string; label: string; to: string } | null = null;
+    for (const g of groups) for (const i of g.items) {
+      const hit = i.to === '/' ? loc.pathname === '/' : loc.pathname === i.to || loc.pathname.startsWith(`${i.to}/`);
+      if (hit && (!best || i.to.length > best.to.length)) best = { group: g.group, label: navLabel(i, profile), to: i.to };
+    }
+    const legacy = CONTEXT.find(([re]) => re.test(loc.pathname));
+    if (best && loc.pathname !== best.to && best.to !== '/') return [null, best.label, legacy && legacy[1] === best.label ? legacy[2] : DETAIL[best.to] ?? 'Details'];
+    if (best) return [null, best.group, best.label];
+    return legacy;
+  })();
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearch(true); } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
@@ -192,9 +236,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setSearch(true)} aria-label={t('Search')}><Search /></Button>
             {can('intake:write') && <Button variant="primary" aria-label={t('Add files')} onClick={() => setUpload(true)}><Upload /><span className="hidden sm:inline">{t('Add files')}</span></Button>}
-            <Link to="/notifications" className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'relative')} aria-label={`${t('Notifications')}${counters.unread ? `, ${counters.unread} ${t('unread')}` : ''}`}>
-              <Bell />{counters.unread > 0 && <span className="absolute end-1.5 top-1.5 grid min-w-4 place-items-center rounded-full bg-critical-strong px-1 text-[0.625rem] font-bold leading-4 text-white">{counters.unread > 9 ? '9+' : counters.unread}</span>}
-            </Link>
+            <NotificationBell />
             <UserMenu />
           </div>
         </header>
