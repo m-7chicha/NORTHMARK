@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { BookUser, Calculator, CheckCircle2, Clock, CreditCard, FileSpreadsheet, Loader2, Lock, Megaphone, MessageCircle, Plug, RefreshCw, Search, ShoppingBag, Sparkles, Store, Truck, Unplug, Users, Zap } from 'lucide-react';
+import { BookUser, Calculator, CheckCircle2, Clock, CreditCard, FileSpreadsheet, Loader2, Lock, Megaphone, MessageCircle, Plug, RefreshCw, Search, ShoppingBag, Info, Store, Truck, Unplug, Users, Zap } from 'lucide-react';
 import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
@@ -97,13 +97,13 @@ export default function Integrations() {
         })}</div> : <EmptyState compact icon={<Plug />} title={t('Nothing connected yet')} description={t('Connecting is optional. You can always add information by dropping files instead.')} />}
       </Section>
 
-      {recommended.length > 0 && <Section title={<span className="inline-flex items-center gap-2"><Sparkles className="size-4 text-primary-text" aria-hidden />{t('Recommended for you')}</span>} description={<span className="grid gap-1.5">{t('Picked from what your data shows. Each one removes manual work or fills a gap in your figures.')}<AiStatus loading={ai.loading} ok={!!ai.data} className="justify-self-start" /></span>}>
+      {recommended.length > 0 && <Section title={<span className="inline-flex items-center gap-2"><Info className="size-4 text-primary-text" aria-hidden />{t('Recommended for you')}</span>} description={<span className="grid gap-1.5">{t('Picked from what your data shows. Each one removes manual work or fills a gap in your figures.')}<AiStatus loading={ai.loading} ok={!!ai.data} className="justify-self-start" /></span>}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{recommended.slice(0, 4).map((d) => {
           const I = ICON[d.category] ?? Plug;
           return (
             <Card key={d.id} className="border-primary/30"><CardBody className="flex h-full flex-col gap-3">
               <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-primary text-primary-foreground"><I className="size-5" aria-hidden /></span><div className="min-w-0 flex-1"><p className="font-semibold">{t(d.name)}</p><p className="text-xs text-muted-foreground">{t('About')} {d.setupMinutes} {t('min to set up')}</p></div></div>
-              <p className="flex flex-1 gap-2 rounded-md bg-primary-soft px-3 py-2 text-sm"><Sparkles className="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden /><span>{t(d.recommended)}</span></p>
+              <p className="flex flex-1 gap-2 rounded-md bg-primary-soft px-3 py-2 text-sm"><Info className="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden /><span>{t(d.recommended)}</span></p>
               {can('integrations:manage') && <Button variant="primary" className="self-start" onClick={() => open(d)}>{t('Connect')} {t(d.name)}</Button>}
             </CardBody></Card>
           );

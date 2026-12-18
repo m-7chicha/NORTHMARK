@@ -8,7 +8,7 @@ import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
 import { Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Tabs, Textarea } from '../design-system/primitives';
 import { EmptyState, PageHeader, Section, StatusBadge } from '../design-system/patterns';
-import { Stat, useMoney, useDensity } from './ops/kit';
+import { Stat, useMoney, useDensity, FigureRow } from './ops/kit';
 import { ClientInsightDialog } from '../app/client-insight';
 
 const SEGMENT: Record<string, [string, 'success' | 'info' | 'neutral']> = { loyal: ['Loyal', 'success'], returning: ['Returning', 'info'], one_time: ['One purchase', 'neutral'], no_purchases: ['No purchases yet', 'neutral'] };
@@ -31,8 +31,8 @@ export default function Customers() {
     { accessorKey: 'name', header: 'Customer', size: 220, cell: ({ row: r }) => <span className="grid"><span className="font-medium">{r.original.name}</span><span className="text-xs text-muted-foreground">{r.original.phone ?? r.original.email ?? ''}</span></span> },
     { accessorKey: 'segment', header: 'Pattern', size: 150, cell: ({ getValue }) => { const s = SEGMENT[getValue<any>()]; return <Badge tone={s?.[1] ?? 'neutral'} icon={false}>{t(s?.[0] ?? '')}</Badge>; } },
     { accessorKey: 'purchases', header: 'Purchases', size: 100, cell: ({ getValue }) => <span className="num">{getValue<any>()}</span> },
-    { accessorKey: 'total_spent', header: 'Total spent', size: 130, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-    { accessorKey: 'avg_purchase', header: 'Average', size: 110, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'total_spent', header: 'Total spent', size: 130, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'avg_purchase', header: 'Average', size: 110, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
     { accessorKey: 'last_purchase', header: 'Last purchase', size: 130, cell: ({ getValue }) => <span className="num">{fmt.date(getValue<any>())}</span> },
     { accessorKey: 'region', header: 'Region', size: 120, cell: ({ row: r }) => r.original.region ?? r.original.city ?? '' },
     { accessorKey: 'complaints', header: 'Complaints', size: 110, cell: ({ getValue }) => getValue<any>() ? <Badge tone="warning" icon={false}>{getValue<any>()}</Badge> : '' },
@@ -41,9 +41,9 @@ export default function Customers() {
     <div>
       <PageHeader title={t('Customers')} description={t(shop ? 'Register only the customers you want to follow — most walk-in sales stay anonymous. Purchase history fills in by itself.' : 'Who buys, how often and how much. History comes from recorded sales, orders and invoices.')}
         actions={can('customers:write') && <><Button variant="secondary" onClick={() => setFb(true)}><MessageSquareWarning />{t('Record a complaint or review')}</Button><Button variant="primary" onClick={() => setAdd(true)}><Plus />{t('New customer')}</Button></>} />
-      {data && <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {data && <FigureRow className="mb-6">
         <Stat label={t('Loyal (4+ purchases)')} value={counts.loyal} /><Stat label={t('Returning (2–3)')} value={counts.returning} /><Stat label={t('One purchase')} value={counts.one_time} /><Stat label={t('Customers')} value={data.length} />
-      </div>}
+      </FigureRow>}
       <Tabs className="mb-4" value={tab} onValueChange={setTab} items={[{ value: 'list', label: t('Customers') }, { value: 'feedback', label: t('Complaints & reviews') }]} />
       {tab === 'list' ? <DataTable stateKey="cust" defaultHidden={density === 'simple' ? ['segment', 'avg_purchase', 'region', 'complaints'] : density === 'standard' ? ['avg_purchase'] : []} columns={cols} data={data ?? undefined} loading={loading} error={error} exportName="customers" searchPlaceholder="Search name, phone or email" onRowClick={(r) => setOpen(r.id)}
         filters={[{ id: 'segment', label: 'Pattern', options: Object.entries(SEGMENT).map(([value, [label]]) => ({ value, label })) }]}
@@ -117,10 +117,10 @@ export function CustomerDetail() {
   return (
     <div>
       <PageHeader back={{ to: '/customers', label: 'Customers' }} title={c.name} meta={<><span>{c.phone}</span><span>{c.email}</span><span>{c.region ?? c.city}</span></>} />
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <FigureRow className="mb-6">
         <Stat label={t('Purchases')} value={data.sales.length + data.orders.length + data.invoices.length} /><Stat label={t('Total')} value={money(spent)} />
         <Stat label={t('Complaints')} value={data.feedback.filter((f: any) => f.kind !== 'praise' && f.kind !== 'review').length} /><Stat label={t('Customer since')} value={fmt.date(c.created_at)} />
-      </div>
+      </FigureRow>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {data.favouriteProducts.length > 0 && <Card><CardHeader title={t('What they buy')} /><CardBody><Details items={data.favouriteProducts.map((p: any) => [p.name, `${fmt.num(p.units)} ${t('units')}`])} /></CardBody></Card>}
         {data.contacts.length > 0 && <Card><CardHeader title={t('Contacts')} /><CardBody><Details items={data.contacts.map((p: any) => [p.name, [p.role, p.phone, p.email].filter(Boolean).join(' · ')])} /></CardBody></Card>}

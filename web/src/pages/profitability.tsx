@@ -6,7 +6,7 @@ import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
 import { Badge, Card, CardBody, CardHeader, Details, Skeleton } from '../design-system/primitives';
 import { EmptyState, PageHeader, Section } from '../design-system/patterns';
-import { RangeSwitch, Stat, useMoney, useDensity } from './ops/kit';
+import { RangeSwitch, Stat, useMoney, useDensity, FigureRow } from './ops/kit';
 
 /** Finance & Profitability (e-commerce): revenue generated, money received and money still outstanding are three different things. */
 export default function Profitability() {
@@ -18,11 +18,11 @@ export default function Profitability() {
   const { data: p, loading, error } = useApi<any>(`/commerce/profitability?days=${days}`, [days]);
   const cols = useMemo<ColumnDef<any>[]>(() => [
     { accessorKey: 'name', header: 'Product', size: 240, cell: ({ row: r }) => <span className="font-medium">{r.original.name}{r.original.variant ? ` — ${r.original.variant}` : ''}</span> },
-    { accessorKey: 'units_delivered', header: 'Delivered units', size: 120, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>())}</span> },
-    { accessorKey: 'delivered_revenue', header: 'Delivered sales', size: 140, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-    { accessorKey: 'cogs', header: 'Product cost', size: 130, cell: ({ row: r }) => r.original.costKnown ? <span className="num">{money(r.original.cogs)}</span> : <Badge tone="warning" icon={false}>{t('Cost missing')}</Badge> },
-    { accessorKey: 'shipping_allocated', header: 'Delivery (share)', size: 140, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-    { accessorKey: 'contribution', header: 'Contribution', size: 130, cell: ({ getValue }) => <span className={`num font-medium ${getValue<any>() < 0 ? 'text-critical-text' : ''}`}>{money(getValue<any>())}</span> },
+    { accessorKey: 'units_delivered', header: 'Delivered units', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>())}</span> },
+    { accessorKey: 'delivered_revenue', header: 'Delivered sales', size: 140, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'cogs', header: 'Product cost', size: 130, meta: { align: 'end' }, cell: ({ row: r }) => r.original.costKnown ? <span className="num">{money(r.original.cogs)}</span> : <Badge tone="warning" icon={false}>{t('Cost missing')}</Badge> },
+    { accessorKey: 'shipping_allocated', header: 'Delivery (share)', size: 140, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'contribution', header: 'Contribution', size: 130, meta: { align: 'end' }, cell: ({ getValue }) => <span className={`num font-medium ${getValue<any>() < 0 ? 'text-critical-text' : ''}`}>{money(getValue<any>())}</span> },
     { accessorKey: 'contributionPct', header: 'Margin', size: 100, cell: ({ getValue }) => { const v = getValue<any>(); return v === null ? '—' : <Badge tone={v < 10 ? 'critical' : v < 25 ? 'warning' : 'success'} icon={false}>{v}%</Badge>; } },
     { accessorKey: 'returnRatePct', header: 'Return rate', size: 110, cell: ({ getValue }) => <span className="num">{getValue<any>() === null ? '—' : `${getValue<any>()}%`}</span> },
     { accessorKey: 'complaints', header: 'Complaints', size: 100 },
@@ -32,7 +32,7 @@ export default function Profitability() {
       <PageHeader title={t('Finance & Profitability')} description={t('What was ordered, what was delivered, what was actually collected — and what is left after product, delivery, refunds and advertising. Every assumption is listed below.')}
         actions={<RangeSwitch label="Period" value={days} onChange={setDays} options={[['30', '30 days'], ['60', '60 days'], ['90', '90 days']]} />} />
       {loading && !p ? <Skeleton className="h-72" /> : error ? <EmptyState title={t('This view could not be loaded')} description={error.message} /> : p && <>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{p.waterfall.map((w: any, i: number) => <Stat key={w.key} label={t(w.label)} value={money(w.amount)} tone={i === 3 && w.amount > 0 ? 'warning' : undefined} />)}</div>
+        <FigureRow>{p.waterfall.map((w: any, i: number) => <Stat key={w.key} label={t(w.label)} value={money(w.amount)} tone={i === 3 && w.amount > 0 ? 'warning' : undefined} />)}</FigureRow>
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card><CardHeader title={t('From delivered sales to contribution')} description={`${p.period.from} → ${p.period.to}`} /><CardBody>
             <Details items={[[t('Delivered sales'), money(p.funnel.delivered_value)], [`− ${t('Product costs')}`, money(p.costs.productCosts)], [`− ${t('Delivery costs')}`, `${money(p.costs.shipping)} (${t('of which on failed deliveries')} ${money(p.costs.shippingOnFailed)})`],

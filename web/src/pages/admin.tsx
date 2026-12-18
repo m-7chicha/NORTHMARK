@@ -2,20 +2,20 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Bot, Building2, CreditCard, History, Layers, ListRestart, MapPin, Plus, ShieldAlert, ShieldCheck, Users } from 'lucide-react';
+import { SlidersHorizontal, Building2, CreditCard, History, Layers, ListRestart, MapPin, Plus, ShieldAlert, ShieldCheck, Users } from 'lucide-react';
 import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { cn } from '../design-system/cn';
 import { DataTable } from '../design-system/data-table';
-import { Alert, Badge, Button, Card, CardBody, CardHeader, Dialog, Disclosure, Field, Input, Progress, Select, Skeleton, Switch } from '../design-system/primitives';
+import { Alert, Badge, Button, Card, CardBody, CardHeader, Dialog, Disclosure, Field, Input, Progress, Select, Skeleton, Switch, Hint } from '../design-system/primitives';
 import { PageHeader, StatusBadge } from '../design-system/patterns';
 
 const SECTIONS = [
   { id: 'company', label: 'Company & rules', icon: Building2, perm: 'admin:read' },
   { id: 'places', label: 'Locations & departments', icon: MapPin, perm: 'admin:read' },
   { id: 'people', label: 'People & access', icon: Users, perm: 'admin:read' },
-  { id: 'ai', label: 'AI assistant', icon: Bot, perm: 'ai:read' },
+  { id: 'ai', label: 'AI assistant', icon: SlidersHorizontal, perm: 'ai:read' },
   { id: 'edition', label: 'Edition & modules', icon: Layers, perm: 'admin:read' },
   { id: 'plan', label: 'Plan & usage', icon: CreditCard, perm: 'admin:read' },
   { id: 'audit', label: 'Audit log', icon: History, perm: 'admin:audit' },
@@ -335,7 +335,7 @@ function System() {
   const failed = data.recent.filter((j: any) => j.status === 'dead');
   return (
     <div className="grid gap-6">
-      <p className="text-sm text-muted-foreground">{t('Reading files, updating connections, checking deadlines and running analyses happen in the background. Failed work is retried automatically; anything that still fails is listed here.')}</p>
+      <Hint className="">{t('Reading files, updating connections, checking deadlines and running analyses happen in the background. Failed work is retried automatically; anything that still fails is listed here.')}</Hint>
       {failed.length ? <Card><CardHeader title={t('Needs attention')} /><CardBody><ul className="grid gap-2">{failed.map((j: any) => <li key={j.id} className="flex flex-wrap items-center gap-3 rounded-md border border-critical/30 bg-critical-tint px-4 py-3 text-sm"><span className="flex-1"><span className="font-medium">{t(j.type.replace(/[._]/g, ' '))}</span><span className="block text-xs text-muted-foreground">{fmt.dateTime(j.created_at)} · {j.last_error}</span></span>{can('admin:manage') && <Button size="sm" onClick={async () => { await api(`/admin/jobs/${j.id}/retry`, { body: {} }); notify(t('Retrying')); reload(); }}>{t('Retry')}</Button>}</li>)}</ul></CardBody></Card>
         : <Alert tone="success">{t('All background work is running normally.')}</Alert>}
       <Disclosure title={t('Recent background work')}>

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Dialog as BDialog } from '@base-ui/react/dialog';
-import { ArrowRight, Building2, CalendarClock, ExternalLink, Lightbulb, ListPlus, Maximize2, Minus, Network, Phone, Plus, Sparkles, UserRound, X } from 'lucide-react';
+import { ArrowRight, Building2, CalendarClock, ExternalLink, Target, ListPlus, Maximize2, Minus, Network, Phone, Plus, Info, UserRound, X } from 'lucide-react';
 import { useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from './session';
 import { cn } from '../design-system/cn';
-import { Badge, Button, buttonVariants, Skeleton, Switch } from '../design-system/primitives';
+import { Badge, Button, buttonVariants, Skeleton, Switch, Hint } from '../design-system/primitives';
 import { AiStatus } from './ai-status';
 
 /**
@@ -93,7 +93,7 @@ function InsightBody({ id, canGoBack, onBack, onFocus }: { id: string; canGoBack
           </div>
 
           <section className="rounded-xl border border-primary/30 bg-primary-soft p-4">
-            <p className="flex items-center gap-2 text-sm font-semibold text-primary-text"><Lightbulb className="size-4" aria-hidden />{t('Best next step')}</p>
+            <p className="flex items-center gap-2 text-sm font-semibold text-primary-text"><Target className="size-4" aria-hidden />{t('Best next step')}</p>
             <p className={cn('mt-1.5 font-semibold transition-opacity', ai.loading && 'opacity-60')}>{t(r.next.title)}</p>
             <p className="mt-1 text-sm text-muted-foreground">{t(r.next.why)}</p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -128,7 +128,7 @@ function InsightBody({ id, canGoBack, onBack, onFocus }: { id: string; canGoBack
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
             <div className="min-w-0">
               <h3 className="flex items-center gap-2 font-semibold"><Network className="size-4 text-primary-text" aria-hidden />{t(`${word[0].toUpperCase()}${word.slice(1)}s like this one`)}</h3>
-              <p className="text-xs text-muted-foreground">{t('Joined by what they have in common. Click a dot to see why; double-click a person to open them.')}</p>
+              <Hint className="">{t('Joined by what they have in common. Click a dot to see why; double-click a person to open them.')}</Hint>
             </div>
             <div className="inline-flex rounded-md border border-border bg-surface p-0.5 text-sm" role="tablist">
               {(['map', 'list'] as const).map((v) => <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)} className={cn('min-h-8 cursor-pointer rounded px-3 font-medium', tab === v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>{t(v === 'map' ? 'Map' : 'List')}</button>)}
@@ -166,7 +166,7 @@ function SimilarCard({ s, onOpen }: { s: any; onOpen: (id: string) => void }) {
         <Button size="sm" variant="ghost" onClick={() => onOpen(s.id)} aria-label={`${t('Open')} ${s.name}`}><ArrowRight /></Button>
       </div>
       <div className="flex flex-wrap gap-1.5">{s.reasons.map((x: string) => <span key={x} className="rounded-full bg-primary-soft px-2 py-0.5 text-xs text-primary-text">{t(x.split(': ')[1])}</span>)}</div>
-      <p className="flex gap-2 text-[0.8125rem] text-muted-foreground"><Sparkles className="mt-0.5 size-3.5 shrink-0 text-primary-text" aria-hidden />{t(s.lesson)}</p>
+      <p className="flex gap-2 text-[0.8125rem] text-muted-foreground"><Info className="mt-0.5 size-3.5 shrink-0 text-primary-text" aria-hidden />{t(s.lesson)}</p>
     </div>
   );
 }

@@ -63,7 +63,7 @@
   --neutral: #94a3b8;  --neutral-text: #475569;  --neutral-tint: #f1f5f9;
 
   /* charts: teal = growth, sky = highlight, slate = baseline */
-  --chart-1: #0d9488; --chart-2: #38bdf8; --chart-3: #64748b; --chart-4: #ea580c; --chart-5: #cbd5e1;
+  --chart-1: #0d9488; --chart-2: #38bdf8; --chart-3: #64748b; --chart-4: #1e3a5f; --chart-5: #cbd5e1;
   --chart-grid: #eef2f6;
 
   --shadow-sm: 0 1px 2px rgb(11 25 44 / 0.05);
@@ -105,7 +105,7 @@
   --info: #38bdf8;     --info-text: #7dd3fc;     --info-tint: #0c2a3e;
   --neutral: #64748b;  --neutral-text: #cbd5e1;  --neutral-tint: #1b2b40;
 
-  --chart-1: #2dd4bf; --chart-2: #38bdf8; --chart-3: #94a3b8; --chart-4: #fb923c; --chart-5: #475569;
+  --chart-1: #2dd4bf; --chart-2: #38bdf8; --chart-3: #94a3b8; --chart-4: #cbd5e1; --chart-5: #475569;
   --chart-grid: #1c2f48;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);

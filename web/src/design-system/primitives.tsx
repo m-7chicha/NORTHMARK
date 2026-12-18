@@ -3,7 +3,7 @@
  * this file keeps the project's own props so pages stay unchanged. Native form controls stay native
  * so react-hook-form `register()` keeps working; they are styled to the same Northmark vocabulary.
  */
-import { forwardRef, isValidElement, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { createContext, forwardRef, isValidElement, useContext, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Button as AButton } from '@astryxdesign/core/Button';
 import { Badge as ABadge } from '@astryxdesign/core/Badge';
@@ -31,6 +31,10 @@ export function textOf(node: ReactNode): string {
 
 /** Explanations (header descriptions) show only in the advanced view: the simple view is figures, labels and actions. */
 export function useExplain() { return !!useSession()?.advanced; }
+/** An explanatory line: rendered only in the advanced view. */
+export function Hint({ children, className }: { children: ReactNode; className?: string }) {
+  return useExplain() ? <p className={cn('text-xs text-muted-foreground', className)}>{children}</p> : null;
+}
 
 // ───────────────────────── Button ─────────────────────────
 /** For links styled as buttons (`<Link className={buttonVariants(...)}>`). Matches the Astryx Button. */
@@ -139,8 +143,11 @@ const edge: Partial<Record<Tone, string>> = {
   critical: 'border-s-[3px] border-s-critical', warning: 'border-s-[3px] border-s-warning', success: 'border-s-[3px] border-s-success',
   info: 'border-s-[3px] border-s-info', growth: 'border-s-[3px] border-s-teal', primary: 'border-s-[3px] border-s-teal',
 };
+/** True inside a Card: figure blocks (Stat, KpiCard) render flat there, so boxes never nest inside boxes. */
+const InCard = createContext(false);
+export const useInCard = () => useContext(InCard);
 export function Card({ className, children, as: As = 'section', tone, ...p }: { className?: string; children: ReactNode; as?: 'section' | 'div' | 'article'; tone?: Tone } & Record<string, unknown>) {
-  return <As className={cn('rounded-lg border border-border bg-surface', tone && edge[tone], className)} {...p}>{children}</As>;
+  return <As className={cn('rounded-lg border border-border bg-surface', tone && edge[tone], className)} {...p}><InCard.Provider value>{children}</InCard.Provider></As>;
 }
 export function CardHeader({ title, description, actions, className, icon }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; className?: string; icon?: ReactNode }) {
   const explain = useExplain();
@@ -219,7 +226,8 @@ export function Drawer({ open, onOpenChange, title, description, children, foote
 }
 
 export interface MenuItem { label: ReactNode; onSelect: () => void; icon?: ReactNode; danger?: boolean; disabled?: boolean }
-export function Menu({ trigger, items, align = 'end', label }: { trigger: ReactNode; items: (MenuItem | 'separator')[]; align?: 'start' | 'end'; label: string }) {
+/** `asButton` gives the trigger the secondary-button look (for menus of secondary actions next to a primary button). */
+export function Menu({ trigger, items, align = 'end', label, asButton }: { trigger: ReactNode; items: (MenuItem | 'separator')[]; align?: 'start' | 'end'; label: string; asButton?: boolean }) {
   const options: DropdownMenuOption[] = items.map((it) => it === 'separator' ? { type: 'divider' as const } : {
     label: it.label, icon: it.icon, onClick: () => it.onSelect(), isDisabled: it.disabled, variant: it.danger ? 'destructive' as const : 'default' as const,
   });
@@ -227,7 +235,7 @@ export function Menu({ trigger, items, align = 'end', label }: { trigger: ReactN
     <DropdownMenu items={options} alignment={align} menuWidth={220} menuMaxHeight={520}
       renderTrigger={(tp) => (
         <button type="button" {...tp} aria-label={label}
-          className="inline-flex h-9 min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 text-sm text-foreground hover:bg-surface-secondary aria-expanded:bg-surface-secondary focus-visible:outline-2 focus-visible:outline-ring">
+          className={asButton ? buttonVariants({ variant: 'secondary' }) : 'inline-flex h-9 min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 text-sm text-foreground hover:bg-surface-secondary aria-expanded:bg-surface-secondary focus-visible:outline-2 focus-visible:outline-ring'}>
           {trigger}
         </button>
       )} />
@@ -257,6 +265,7 @@ export function Tabs({ value, onValueChange, items, className }: { value: string
 /** Progressive disclosure for advanced controls ("Advanced settings", "Technical details"). */
 export function Disclosure({ title, children, defaultOpen = false, description }: { title: ReactNode; children: ReactNode; defaultOpen?: boolean; description?: ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
+  if (!useExplain()) description = undefined;
   return (
     <Collapsible.Root open={open} onOpenChange={setOpen} className="rounded-md border border-border">
       <Collapsible.Trigger className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-md px-4 py-2 text-start hover:bg-surface-secondary focus-visible:outline-2 focus-visible:outline-ring">

@@ -20,7 +20,7 @@ export default function Performance() {
   const cols = useMemo<ColumnDef<any>[]>(() => [
     { accessorKey: 'kpi_key', header: 'Measure', size: 180, cell: ({ getValue }) => t(kpiName(String(getValue<any>()))) },
     { id: 'period', header: 'Period', size: 220, cell: ({ row: r }) => <span className="num">{fmt.date(r.original.period_start)} – {fmt.date(r.original.period_end)}</span>, meta: { exportValue: (r: any) => `${r.period_start}..${r.period_end}` } },
-    { accessorKey: 'value', header: 'Value', size: 130, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>(), 2)}</span> },
+    { accessorKey: 'value', header: 'Value', size: 130, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>(), 2)}</span> },
     { accessorKey: 'is_estimate', header: 'Type', size: 110, cell: ({ getValue }) => <Badge tone={getValue<any>() ? 'warning' : 'success'} icon={false}>{t(getValue<any>() ? 'Estimate' : 'Actual')}</Badge> },
     { accessorKey: 'computed_at', header: 'Calculated', size: 170, cell: ({ getValue }) => <span className="num text-sm text-muted-foreground">{fmt.dateTime(getValue<any>())}</span> },
   ], [t, fmt]);

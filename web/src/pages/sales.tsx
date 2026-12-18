@@ -41,10 +41,10 @@ function Days({ onDay }: { onDay: (d: string) => void }) {
   const { data, loading, error } = useApi<any[]>('/sales/days?days=60');
   const cols = useMemo<ColumnDef<any>[]>(() => [
     { accessorKey: 'day', header: 'Day', size: 140, cell: ({ getValue }) => <span className="num font-medium">{fmt.date(getValue<any>())}</span> },
-    { accessorKey: 'total', header: 'Recorded sales', size: 150, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'total', header: 'Recorded sales', size: 150, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
     { accessorKey: 'sales', header: 'Sales', size: 90, cell: ({ getValue }) => <span className="num">{getValue<any>()}</span> },
-    { accessorKey: 'cash', header: 'Cash', size: 130, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-    { accessorKey: 'other', header: 'Card & other', size: 130, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'cash', header: 'Cash', size: 130, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'other', header: 'Card & other', size: 130, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
     { id: 'how', header: 'How it was recorded', size: 200, cell: ({ row: r }) => r.original.daily_totals ? <Badge tone="neutral" icon={false}>{t('Day total — no products')}</Badge> : <Badge tone="success" icon={false}>{t('Itemised')}</Badge> },
   ], [t, fmt, money]);
   return <DataTable stateKey="days" defaultHidden={density === 'simple' ? ['how'] : []} columns={cols} data={data ?? undefined} loading={loading} error={error} exportName="sales-by-day" onRowClick={(r) => onDay(String(r.day).slice(0, 10))}
@@ -60,7 +60,7 @@ function SalesList({ day }: { day: string | null }) {
   const cols = useMemo<ColumnDef<any>[]>(() => [
     { accessorKey: 'occurred_at', header: 'When', size: 160, cell: ({ getValue }) => <span className="num">{fmt.dateTime(getValue<any>())}</span> },
     { id: 'items', header: 'Products', size: 340, cell: ({ row: r }) => r.original.lines.length ? r.original.lines.map((l: any) => `${l.quantity} × ${l.product}`).join(', ') : <span className="text-muted-foreground">{t('Day total')}</span>, meta: { exportValue: (r: any) => r.lines.map((l: any) => `${l.quantity} x ${l.product}`).join('; ') } },
-    { accessorKey: 'total', header: 'Total', size: 120, cell: ({ getValue }) => <span className="num font-medium">{money(getValue<any>())}</span> },
+    { accessorKey: 'total', header: 'Total', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num font-medium">{money(getValue<any>())}</span> },
     { accessorKey: 'payment_method', header: 'Payment', size: 130, cell: ({ getValue }) => t(method[getValue<any>()] ?? getValue<any>() ?? '—') },
     { accessorKey: 'customer', header: 'Customer', size: 150, cell: ({ getValue }) => getValue<any>() ?? <span className="text-muted-foreground">{t('Walk-in')}</span> },
     { id: 'x', header: '', size: 60, enableSorting: false, cell: ({ row: r }) => can('sales:write') && ['manual', 'daily_total'].includes(r.original.entry_mode) && (

@@ -6,9 +6,9 @@ import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
-import { Alert, Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Tabs } from '../design-system/primitives';
+import { Alert, Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Tabs, Disclosure } from '../design-system/primitives';
 import { EmptyState, PageHeader, StatusBadge } from '../design-system/patterns';
-import { PAYMENT_METHODS, Stat, today, useMoney } from './ops/kit';
+import { PAYMENT_METHODS, Stat, today, useMoney, FigureRow } from './ops/kit';
 
 const AGING: [string, string][] = [['not_due', 'Not yet due'], ['1_30', '1–30 days late'], ['31_60', '31–60 days late'], ['61_90', '61–90 days late'], ['over_90', 'Over 90 days late']];
 
@@ -27,8 +27,8 @@ export default function Invoicing() {
     { accessorKey: 'number', header: 'Invoice', size: 130 }, { accessorKey: 'customer', header: 'Client', size: 200 }, { accessorKey: 'project', header: 'Project', size: 200 },
     { accessorKey: 'issued_on', header: 'Issued', size: 110, cell: ({ getValue }) => <span className="num">{fmt.date(getValue<any>())}</span> },
     { accessorKey: 'due_on', header: 'Due', size: 110, cell: ({ getValue }) => <span className="num">{fmt.date(getValue<any>())}</span> },
-    { accessorKey: 'amount', header: 'Amount', size: 120, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-    { accessorKey: 'paid_amount', header: 'Paid', size: 120, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'amount', header: 'Amount', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'paid_amount', header: 'Paid', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
     { accessorKey: 'status', header: 'Status', size: 170, cell: ({ row: r }) => <span className="flex flex-wrap gap-1"><StatusBadge kind="invoice" value={r.original.status} />{['issued', 'partially_paid'].includes(r.original.status) && r.original.days_overdue > 0 && <Badge tone="critical" icon={false}>{r.original.days_overdue} {t('days late')}</Badge>}</span> },
     { id: 'pay', header: '', size: 110, enableSorting: false, cell: ({ row: r }) => can('invoicing:write') && ['issued', 'partially_paid'].includes(r.original.status) && <Button size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); setDlg({ pay: r.original }); }}><Wallet />{t('Payment')}</Button> },
   ], [t, fmt, money, can]);
@@ -40,11 +40,11 @@ export default function Invoicing() {
       <Tabs className="mb-6" value={tab} onValueChange={(v) => setSp({ tab: v })} items={[{ value: 'overview', label: t('Overview') }, { value: 'invoices', label: t('Invoices') }, { value: 'receivables', label: t('Owed by clients') }, { value: 'cash', label: t('Cash forecast') }]} />
       {fin.loading && !f ? <Skeleton className="h-72" /> : !f ? null : <>
         {tab === 'overview' && <>
-          <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <FigureRow className="mb-6">
             <Stat label={t('Owed by clients')} value={money(f.receivables.total)} /><Stat label={t('Overdue')} value={money(f.receivables.overdueTotal)} hint={`${f.receivables.overdueCount} ${t('invoices')}`} tone={f.receivables.overdueTotal ? 'critical' : undefined} />
             {f.forecast && <Stat label={t('Cash now')} value={money(f.forecast.start.amount)} hint={t(f.forecast.start.basis)} />}
             {f.forecast && <Stat label={t('Lowest in 60 days (estimate)')} value={money(f.forecast.lowest.balance)} hint={fmt.date(f.forecast.lowest.date)} tone={f.forecast.lowest.balance < 0 ? 'critical' : undefined} />}
-          </div>
+          </FigureRow>
           <Card className="mb-6"><CardHeader title={t('Invoiced, collected and spent — last 6 months')} /><CardBody>
             <div className="grid gap-3">{f.monthly.map((m: any) => { const max = Math.max(1, ...f.monthly.flatMap((x: any) => [x.invoiced, x.collected, x.expenses])); return (
               <div key={m.month} className="grid grid-cols-[70px_1fr] items-center gap-3 text-sm"><span className="num text-muted-foreground">{m.month}</span><div className="grid gap-1">
@@ -60,21 +60,21 @@ export default function Invoicing() {
           filters={[{ id: 'status', label: 'Status', options: [['issued', 'Issued'], ['partially_paid', 'Partly paid'], ['paid', 'Paid'], ['cancelled', 'Cancelled']].map(([value, label]) => ({ value, label })) }]}
           empty={<EmptyState icon={<FileText />} title={t('No invoices')} description={t('Issue invoices here or import them from your accounting export.')} />} />}
         {tab === 'receivables' && <>
-          <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">{AGING.map(([k, l]) => <Stat key={k} label={t(l)} value={money(f.receivables.aging[k])} tone={k !== 'not_due' && f.receivables.aging[k] > 0 ? 'warning' : undefined} />)}</div>
+          <FigureRow className="mb-6">{AGING.map(([k, l]) => <Stat key={k} label={t(l)} value={money(f.receivables.aging[k])} tone={k !== 'not_due' && f.receivables.aging[k] > 0 ? 'warning' : undefined} />)}</FigureRow>
           {f.receivables.paymentTrend?.recent_days_late != null && <Alert tone={f.receivables.paymentTrend.recent_days_late > (f.receivables.paymentTrend.earlier_days_late ?? 0) + 5 ? 'warning' : 'info'} className="mb-6">{t('Clients paid on average')} {f.receivables.paymentTrend.recent_days_late} {t('days after the due date over the last 90 days')} ({t('before')}: {f.receivables.paymentTrend.earlier_days_late ?? '—'}).</Alert>}
           <DataTable<any> stateKey="rec" data={f.receivables.open} exportName="receivables" empty={<EmptyState compact title={t('Nothing owed')} description="" />} columns={[
             { accessorKey: 'customer', header: 'Client', size: 200 }, { accessorKey: 'number', header: 'Invoice', size: 120 }, { accessorKey: 'project', header: 'Project', size: 180 },
             { accessorKey: 'due_on', header: 'Due', size: 110, cell: ({ getValue }) => fmt.date(getValue<any>()) }, { accessorKey: 'days_overdue', header: 'Days late', size: 100, cell: ({ getValue }) => <span className={getValue<any>() > 0 ? 'num font-semibold text-critical-text' : 'num'}>{Math.max(0, getValue<any>())}</span> },
-            { accessorKey: 'open', header: 'Still owed', size: 130, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+            { accessorKey: 'open', header: 'Still owed', size: 130, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
           ]} />
         </>}
         {tab === 'cash' && (f.forecast ? <>
-          <Alert tone="info" className="mb-6" title={t('Estimate')}><ul className="grid list-disc gap-1 ps-5">{f.forecast.assumptions.map((a: string) => <li key={a}>{t(a)}</li>)}</ul></Alert>
+          <div className="mb-6"><Disclosure title={`${t('Estimate')} · ${t('Assumptions')} (${f.forecast.assumptions.length})`}><ul className="grid list-disc gap-1 ps-5 text-sm">{f.forecast.assumptions.map((a: string) => <li key={a}>{t(a)}</li>)}</ul></Disclosure></div>
           <Card className="mb-6"><CardHeader title={t('Week by week')} /><CardBody><DataTable<any> stateKey="wk" data={f.forecast.weeks} exportName="cash-forecast" empty={null as any} columns={[
             { accessorKey: 'from', header: 'Week of', size: 120, cell: ({ getValue }) => fmt.date(getValue<any>()) },
-            { accessorKey: 'inflow', header: 'Expected in', size: 140, cell: ({ getValue }) => <span className="num text-success-text">{money(getValue<any>())}</span> },
-            { accessorKey: 'outflow', header: 'To pay', size: 140, cell: ({ getValue }) => <span className="num text-critical-text">{money(getValue<any>())}</span> },
-            { accessorKey: 'balance', header: 'Balance at end of week', size: 180, cell: ({ getValue }) => <span className={`num font-semibold ${getValue<any>() < 0 ? 'text-critical-text' : ''}`}>{money(getValue<any>())}</span> },
+            { accessorKey: 'inflow', header: 'Expected in', size: 140, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num text-success-text">{money(getValue<any>())}</span> },
+            { accessorKey: 'outflow', header: 'To pay', size: 140, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num text-critical-text">{money(getValue<any>())}</span> },
+            { accessorKey: 'balance', header: 'Balance at end of week', size: 180, meta: { align: 'end' }, cell: ({ getValue }) => <span className={`num font-semibold ${getValue<any>() < 0 ? 'text-critical-text' : ''}`}>{money(getValue<any>())}</span> },
           ]} /></CardBody></Card>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card><CardHeader title={t('Expected client payments')} /><CardBody><Details items={f.forecast.inflows.map((i: any) => [i.label, `${money(i.amount)} · ${fmt.date(i.date)} (${t(i.basis)})`])} /></CardBody></Card>

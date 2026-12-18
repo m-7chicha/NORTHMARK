@@ -8,7 +8,7 @@ import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Switch, Tabs } from '../design-system/primitives';
 import { EmptyState, PageHeader, Section, StatusBadge } from '../design-system/patterns';
-import { PAYMENT_METHODS, Stat, today, useMoney, useDensity } from './ops/kit';
+import { PAYMENT_METHODS, Stat, today, useMoney, useDensity, FigureRow } from './ops/kit';
 
 export default function Suppliers() {
   const t = useT();
@@ -26,10 +26,10 @@ export default function Suppliers() {
   const shop = ws.workspace?.profile === 'shop';
   const sCols = useMemo<ColumnDef<any>[]>(() => [
     { accessorKey: 'name', header: 'Supplier', size: 230, cell: ({ row: r }) => <span className="grid"><span className="font-medium">{r.original.name}</span><span className="text-xs text-muted-foreground">{[r.original.category, r.original.contact_name, r.original.phone].filter(Boolean).join(' · ')}</span></span> },
-    { accessorKey: 'spend', header: 'Bought (all time)', size: 140, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'spend', header: 'Bought (all time)', size: 140, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
     { accessorKey: 'spend_share_pct', header: 'Share (6 months)', size: 130, cell: ({ getValue }) => <span className="num">{getValue<any>() === null ? '—' : `${getValue<any>()}%`}</span> },
     { id: 'late', header: 'Late deliveries', size: 140, cell: ({ row: r }) => r.original.deliveries_with_date ? <span className={`num ${r.original.late_deliveries / r.original.deliveries_with_date >= 0.3 ? 'font-semibold text-warning-text' : ''}`}>{r.original.late_deliveries} / {r.original.deliveries_with_date}</span> : '—' },
-    { accessorKey: 'outstanding', header: 'Still owed', size: 130, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'outstanding', header: 'Still owed', size: 130, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
     { accessorKey: 'next_due', header: 'Next payment due', size: 140, cell: ({ getValue }) => getValue<any>() ? <span className="num">{fmt.date(getValue<any>())}</span> : '' },
     { accessorKey: 'products', header: 'Products', size: 90 },
   ], [fmt, money]);
@@ -37,8 +37,8 @@ export default function Suppliers() {
     { accessorKey: 'ordered_at', header: 'Ordered', size: 120, cell: ({ getValue }) => <span className="num">{fmt.date(getValue<any>())}</span> },
     { accessorKey: 'supplier', header: 'Supplier', size: 200 }, { accessorKey: 'reference', header: 'Reference', size: 150 },
     { id: 'lines', header: 'Products', size: 260, cell: ({ row: r }) => r.original.lines.map((l: any) => `${l.quantity} × ${l.product}`).join(', '), meta: { exportValue: (r: any) => r.lines.map((l: any) => `${l.quantity} x ${l.product}`).join('; ') } },
-    { accessorKey: 'total', header: 'Total', size: 120, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-    { id: 'paid', header: 'Paid', size: 120, accessorFn: (r) => r.paid_amount, cell: ({ row: r }) => r.original.paid_amount >= r.original.total ? <Badge tone="success" icon={false}>{t('Paid')}</Badge> : <span className="num text-warning-text">{money(r.original.total - r.original.paid_amount)} {t('due')}</span> },
+    { accessorKey: 'total', header: 'Total', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { id: 'paid', header: 'Paid', size: 120, accessorFn: (r) => r.paid_amount, meta: { align: 'end' }, cell: ({ row: r }) => r.original.paid_amount >= r.original.total ? <Badge tone="success" icon={false}>{t('Paid')}</Badge> : <span className="num text-warning-text">{money(r.original.total - r.original.paid_amount)} {t('due')}</span> },
     { accessorKey: 'expected_at', header: 'Expected', size: 110, cell: ({ getValue }) => getValue<any>() ? <span className="num">{fmt.date(getValue<any>())}</span> : '' },
     { accessorKey: 'status', header: 'Status', size: 150, cell: ({ getValue }) => <StatusBadge kind="purchase" value={getValue<any>()} /> },
     { id: 'act', header: '', size: 170, enableSorting: false, cell: ({ row: r }) => <span className="flex gap-1">
@@ -180,11 +180,11 @@ export function SupplierDetail() {
   return (
     <div>
       <PageHeader back={{ to: '/suppliers', label: 'Suppliers' }} title={s.name} meta={<><span>{s.category}</span><span>{s.contact_name}</span><span>{s.phone}</span></>} />
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <FigureRow className="mb-6">
         <Stat label={t('Purchases')} value={s.purchases} /><Stat label={t('Bought')} value={money(s.spend)} /><Stat label={t('Share of purchases (6 months)')} value={s.spend_share_pct === null ? '—' : `${s.spend_share_pct}%`} tone={(s.spend_share_pct ?? 0) >= 60 ? 'warning' : undefined} />
         <Stat label={t('Late deliveries')} value={s.deliveries_with_date ? `${s.late_deliveries}/${s.deliveries_with_date}` : '—'} hint={s.avg_delay_days ? `${t('average')} ${s.avg_delay_days} ${t('days late')}` : undefined} />
         <Stat label={t('Still owed')} value={money(s.outstanding)} hint={s.next_due ? `${t('next due')} ${fmt.date(s.next_due)}` : undefined} />
-      </div>
+      </FigureRow>
       {(s.spend_share_pct ?? 0) >= 60 && <Alert tone="warning" className="mb-6">{t('Most of your purchases depend on this supplier. Keep at least one alternative for the key products.')}</Alert>}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card><CardHeader title={t('Price history by product')} /><CardBody>{Object.keys(byProduct).length ? <Details items={Object.entries(byProduct).map(([name, rows]: any) => [name, rows.map((r: any) => `${fmt.date(r.ordered_at)}: ${money(r.cost)}`).join(' → ')])} /> : <p className="text-sm text-muted-foreground">{t('No product purchases yet.')}</p>}</CardBody></Card>

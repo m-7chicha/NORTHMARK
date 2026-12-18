@@ -20,23 +20,26 @@ const RISK_CATS: Record<ProfileId, { key: string; name: string }[]> = {
   sme: [['financial', 'Financial'], ['operational', 'Operational'], ['commercial', 'Commercial & market'], ['supplier', 'Supplier & procurement'], ['strategic', 'Strategic'], ['hr', 'Human resources'], ['legal', 'Legal & regulatory'], ['cybersecurity', 'Digital & cybersecurity']].map(([key, name]) => ({ key, name })),
 };
 
+/** Sidebar order: daily work first, analysis next, team, then settings (pinned to the bottom of the sidebar). */
 const NAV: Record<ProfileId, { group: string; items: string[] }[]> = {
   shop: [
     { group: 'My shop', items: ['overview', 'sales', 'stock', 'customers', 'suppliers', 'expenses'] },
-    { group: 'Help & growth', items: ['assistant', 'opportunities', 'strategies', 'risk', 'market'] },
-    { group: 'Team & settings', items: ['data', 'integrations', 'performance', 'profile', 'admin'] },
+    { group: 'Insights', items: ['risk', 'opportunities', 'strategies', 'market', 'performance', 'assistant'] },
+    { group: 'Settings', items: ['data', 'integrations', 'profile', 'admin'] },
   ],
   ecommerce: [
-    { group: 'Operations', items: ['overview', 'orders', 'stock', 'customers', 'suppliers', 'delivery'] },
-    { group: 'Money & marketing', items: ['profitability', 'marketing', 'assistant'] },
-    { group: 'Growth & risk', items: ['opportunities', 'strategies', 'risk', 'market', 'performance'] },
-    { group: 'Management', items: ['tasks', 'approvals', 'integrations', 'data', 'profile', 'admin'] },
+    { group: 'Operations', items: ['overview', 'orders', 'delivery', 'stock', 'customers', 'suppliers'] },
+    { group: 'Money & marketing', items: ['profitability', 'marketing'] },
+    { group: 'Insights', items: ['risk', 'opportunities', 'strategies', 'market', 'performance', 'assistant'] },
+    { group: 'Team', items: ['approvals', 'tasks'] },
+    { group: 'Settings', items: ['data', 'integrations', 'profile', 'admin'] },
   ],
   sme: [
-    { group: 'Company', items: ['overview', 'profile', 'data', 'intelligence'] },
-    { group: 'Departments', items: ['crm', 'projects', 'invoicing', 'services', 'suppliers', 'hr', 'market'] },
-    { group: 'Growth & risk', items: ['opportunities', 'strategies', 'risk', 'assistant', 'performance'] },
-    { group: 'Management', items: ['tasks', 'approvals', 'integrations', 'admin'] },
+    { group: 'Company', items: ['overview', 'intelligence'] },
+    { group: 'Departments', items: ['crm', 'projects', 'invoicing', 'services', 'suppliers', 'hr'] },
+    { group: 'Insights', items: ['risk', 'opportunities', 'strategies', 'market', 'performance', 'assistant'] },
+    { group: 'Team', items: ['approvals', 'tasks'] },
+    { group: 'Settings', items: ['profile', 'data', 'integrations', 'admin'] },
   ],
 };
 

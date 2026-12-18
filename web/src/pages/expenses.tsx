@@ -8,7 +8,7 @@ import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Switch, Tabs } from '../design-system/primitives';
 import { EmptyState, PageHeader } from '../design-system/patterns';
-import { daysAgoIso, PAYMENT_METHODS, RangeSwitch, Stat, today, useMoney } from './ops/kit';
+import { daysAgoIso, PAYMENT_METHODS, RangeSwitch, Stat, today, useMoney, FigureRow } from './ops/kit';
 
 const CATS: [string, string][] = [['rent', 'Rent'], ['utilities', 'Electricity, water, gas'], ['wages', 'Wages'], ['purchases', 'Goods bought (without a purchase record)'], ['transport', 'Transport'], ['marketing', 'Marketing'], ['advertising', 'Advertising'],
   ['delivery', 'Delivery'], ['maintenance', 'Repairs & maintenance'], ['supplies', 'Supplies & packaging'], ['taxes', 'Taxes'], ['insurance', 'Insurance'], ['bank_fees', 'Bank fees'], ['software', 'Software & phone'], ['subcontracting', 'Subcontracting'], ['other', 'Other']];
@@ -31,7 +31,7 @@ export default function Expenses() {
     { accessorKey: 'occurred_at', header: 'Date', size: 120, cell: ({ getValue }) => <span className="num">{fmt.date(getValue<any>())}</span> },
     { accessorKey: 'category', header: 'Type', size: 190, cell: ({ getValue }) => t(CAT[getValue<any>()] ?? getValue<any>()) },
     { accessorKey: 'description', header: 'Description', size: 240 }, { accessorKey: 'supplier', header: 'Paid to', size: 160 },
-    { accessorKey: 'amount', header: 'Amount', size: 120, cell: ({ getValue }) => <span className="num font-medium">{money(getValue<any>())}</span> },
+    { accessorKey: 'amount', header: 'Amount', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num font-medium">{money(getValue<any>())}</span> },
     { id: 'paid', header: 'Paid', size: 170, accessorFn: (r) => (r.paid_at ? 'paid' : 'due'), cell: ({ row: r }) => r.original.paid_at ? <span className="text-sm">{t(Object.fromEntries(PAYMENT_METHODS)[r.original.payment_method] ?? '')}</span>
       : <span className="flex items-center gap-2"><Badge tone="warning" icon={false}>{t('Due')} {fmt.date(r.original.due_date)}</Badge>{can('expenses:write') && <Button size="sm" variant="ghost" onClick={async (e) => { e.stopPropagation(); await api(`/expenses/${r.original.id}/pay`, { body: { paymentMethod: 'cash' } }); reloadAll(); }}>{t('Mark paid')}</Button>}</span> },
     { id: 'recurring', header: 'Repeats', size: 100, cell: ({ row: r }) => r.original.recurring ? t(r.original.recurring) : '' },
@@ -44,12 +44,12 @@ export default function Expenses() {
       {tab === 'summary' && <>
         <div className="mb-4"><RangeSwitch label="Period" value={range} onChange={setRange} options={[['30', 'Last 30 days'], ['90', 'Last 90 days']]} /></div>
         {summary.loading && !summary.data ? <Skeleton className="h-64" /> : summary.data && (() => { const s = summary.data; return (<>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <FigureRow>
             <Stat label={t('Recorded sales')} value={money(s.revenue.recorded)} hint={`${s.revenue.count} ${t('sales')}`} />
             <Stat label={t('Estimated gross margin')} value={s.grossMargin.pct === null ? '—' : `${s.grossMargin.pct}%`} hint={`${money(s.grossMargin.profit)} · ${t('covers')} ${s.grossMargin.coveragePct}% ${t('of sales')}`} />
             <Stat label={t('Operating expenses')} value={money(s.expenses.total)} hint={`${s.expenses.n} ${t('expenses')}`} />
             <Stat label={t('Purchases from suppliers')} value={money(s.purchases.total)} hint={`${t('paid')} ${money(s.purchases.paid)}`} />
-          </div>
+          </FigureRow>
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card><CardHeader title={t('Money available now')} description={s.position ? t(s.position.basis) : undefined} /><CardBody className="grid gap-3">
               <p className="num font-heading text-3xl font-bold">{money(s.position?.amount)}</p>
@@ -73,11 +73,11 @@ export default function Expenses() {
         filters={[{ id: 'category', label: 'Type', options: CATS.map(([value, label]) => ({ value, label })) }, { id: 'paid', label: 'Payment', options: [{ value: 'paid', label: 'Paid' }, { value: 'due', label: 'Still to pay' }] }]}
         empty={<EmptyState icon={<Wallet />} title={t('No expenses recorded')} description={t('Record your costs as they happen, or upload receipts and invoices.')} />} />}
       {tab === 'cash' && (cash.loading && !cash.data ? <Skeleton className="h-64" /> : cash.data && <>
-        <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3"><Stat label={t('Money available')} value={money(cash.data.position.amount)} hint={t(cash.data.position.basis)} />{cash.data.position.lastTillCount && <Stat label={t('Last till count')} value={money(cash.data.position.lastTillCount.amount)} hint={fmt.dateTime(cash.data.position.lastTillCount.occurred_at)} />}</div>
+        <FigureRow className="mb-4"><Stat label={t('Money available')} value={money(cash.data.position.amount)} hint={t(cash.data.position.basis)} />{cash.data.position.lastTillCount && <Stat label={t('Last till count')} value={money(cash.data.position.lastTillCount.amount)} hint={fmt.dateTime(cash.data.position.lastTillCount.occurred_at)} />}</FigureRow>
         <DataTable<any> stateKey="cash" data={cash.data.entries} exportName="cash-book" empty={<EmptyState compact title={t('No money movements yet')} description={t('Sales, expenses and supplier payments appear here automatically.')} />} columns={[
           { accessorKey: 'occurred_at', header: 'When', size: 160, cell: ({ getValue }) => <span className="num">{fmt.dateTime(getValue<any>())}</span> },
           { accessorKey: 'kind', header: 'Type', size: 140, cell: ({ getValue }) => t(KIND[getValue<any>()] ?? getValue<any>()) },
-          { accessorKey: 'amount', header: 'Amount', size: 130, cell: ({ row: r }) => <span className={`num font-medium ${r.original.kind === 'out' ? 'text-critical-text' : r.original.kind === 'in' ? 'text-success-text' : ''}`}>{r.original.kind === 'out' ? '−' : r.original.kind === 'in' ? '+' : ''}{money(r.original.amount)}</span> },
+          { accessorKey: 'amount', header: 'Amount', size: 130, meta: { align: 'end' }, cell: ({ row: r }) => <span className={`num font-medium ${r.original.kind === 'out' ? 'text-critical-text' : r.original.kind === 'in' ? 'text-success-text' : ''}`}>{r.original.kind === 'out' ? '−' : r.original.kind === 'in' ? '+' : ''}{money(r.original.amount)}</span> },
           { accessorKey: 'method', header: 'How', size: 120, cell: ({ getValue }) => t(Object.fromEntries(PAYMENT_METHODS)[getValue<any>()] ?? getValue<any>()) },
           { accessorKey: 'note', header: 'Note', size: 260 }, { accessorKey: 'by_name', header: 'By', size: 140 },
         ]} />

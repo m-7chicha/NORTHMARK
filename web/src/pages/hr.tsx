@@ -4,7 +4,7 @@ import { useT } from '../i18n';
 import { DataTable } from '../design-system/data-table';
 import { Alert, Badge, Card, CardBody, CardHeader, Skeleton } from '../design-system/primitives';
 import { PageHeader, Section } from '../design-system/patterns';
-import { Stat } from './ops/kit';
+import { Stat, FigureRow } from './ops/kit';
 
 /** HR & Team (SME): structure, skills, workload and key-person dependencies. Payroll is out of scope. */
 export default function Hr() {
@@ -16,10 +16,10 @@ export default function Hr() {
   return (
     <div>
       <PageHeader title={t('HR & Team')} description={t('Departments, people, skills and who the business depends on. Task counts describe workload, never productivity.')} />
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <FigureRow className="mb-6">
         <Stat label={t('People')} value={d.people.length} /><Stat label={t('Departments')} value={d.departments.length} />
         <Stat label={t('Critical processes without backup')} value={single.length} tone={single.length ? 'warning' : undefined} /><Stat label={t('Skills held by one person')} value={d.singlePersonSkills.length} />
-      </div>
+      </FigureRow>
       {single.length > 0 && <Alert tone="warning" className="mb-6" title={t('Key-person dependency')}>{single.map((p: any) => `${p.name} — ${p.owner}`).join(' · ')}</Alert>}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">{d.departments.map((x: any) => (
         <Card key={x.id}><CardHeader title={x.name} description={`${x.manager ?? t('No manager')} · ${x.people} ${t('people')}`} />

@@ -21,41 +21,41 @@ interface NavItem { to: string; label: string; labels?: Partial<Record<Profile, 
 
 /** Every navigable area. Which ones a company sees, in which group and order, comes from its workspace configuration (server). */
 export const NAV_ITEMS: Record<string, NavItem> = {
-  overview: { to: '/', label: 'Growth Overview', labels: { shop: 'Shop Overview', ecommerce: 'E-commerce Overview' }, icon: Compass, module: 'overview', end: true },
+  overview: { to: '/', label: 'Overview', icon: Compass, module: 'overview', end: true },
   sales: { to: '/sales', label: 'Sales', icon: Receipt, perm: 'sales:read', module: 'sales' },
-  stock: { to: '/stock', label: 'Products & Stock', labels: { ecommerce: 'Products & Inventory' }, icon: Package, perm: 'stock:read', module: 'stock' },
+  stock: { to: '/stock', label: 'Products & Stock', icon: Package, perm: 'stock:read', module: 'stock' },
   customers: { to: '/customers', label: 'Customers', icon: Users, perm: 'customers:read', module: 'customers' },
-  suppliers: { to: '/suppliers', label: 'Suppliers & Purchases', labels: { ecommerce: 'Suppliers & Procurement', sme: 'Suppliers & Procurement' }, icon: Factory, perm: 'suppliers:read', module: 'suppliers' },
-  expenses: { to: '/expenses', label: 'Expenses & Finance', icon: Wallet, perm: 'expenses:read', module: 'expenses' },
+  suppliers: { to: '/suppliers', label: 'Suppliers', icon: Factory, perm: 'suppliers:read', module: 'suppliers' },
+  expenses: { to: '/expenses', label: 'Expenses', icon: Wallet, perm: 'expenses:read', module: 'expenses' },
   orders: { to: '/orders', label: 'Orders', icon: ShoppingBag, perm: 'orders:read', module: 'orders' },
-  delivery: { to: '/delivery', label: 'Delivery & Logistics', icon: Truck, perm: 'delivery:read', module: 'delivery' },
-  profitability: { to: '/profitability', label: 'Finance & Profitability', icon: Scale, perm: 'expenses:read', module: 'orders' },
-  marketing: { to: '/marketing', label: 'Marketing Intelligence', icon: Megaphone, perm: 'marketing:read', module: 'marketing' },
-  assistant: { to: '/assistant', label: 'Assistant', labels: { ecommerce: 'Growth Assistant' }, icon: MessagesSquare, perm: 'ai:run' },
-  crm: { to: '/crm', label: 'CRM & Clients', icon: Handshake, perm: 'crm:read', module: 'crm' },
-  projects: { to: '/projects', label: 'Projects & Operations', icon: FolderKanban, perm: 'projects:read', module: 'projects' },
-  invoicing: { to: '/invoicing', label: 'Finance & Invoicing', icon: FileText, perm: 'invoicing:read', module: 'invoicing' },
-  services: { to: '/services', label: 'Services & Revenue', icon: BriefcaseBusiness, perm: 'products:read', module: 'products' },
-  hr: { to: '/hr', label: 'HR & Team', icon: UsersRound, perm: 'team:read', module: 'team' },
+  delivery: { to: '/delivery', label: 'Delivery', icon: Truck, perm: 'delivery:read', module: 'delivery' },
+  profitability: { to: '/profitability', label: 'Profitability', icon: Scale, perm: 'expenses:read', module: 'orders' },
+  marketing: { to: '/marketing', label: 'Marketing', icon: Megaphone, perm: 'marketing:read', module: 'marketing' },
+  assistant: { to: '/assistant', label: 'Assistant', icon: MessagesSquare, perm: 'ai:run' },
+  crm: { to: '/crm', label: 'Clients', icon: Handshake, perm: 'crm:read', module: 'crm' },
+  projects: { to: '/projects', label: 'Projects', icon: FolderKanban, perm: 'projects:read', module: 'projects' },
+  invoicing: { to: '/invoicing', label: 'Invoicing', icon: FileText, perm: 'invoicing:read', module: 'invoicing' },
+  services: { to: '/services', label: 'Services', icon: BriefcaseBusiness, perm: 'products:read', module: 'products' },
+  hr: { to: '/hr', label: 'HR', icon: UsersRound, perm: 'team:read', module: 'team' },
   risk: { to: '/risks', label: 'Risk Center', icon: ShieldAlert, perm: 'risk:read', module: 'risk', badge: 'risks' },
-  profile: { to: '/profile', label: 'Business Profile', labels: { shop: 'Shop Profile & Settings' }, icon: Building2, perm: 'profile:read', module: 'profile' },
-  data: { to: '/data', label: 'Business Data', labels: { shop: 'Files & Imports' }, icon: Layers, perm: 'data:read', module: 'data', badge: 'review' },
-  intelligence: { to: '/intelligence', label: 'Business Intelligence', icon: LineChart, perm: 'finance:read', module: 'finance', end: true },
-  market: { to: '/market', label: 'Market Intelligence', labels: { sme: 'Marketing & Market Intelligence', shop: 'Local Market' }, icon: Globe2, perm: 'market:read', module: 'market' },
-  opportunities: { to: '/opportunities', label: 'Opportunities', labels: { shop: 'Opportunities & Growth' }, icon: Sprout, perm: 'opportunities:read', module: 'opportunities', badge: 'opportunities' },
-  strategies: { to: '/strategies', label: 'Growth Strategies', icon: Route, perm: 'strategies:read', module: 'strategies' },
-  approvals: { to: '/execution', label: 'Approvals & Actions', icon: ShieldCheck, badge: 'approvals' },
-  tasks: { to: '/work', label: 'Tasks & Team', labels: { shop: 'Tasks', sme: 'Tasks & Accountability' }, icon: ListChecks, perm: 'tasks:read', module: 'tasks', badge: 'myTasks' },
-  integrations: { to: '/integrations', label: 'Connected Platforms', icon: Plug, perm: 'integrations:read', module: 'integrations' },
-  performance: { to: '/performance', label: 'Performance & Evidence', icon: Gauge, perm: 'performance:read', module: 'performance' },
+  profile: { to: '/profile', label: 'Business profile', labels: { shop: 'Shop profile' }, icon: Building2, perm: 'profile:read', module: 'profile' },
+  data: { to: '/data', label: 'Data & files', labels: { shop: 'Files & imports' }, icon: Layers, perm: 'data:read', module: 'data', badge: 'review' },
+  intelligence: { to: '/intelligence', label: 'Analytics', icon: LineChart, perm: 'finance:read', module: 'finance', end: true },
+  market: { to: '/market', label: 'Market', icon: Globe2, perm: 'market:read', module: 'market' },
+  opportunities: { to: '/opportunities', label: 'Opportunities', icon: Sprout, perm: 'opportunities:read', module: 'opportunities', badge: 'opportunities' },
+  strategies: { to: '/strategies', label: 'Strategies', icon: Route, perm: 'strategies:read', module: 'strategies' },
+  approvals: { to: '/execution', label: 'Approvals', icon: ShieldCheck, badge: 'approvals' },
+  tasks: { to: '/work', label: 'Tasks', icon: ListChecks, perm: 'tasks:read', module: 'tasks', badge: 'myTasks' },
+  integrations: { to: '/integrations', label: 'Connections', icon: Plug, perm: 'integrations:read', module: 'integrations' },
+  performance: { to: '/performance', label: 'Performance', icon: Gauge, perm: 'performance:read', module: 'performance' },
   notifications: { to: '/notifications', label: 'Notifications', icon: Bell, perm: 'notifications:read', badge: 'unread' },
   admin: { to: '/admin', label: 'Administration', icon: Settings, perm: 'admin:read' },
 };
 const FALLBACK_NAV = [
-  { group: 'Business', items: ['overview', 'profile', 'data', 'intelligence'] },
-  { group: 'Intelligence', items: ['market', 'customers', 'opportunities', 'risk'] },
-  { group: 'Execution', items: ['strategies', 'approvals', 'tasks'] },
-  { group: 'Management', items: ['integrations', 'performance', 'notifications', 'admin'] },
+  { group: 'Company', items: ['overview', 'intelligence', 'customers'] },
+  { group: 'Insights', items: ['risk', 'opportunities', 'strategies', 'market', 'performance'] },
+  { group: 'Team', items: ['approvals', 'tasks'] },
+  { group: 'Settings', items: ['profile', 'data', 'integrations', 'notifications', 'admin'] },
 ];
 export const navLabel = (i: NavItem, profile?: Profile) => (profile && i.labels?.[profile]) || i.label;
 export function useNav() {
@@ -69,7 +69,7 @@ const DETAIL: Record<string, string> = { '/stock': 'Product', '/customers': 'Cus
 
 /** Route → page context shown in the header ("Where am I?"). */
 const CONTEXT: [RegExp, string, string][] = [
-  [/^\/$/, 'Business', 'Growth Overview'], [/^\/welcome/, 'Getting started', 'Set up your business'], [/^\/profile/, 'Business', 'Business Profile'],
+  [/^\/$/, 'Company', 'Overview'], [/^\/welcome/, 'Getting started', 'Set up your business'], [/^\/profile/, 'Business', 'Business Profile'],
   [/^\/data\/files/, 'Business Data', 'Review a file'], [/^\/data/, 'Business', 'Business Data'], [/^\/intelligence\/customers/, 'Intelligence', 'Customer Intelligence'],
   [/^\/intelligence\/products/, 'Intelligence', 'Product & Revenue'], [/^\/intelligence/, 'Business', 'Business Intelligence'], [/^\/market/, 'Intelligence', 'Market Intelligence'],
   [/^\/opportunities\/./, 'Opportunities', 'Opportunity'], [/^\/opportunities/, 'Intelligence', 'Opportunities'], [/^\/strategies\/./, 'Growth Strategies', 'Strategy'],
@@ -109,12 +109,16 @@ function NavItemLink({ i, collapsed, onNavigate, profile }: { i: NavItem; collap
   return collapsed ? <Tooltip content={t(navLabel(i, profile))}>{link}</Tooltip> : link;
 }
 
-function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+/** The Settings group sits at the bottom of the sidebar, apart from daily work. */
+const isSettings = (g: string) => g === 'Settings';
+function NavList({ collapsed, onNavigate, part = 'all' }: { collapsed: boolean; onNavigate?: () => void; part?: 'all' | 'main' | 'settings' }) {
   const t = useT();
   const { can, mod } = useSession();
-  const { groups, profile } = useNav();
+  const { groups: all, profile } = useNav();
+  const groups = part === 'all' ? all : all.filter((g) => isSettings(g.group) === (part === 'settings'));
+  if (!groups.length) return null;
   return (
-    <nav aria-label={t('Main')} className="grid gap-5">
+    <nav aria-label={t(part === 'settings' ? 'Settings' : 'Main')} className="grid gap-5">
       {groups.map((g) => {
         const items = g.items.filter((i) => (!i.perm || can(i.perm)) && (!i.module || mod(i.module)));
         if (!items.length) return null;
@@ -160,8 +164,9 @@ function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => 
     <aside className={cn('sticky top-0 hidden h-dvh shrink-0 flex-col border-e border-nav-border bg-nav transition-[width] duration-200 ease-out-quint lg:flex', collapsed ? 'w-[68px]' : 'w-[248px]')}>
       <div className={cn('flex h-14 items-center px-4', collapsed && 'justify-center px-0')}><Link to="/" className="rounded-md no-underline" aria-label={t('Overview')}><Logo collapsed={collapsed} /></Link></div>
       <div className={cn('px-3', collapsed && 'hidden')}><CompanySwitcher collapsed={collapsed} /></div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4"><NavList collapsed={collapsed} /></div>
-      <div className="border-t border-nav-border p-2">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4"><NavList collapsed={collapsed} part="main" /></div>
+      <div className="border-t border-nav-border px-3 pt-3"><NavList collapsed={collapsed} part="settings" /></div>
+      <div className="p-2">
         <button onClick={onToggle} className={cn('flex min-h-9 w-full cursor-pointer items-center gap-3 rounded-md px-3 text-[0.8125rem] text-nav-muted hover:bg-nav-hover hover:text-nav-foreground', collapsed && 'justify-center px-0')} aria-label={collapsed ? t('Expand menu') : t('Collapse menu')} aria-expanded={!collapsed}>
           <ChevronsLeft className={cn('size-4 transition-transform rtl:-scale-x-100', collapsed && 'rotate-180')} aria-hidden />{!collapsed && t('Collapse')}
         </button>

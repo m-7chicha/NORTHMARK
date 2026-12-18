@@ -4,7 +4,7 @@ import { AlertTriangle, ArrowRight, CircleHelp, Info } from 'lucide-react';
 import { useT } from '../../i18n';
 import { useSession } from '../../app/session';
 import { cn } from '../../design-system/cn';
-import { Badge, type Tone } from '../../design-system/primitives';
+import { Badge, Card, useInCard, type Tone } from '../../design-system/primitives';
 
 /** Shared building blocks for the workspace pages (shop, e-commerce, SME). */
 
@@ -98,13 +98,19 @@ export function AnswerView({ a }: { a: any }) {
 }
 
 export function Stat({ label, value, hint, tone }: { label: ReactNode; value: ReactNode; hint?: ReactNode; tone?: 'critical' | 'warning' | 'success' }) {
+  const flat = useInCard();
   return (
-    <div className={cn('min-w-0 rounded-lg border border-border bg-surface px-4 py-3', tone && 'border-s-[3px]', tone === 'critical' && 'border-s-critical', tone === 'warning' && 'border-s-warning', tone === 'success' && 'border-s-success')}>
+    <div className={cn('min-w-0', flat ? 'py-1' : 'rounded-lg border border-border bg-surface px-4 py-3', !flat && tone && 'border-s-[3px]', !flat && tone === 'critical' && 'border-s-critical', !flat && tone === 'warning' && 'border-s-warning', !flat && tone === 'success' && 'border-s-success')}>
       <p className="text-[0.8125rem] text-muted-foreground">{label}</p>
       <p className={cn('num mt-1 font-heading text-xl font-bold', tone === 'critical' && 'text-critical-text', tone === 'warning' && 'text-warning-text', tone === 'success' && 'text-success-text')}>{value}</p>
       {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
+}
+
+/** A row of figures on one surface with dividers: replaces rows of separate stat boxes. */
+export function FigureRow({ children, className }: { children: ReactNode; className?: string }) {
+  return <Card className={cn('grid grid-cols-2 gap-y-2 px-1 py-2 sm:flex sm:flex-wrap sm:divide-x sm:divide-border rtl:sm:divide-x-reverse [&>*]:min-w-[9rem] [&>*]:flex-1 [&>*]:px-4', className)}>{children}</Card>;
 }
 
 export const FLAG: Record<string, [string, Tone]> = { out_of_stock: ['Out of stock', 'critical'], low_stock: ['Low stock', 'warning'], slow_moving: ['Slow-moving', 'neutral'], weak_margin: ['Weak margin', 'warning'] };

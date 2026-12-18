@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Download, RotateCcw, Wand2 } from 'lucide-react';
+import { Download, RotateCcw, PencilLine } from 'lucide-react';
 import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
@@ -82,7 +82,7 @@ export default function FileReview() {
                 <div className="flex flex-wrap gap-2 border-t border-border pt-5">
                   {canImport && <Button variant="primary" size="lg" onClick={doImport} loading={busy}>{t(f.status === 'needs_review' ? 'Looks right — add to my data' : 'Add to my data')}</Button>}
                   {f.status === 'needs_review' && !can('intake:review') && <p className="text-sm text-muted-foreground">{t('A reviewer needs to approve this file. They have been notified.')}</p>}
-                  {can('intake:write') && f.extraction && <Button variant="secondary" size="lg" onClick={() => setFix(true)}><Wand2 />{t('Correct what we found')}</Button>}
+                  {can('intake:write') && f.extraction && <Button variant="secondary" size="lg" onClick={() => setFix(true)}><PencilLine />{t('Correct what we found')}</Button>}
                   {can('intake:review') && <Button variant="ghost" size="lg" onClick={() => setReject(true)}>{t("Don't use this file")}</Button>}
                 </div>
               )}

@@ -9,7 +9,7 @@ import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { cn } from '../design-system/cn';
 import { DataTable } from '../design-system/data-table';
-import { Alert, Badge, Button, Dialog, Field, Input, Select, Skeleton, Tabs, Textarea } from '../design-system/primitives';
+import { Alert, Badge, Button, Dialog, Field, Input, Select, Skeleton, Tabs, Textarea, Disclosure } from '../design-system/primitives';
 import { EmptyState, PageHeader, StatusBadge } from '../design-system/patterns';
 
 const COLUMNS = [
@@ -190,12 +190,12 @@ function Accountability() {
   const r = rules.data?.settings?.accountability;
   return (
     <div className="grid gap-5">
-      <Alert tone="info" title={t('How notices work')}>
+      <Disclosure title={t('How notices work')}><div className="text-sm">
         {r ? <>{t('A task counts as missed when it is still open')} {r.graceHours} {t('hours after its due date. Over')} {r.periodDays} {t('days')}: <strong>{r.orangeAt}</strong> {t('missed tasks → orange notice to managers;')} <strong>{r.redAt}</strong> {t('→ red alert with a task report. Cancelled tasks never count.')}</> : t('Notices follow clear rules set by your administrator, based only on task dates and status.')}
         {' '}{t('The employee can add an explanation; only managers decide what happens next.')}
-      </Alert>
+      </div></Disclosure>
       {loading ? <Skeleton className="h-40" /> : data?.length ? <ul className="grid gap-3">{data.map((w) => (
-        <li key={w.id}><Link to={`/work/warnings/${w.id}`} className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-4 no-underline shadow-sm hover:border-input">
+        <li key={w.id}><Link to={`/work/warnings/${w.id}`} className={cn('flex flex-wrap items-center gap-3 rounded-lg border border-border border-s-[3px] bg-surface p-4 no-underline hover:bg-surface-secondary/60', w.level === 'red' ? 'border-s-critical' : 'border-s-warning')}>
           <TriangleAlert className={cn('size-5', w.level === 'red' ? 'text-critical-text' : 'text-warning-text')} aria-hidden />
           <span className="min-w-0 flex-1"><span className="block font-semibold text-foreground">{w.full_name}</span><span className="num text-sm text-muted-foreground">{w.missed_count} {t('missed tasks')} · {fmt.date(w.period_start)} – {fmt.date(w.period_end)}</span></span>
           <Badge tone={w.level === 'red' ? 'critical' : 'warning'}>{t(w.level === 'red' ? 'Red alert' : 'Orange notice')}</Badge><StatusBadge kind="warning" value={w.status} />

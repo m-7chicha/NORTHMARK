@@ -8,7 +8,7 @@ import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Check, FileUp, Min
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { cn } from './cn';
-import { Badge, Button, Card, Details, Disclosure, useExplain, type Tone } from './primitives';
+import { Badge, Button, Card, Details, Disclosure, useExplain, useInCard, type Tone } from './primitives';
 import { FILE_STAGES, fileStageIndex, GROWTH_STAGES, status } from './status';
 
 // ───────────────────────── Signals ─────────────────────────
@@ -21,7 +21,7 @@ export type Signal = keyof typeof SIGNAL_BG;
  * Attention strip: the page's state in coloured counts, read before any text. Each tile links to where
  * the items are. Tiles with zero items go grey so the eye skips them.
  */
-export function SignalStrip({ items, className }: { items: { tone: Signal; label: ReactNode; count: number; value?: ReactNode; to?: string; icon?: ReactNode }[]; className?: string }) {
+export function SignalStrip({ items, className }: { items: { tone: Signal; label: ReactNode; count: number; value?: ReactNode; to?: string; icon?: ReactNode; active?: boolean }[]; className?: string }) {
   return (
     <div className={cn('grid grid-cols-2 gap-3 md:grid-cols-4', className)}>
       {items.map((it, i) => {
@@ -37,7 +37,7 @@ export function SignalStrip({ items, className }: { items: { tone: Signal; label
           </>
         );
         const cls = 'flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-3.5 py-3 no-underline';
-        return it.to ? <Link key={i} to={it.to} className={cn(cls, 'transition-colors hover:border-border-strong hover:bg-surface-secondary/50')}>{body}</Link> : <div key={i} className={cls}>{body}</div>;
+        return it.to ? <Link key={i} to={it.to} aria-current={it.active || undefined} className={cn(cls, 'transition-colors hover:border-border-strong hover:bg-surface-secondary/50', it.active && 'border-heading ring-1 ring-heading')}>{body}</Link> : <div key={i} className={cls}>{body}</div>;
       })}
     </div>
   );
@@ -115,7 +115,7 @@ export function KpiCard({ label, value, change, direction = 'up', period, source
   const good = change === null || change === undefined ? null : change === 0 ? null : (change > 0) === (direction === 'up');
   const Icon = !change ? Minus : change > 0 ? ArrowUpRight : ArrowDownRight;
   return (
-    <div className={cn('flex min-w-0 flex-col rounded-lg border border-border bg-surface p-4', (good === false || tone === 'critical') && 'border-s-[3px] border-s-critical', tone === 'warning' && 'border-s-[3px] border-s-warning')}>
+    <div className={cn('flex min-w-0 flex-col', useInCard() ? 'py-1' : cn('rounded-lg border border-border bg-surface p-4', (good === false || tone === 'critical') && 'border-s-[3px] border-s-critical', tone === 'warning' && 'border-s-[3px] border-s-warning'))}>
       <div className="flex items-start justify-between gap-2"><p className="text-[0.8125rem] font-medium text-muted-foreground">{label}</p>{kind === 'estimate' && <Badge tone="warning">{t('Estimate')}</Badge>}</div>
       <p className={cn('num mt-2 font-heading text-[1.625rem] font-bold leading-none', tone === 'critical' ? 'text-critical-text' : tone === 'warning' ? 'text-warning-text' : 'text-heading')}>{value}{unit && <span className="ms-1 text-sm font-semibold text-muted-foreground">{unit}</span>}</p>
       <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">

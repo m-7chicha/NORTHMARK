@@ -2,13 +2,13 @@ import { useCallback, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Boxes, Building, Clock, FileText, Lightbulb, Receipt, ShoppingCart, Sparkles, Truck, Users } from 'lucide-react';
+import { ArrowRight, Boxes, Building, Clock, FileText, Target, Receipt, ShoppingCart, Info, Truck, Users } from 'lucide-react';
 import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { ProcessingList, useUpload, type Uploaded } from '../app/upload';
 import { DataTable } from '../design-system/data-table';
-import { Alert, Badge, Button, Card, CardBody, CardHeader, Dialog, Field, Progress, Skeleton, Tabs, Textarea } from '../design-system/primitives';
+import { Alert, Badge, Button, Card, CardBody, CardHeader, Dialog, Field, Progress, Skeleton, Tabs, Textarea, useExplain, Hint } from '../design-system/primitives';
 import { EmptyState, FileDropZone, PageHeader, Section, StatusBadge } from '../design-system/patterns';
 import { cn } from '../design-system/cn';
 import { AiStatus } from '../app/ai-status';
@@ -49,13 +49,14 @@ function Insights({ onUpload }: { onUpload: () => void }) {
   const t = useT();
   const { data } = useApi<any>('/data/insights');
   const ai = useApi<any>('/ai/advice/files');
+  const explain = useExplain();
   if (!data?.coverage) return null;
   const learned = ai.data?.learned?.length ? ai.data.learned : data.learned;
   const next = ai.data?.next?.length ? ai.data.next : data.next;
   const tone = (p: number) => (p >= 80 ? 'bg-success' : p >= 55 ? 'bg-warning' : 'bg-critical');
   return (
     <div className="mb-8 grid grid-cols-1 gap-4 xl:grid-cols-3">
-      <Card><CardHeader title={t('How complete is your picture?')} description={t('The fuller each bar, the more reliable your figures.')} /><CardBody className="grid gap-3">
+      <Card><CardHeader title={t('Data coverage')} description={t('The fuller each bar, the more reliable your figures.')} /><CardBody className="grid gap-3">
         {data.coverage.map((c: any) => (
           <div key={c.key} className="grid gap-1">
             <div className="flex items-baseline justify-between gap-2 text-sm"><span className="font-medium">{t(c.label)}</span><span className="num text-muted-foreground">{c.pct}%</span></div>
@@ -64,16 +65,16 @@ function Insights({ onUpload }: { onUpload: () => void }) {
           </div>
         ))}
       </CardBody></Card>
-      <Card><CardHeader icon={<Sparkles />} title={t('What your files taught us')} description={<AiStatus loading={ai.loading} ok={!!ai.data} />} /><CardBody className="grid gap-2.5">
+      <Card><CardHeader title={t('Found in your files')} description={<AiStatus loading={ai.loading} ok={!!ai.data} />} /><CardBody className="grid gap-2.5">
         {learned.map((l: any) => (
           <Link key={l.text} to={l.link} className="group grid gap-0.5 rounded-lg border border-border px-3.5 py-3 no-underline transition-colors hover:border-primary">
             <span className="text-xs text-muted-foreground">{t(l.source)}</span>
             <span className="flex items-start justify-between gap-2 text-sm font-medium text-foreground">{t(l.text)}<ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary-text" aria-hidden /></span>
           </Link>
         ))}
-        <p className="mt-1 text-xs text-muted-foreground"><Clock className="me-1.5 inline size-3.5 align-[-2px]" aria-hidden />{t('Reading files instead of typing saved you about')} <span className="num font-semibold text-foreground">{data.timeSavedHours} h</span> {t('this month')}</p>
+        {explain && <p className="mt-1 text-xs text-muted-foreground"><Clock className="me-1.5 inline size-3.5 align-[-2px]" aria-hidden />{t('Reading files instead of typing saved you about')} <span className="num font-semibold text-foreground">{data.timeSavedHours} h</span> {t('this month')}</p>}
       </CardBody></Card>
-      <Card><CardHeader icon={<Lightbulb />} title={t('Most useful to add next')} description={t('Ranked by how much each file would improve your figures.')} /><CardBody className="grid gap-2.5">
+      <Card><CardHeader title={t('Add next')} description={t('Ranked by how much each file would improve your figures.')} /><CardBody className="grid gap-2.5">
         {next.map((n: any) => (
           <div key={n.title} className="grid gap-1 rounded-lg bg-surface-secondary px-3.5 py-3">
             <div className="flex items-start justify-between gap-2"><span className="text-sm font-medium">{t(n.title)}</span><Badge tone={n.priority === 'High' ? 'warning' : 'neutral'} icon={false}>{t(n.priority)}</Badge></div>
@@ -103,7 +104,7 @@ function Uploads() {
     { accessorKey: 'original_name', header: 'File', size: 280, cell: ({ row: r }) => <span className="font-medium">{r.original.original_name}{r.original.parent_file_id && <span className="ms-2 text-xs font-normal text-muted-foreground">{t('from an archive')}</span>}</span> },
     { accessorKey: 'status', header: 'Status', size: 180, cell: ({ row: r }) => <StatusBadge kind="file" value={r.original.status} /> },
     { id: 'what', header: 'What we found', size: 200, cell: ({ row: r }) => r.original.domain ? <span className="text-sm">{t(r.original.target_entity ? `${r.original.target_entity} records` : `${r.original.domain} document`)}</span> : <span className="text-muted-foreground">—</span> },
-    { accessorKey: 'record_count', header: 'Rows', size: 80, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>())}</span> },
+    { accessorKey: 'record_count', header: 'Rows', size: 80, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>())}</span> },
     { accessorKey: 'sensitive', header: 'Privacy', size: 110, cell: ({ getValue }) => (getValue<any>() ? <Badge tone="warning">{t('Sensitive')}</Badge> : null) },
     { accessorKey: 'created_at', header: 'Added', size: 170, cell: ({ row: r }) => <span className="text-sm text-muted-foreground">{fmt.dateTime(r.original.created_at)}<br />{r.original.uploaded_by_name}</span> },
   ], [t, fmt]);
@@ -219,7 +220,7 @@ function Quality() {
           <p className="text-sm font-medium text-muted-foreground">{t('Data completeness')}</p>
           <p className="num font-heading text-5xl font-bold">{data.score ?? '—'}<span className="text-xl text-muted-foreground">/100</span></p>
           {data.score !== null && <Progress value={data.score} label={t('Data completeness')} tone={data.score >= 80 ? 'growth' : data.score >= 50 ? 'warning' : 'critical'} />}
-          <p className="text-sm text-muted-foreground">{t('Higher completeness means more reliable figures and more opportunities.')}</p>
+          <Hint className="">{t('Higher completeness means more reliable figures and more opportunities.')}</Hint>
         </CardBody></Card>
         <Card><CardHeader title={t('What you have')} /><CardBody className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {Object.entries(data.counts).map(([k, v]) => <div key={k}><p className="text-sm text-muted-foreground">{t(labels[k] ?? k)}</p><p className="num font-heading text-2xl font-bold">{fmt.num(v)}</p></div>)}

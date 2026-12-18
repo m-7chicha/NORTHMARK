@@ -8,7 +8,7 @@ import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
 import { Alert, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Switch, Tabs } from '../design-system/primitives';
 import { EmptyState, PageHeader, StatusBadge } from '../design-system/patterns';
-import { Stat, today, useMoney, useDensity } from './ops/kit';
+import { Stat, today, useMoney, useDensity, FigureRow } from './ops/kit';
 
 const STATUSES = ['new', 'confirmed', 'preparing', 'shipped', 'delivered', 'cancelled', 'returned'];
 const PAY: [string, string][] = [['cod', 'Cash on delivery'], ['card', 'Card (paid online)'], ['transfer', 'Bank transfer'], ['wallet', 'Wallet'], ['other', 'Other']];
@@ -29,7 +29,7 @@ export default function Orders() {
     { accessorKey: 'external_ref', header: 'Order', size: 120, cell: ({ getValue }) => <span className="num font-medium">{getValue<any>()}</span> },
     { accessorKey: 'ordered_at', header: 'Placed', size: 150, cell: ({ getValue }) => <span className="num">{fmt.dateTime(getValue<any>())}</span> },
     { accessorKey: 'customer', header: 'Customer', size: 170, cell: ({ row: r }) => <span className="grid"><span>{r.original.customer ?? '—'}</span><span className="text-xs text-muted-foreground">{r.original.region}</span></span> },
-    { accessorKey: 'total', header: 'Total', size: 110, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'total', header: 'Total', size: 110, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
     { accessorKey: 'status', header: 'Status', size: 150, cell: ({ getValue }) => <StatusBadge kind="order" value={getValue<any>()} /> },
     { accessorKey: 'payment_status', header: 'Payment', size: 170, cell: ({ row: r }) => <span className="grid gap-0.5"><StatusBadge kind="payment" value={r.original.payment_status} /><span className="text-xs text-muted-foreground">{r.original.payment_method === 'cod' ? t('COD') : t(r.original.payment_method)}</span></span> },
     { accessorKey: 'provider', header: 'Delivery', size: 150, cell: ({ row: r }) => r.original.provider ? <span className="grid"><span>{r.original.provider}</span><span className="text-xs text-muted-foreground">{r.original.tracking_number}</span></span> : '' },
@@ -125,12 +125,12 @@ export function OrderDetail() {
           {o.status === 'delivered' && o.payment_method === 'cod' && o.payment_status === 'pending_collection' && can('delivery:reconcile') && <Button variant="primary" onClick={() => setDlg('collect')}>{t('Courier collected')}</Button>}
           {['new', 'confirmed', 'preparing'].includes(o.status) && <Button variant="danger-outline" onClick={() => setDlg('cancel')}><Ban />{t('Cancel')}</Button>}
         </>} />
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <FigureRow className="mb-6">
         <Stat label={t('Order total')} value={money(o.total)} hint={`${t('incl. delivery fee')} ${money(o.shipping_fee)}`} />
         <Stat label={t('Product cost')} value={money(data.economics.productCost)} hint={data.economics.costKnown ? undefined : t('Some costs missing')} />
         <Stat label={t('Delivery cost paid')} value={data.economics.shippingCost === null ? '—' : money(data.economics.shippingCost)} />
         <Stat label={t('Contribution before ads')} value={data.economics.contribution === null ? '—' : money(data.economics.contribution)} hint={t(data.economics.note)} tone={data.economics.contribution !== null && data.economics.contribution < 0 ? 'critical' : undefined} />
-      </div>
+      </FigureRow>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card><CardHeader title={t('Products')} /><CardBody><Details items={data.lines.map((l: any) => [`${l.quantity} × ${l.description}`, `${money(l.line_total)}${l.unit_cost !== null ? ` · ${t('cost')} ${money(l.unit_cost * l.quantity)}` : ''}`])} /></CardBody></Card>
         <Card><CardHeader title={t('Customer & delivery')} /><CardBody><Details items={deliveryRows} /></CardBody></Card>

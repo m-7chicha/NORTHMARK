@@ -6,7 +6,7 @@ import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Progress, Select, Skeleton } from '../design-system/primitives';
 import { EmptyState, ImpactRange, KpiCard, PageHeader, SignalStrip, StatusBadge } from '../design-system/patterns';
-import { AttentionList, Stat, useMoney } from './ops/kit';
+import { AttentionList, Stat, useMoney, FigureRow } from './ops/kit';
 
 const METRICS: [string, string][] = [['revenue', 'Revenue invoiced'], ['collected_cash', 'Cash collected'], ['gross_margin_pct', 'Planned project margin %'], ['new_customers', 'New clients won'], ['project_on_time_pct', 'Projects delivered on time %'], ['custom', 'Other (entered manually)']];
 
@@ -45,7 +45,7 @@ export default function CompanyOverview() {
       </div>
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         {d.projects && <Card><CardHeader title={t('Project delivery')} actions={<Link to="/projects" className="text-sm font-medium">{t('Projects')}</Link>} /><CardBody className="grid gap-3">
-          <div className="grid grid-cols-2 gap-2"><Stat label={t('Active')} value={d.projects.active} /><Stat label={t('Behind schedule')} value={d.projects.late} tone={d.projects.late ? 'critical' : undefined} /><Stat label={t('Blocked')} value={d.projects.blocked} tone={d.projects.blocked ? 'warning' : undefined} /><Stat label={t('Margin eroding')} value={d.projects.eroding} tone={d.projects.eroding ? 'warning' : undefined} /></div>
+          <FigureRow><Stat label={t('Active')} value={d.projects.active} /><Stat label={t('Behind schedule')} value={d.projects.late} tone={d.projects.late ? 'critical' : undefined} /><Stat label={t('Blocked')} value={d.projects.blocked} tone={d.projects.blocked ? 'warning' : undefined} /><Stat label={t('Margin eroding')} value={d.projects.eroding} tone={d.projects.eroding ? 'warning' : undefined} /></FigureRow>
           <ul className="grid gap-1.5 text-sm">{d.projects.list.map((p: any) => <li key={p.id}><Link to={`/projects/${p.id}`} className="flex items-center justify-between gap-2 no-underline"><span className="truncate text-foreground">{p.name}</span><StatusBadge kind="schedule" value={p.schedule} /></Link></li>)}</ul>
         </CardBody></Card>}
         {d.crm && <Card><CardHeader title={t('Clients & pipeline')} actions={<Link to="/crm" className="text-sm font-medium">{t('CRM')}</Link>} /><CardBody className="grid gap-3 text-sm">

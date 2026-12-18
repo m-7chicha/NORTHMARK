@@ -8,7 +8,7 @@ import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Checkbox, Details, Dialog, Field, Input, Select, Skeleton, Switch, Tabs } from '../design-system/primitives';
 import { EmptyState, PageHeader, StatusBadge } from '../design-system/patterns';
-import { RangeSwitch, Stat, today, useMoney, useDensity } from './ops/kit';
+import { RangeSwitch, Stat, today, useMoney, useDensity, FigureRow } from './ops/kit';
 
 export default function Delivery() {
   const t = useT();
@@ -31,15 +31,15 @@ export default function Delivery() {
     { accessorKey: 'failed', header: 'Failed / returned', size: 140 },
     { accessorKey: 'failure_rate_pct', header: 'Failure rate', size: 130, cell: ({ getValue }) => { const v = getValue<any>(); return v === null ? '—' : <Badge tone={v >= Math.max(base * 1.5, base + 10) ? 'critical' : v > base ? 'warning' : 'success'} icon={false}>{v}%</Badge>; } },
     { accessorKey: 'late', header: 'Late', size: 80 }, { accessorKey: 'avg_days', header: 'Average days', size: 120 },
-    { accessorKey: 'shipping_cost', header: 'Delivery costs', size: 130, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'shipping_cost', header: 'Delivery costs', size: 130, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
   ], [base, money]);
   const shipCols = useMemo<ColumnDef<any>[]>(() => [
     { accessorKey: 'external_ref', header: 'Order', size: 110 }, { accessorKey: 'customer', header: 'Customer', size: 150 }, { accessorKey: 'provider', header: 'Company', size: 140 },
     { accessorKey: 'tracking_number', header: 'Tracking', size: 130 }, { accessorKey: 'region', header: 'Region', size: 120 },
     { accessorKey: 'status', header: 'Status', size: 130, cell: ({ row: r }) => <span className="flex gap-1"><StatusBadge kind="shipment" value={r.original.status} />{r.original.late && <Badge tone="warning" icon={false}>{t('Late')}</Badge>}</span> },
     { accessorKey: 'shipped_at', header: 'Shipped', size: 120, cell: ({ getValue }) => <span className="num">{fmt.date(getValue<any>())}</span> },
-    { accessorKey: 'shipping_cost', header: 'Cost', size: 100, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-    { accessorKey: 'cod_expected', header: 'COD', size: 110, cell: ({ getValue }) => getValue<any>() ? <span className="num">{money(getValue<any>())}</span> : '' },
+    { accessorKey: 'shipping_cost', header: 'Cost', size: 100, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'cod_expected', header: 'COD', size: 110, meta: { align: 'end' }, cell: ({ getValue }) => getValue<any>() ? <span className="num">{money(getValue<any>())}</span> : '' },
   ], [t, fmt, money]);
   const c = cod.data;
   return (
@@ -63,11 +63,11 @@ export default function Delivery() {
         filters={[{ id: 'status', label: 'Status', options: ['in_transit', 'delivered', 'failed', 'returned'].map((v) => ({ value: v, label: v.replace('_', ' ') })) }, { id: 'provider', label: 'Company', options: (providers.data ?? []).map((p) => ({ value: p.name, label: p.name })) }]}
         empty={<EmptyState icon={<Truck />} title={t('No shipments')} description={t('Shipments are created when an order is shipped.')} />} />}
       {tab === 'cod' && (cod.loading && !c ? <Skeleton className="h-64" /> : c && <>
-        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <FigureRow className="mb-6">
           <Stat label={t('Delivered COD orders')} value={c.summary.delivered_cod} /><Stat label={t('Expected from couriers')} value={money(c.summary.expected)} />
           <Stat label={t('Settled and received')} value={money(c.summary.settled_and_received)} tone="success" />
           <Stat label={t('Not settled yet')} value={money(c.summary.not_settled)} /><Stat label={t('Past settlement delay')} value={money(c.summary.overdue_amount)} hint={`${c.summary.overdue_shipments} ${t('orders')}`} tone={c.summary.overdue_amount ? 'critical' : undefined} />
-        </div>
+        </FigureRow>
         {(c.shortCollected.length > 0 || c.discrepancies.length > 0) && <Alert tone="critical" className="mb-6" title={t('Amounts that do not match')}>
           <ul className="grid gap-1">{c.shortCollected.map((x: any) => <li key={x.shipment_id}>{x.external_ref} ({x.provider}): {t('expected')} {money(x.expected)}, {t('courier reports')} {money(x.collected)} — {t('gap')} {money(x.gap)}</li>)}
             {c.discrepancies.map((x: any) => <li key={x.id}>{t('Settlement')} {x.reference ?? ''} ({x.provider}): {t('announced')} {money(x.amount_reported)}, {t('received')} {money(x.amount_received)}</li>)}</ul></Alert>}
@@ -78,10 +78,10 @@ export default function Delivery() {
         <Card className="mb-6"><CardHeader title={t('Settlements')} /><CardBody>
           {c.settlements.length ? <DataTable<any> stateKey="stl" data={c.settlements} exportName="cod-settlements" empty={null as any} columns={[
             { accessorKey: 'settled_at', header: 'Date', size: 110, cell: ({ getValue }) => <span className="num">{fmt.date(getValue<any>())}</span> }, { accessorKey: 'provider', header: 'Company', size: 140 }, { accessorKey: 'reference', header: 'Reference', size: 140 },
-            { accessorKey: 'shipments', header: 'Orders', size: 80 }, { accessorKey: 'shipments_total', header: 'Collected', size: 120, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-            { accessorKey: 'fees', header: 'Courier fees', size: 120, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-            { accessorKey: 'amount_reported', header: 'Announced', size: 120, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-            { accessorKey: 'amount_received', header: 'Received', size: 120, cell: ({ getValue }) => getValue<any>() === null ? '—' : <span className="num">{money(getValue<any>())}</span> },
+            { accessorKey: 'shipments', header: 'Orders', size: 80 }, { accessorKey: 'shipments_total', header: 'Collected', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+            { accessorKey: 'fees', header: 'Courier fees', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+            { accessorKey: 'amount_reported', header: 'Announced', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+            { accessorKey: 'amount_received', header: 'Received', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => getValue<any>() === null ? '—' : <span className="num">{money(getValue<any>())}</span> },
             { accessorKey: 'status', header: 'Status', size: 150, cell: ({ row: r }) => r.original.status === 'open' && can('delivery:reconcile') ? <Button size="sm" variant="secondary" onClick={() => setDlg({ confirm: r.original })}>{t('Confirm money received')}</Button> : <StatusBadge kind="settlement" value={r.original.status} /> },
           ]} /> : <p className="text-sm text-muted-foreground">{t('No settlement recorded yet.')}</p>}
         </CardBody></Card>
@@ -90,8 +90,8 @@ export default function Delivery() {
             { accessorKey: 'external_ref', header: 'Order', size: 110 }, { accessorKey: 'provider', header: 'Company', size: 140 }, { accessorKey: 'customer', header: 'Customer', size: 150 },
             { accessorKey: 'delivered_at', header: 'Delivered', size: 120, cell: ({ getValue }) => <span className="num">{fmt.date(getValue<any>())}</span> },
             { accessorKey: 'days_since_delivery', header: 'Days', size: 80, cell: ({ row: r }) => <span className={r.original.overdue ? 'num font-semibold text-critical-text' : 'num'}>{r.original.days_since_delivery}</span> },
-            { accessorKey: 'expected', header: 'Expected', size: 120, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-            { accessorKey: 'collected', header: 'Courier collected', size: 140, cell: ({ getValue }) => getValue<any>() === null ? '—' : <span className="num">{money(getValue<any>())}</span> },
+            { accessorKey: 'expected', header: 'Expected', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+            { accessorKey: 'collected', header: 'Courier collected', size: 140, meta: { align: 'end' }, cell: ({ getValue }) => getValue<any>() === null ? '—' : <span className="num">{money(getValue<any>())}</span> },
           ]} />
         </CardBody></Card>
       </>)}

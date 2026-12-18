@@ -6,9 +6,9 @@ import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
-import { Alert, Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Switch } from '../design-system/primitives';
-import { EmptyState, PageHeader, Section } from '../design-system/patterns';
-import { Flags, Stat, today, useDensity, useMoney } from './ops/kit';
+import { Alert, Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Menu, Select, Skeleton, Switch } from '../design-system/primitives';
+import { EmptyState, PageHeader, Section, SignalStrip } from '../design-system/patterns';
+import { Flags, Stat, today, useDensity, useMoney, FigureRow } from './ops/kit';
 
 const KIND: Record<string, string> = { opening: 'Opening stock', in: 'Received', out: 'Removed', sale: 'Sold', return: 'Returned', adjustment: 'Count correction', damaged: 'Damaged', expired: 'Expired' };
 
@@ -28,11 +28,11 @@ export default function Stock() {
   const rows = useMemo(() => (data?.items ?? []).filter((i: any) => !flag || (flag === 'low' ? i.flags.includes('low_stock') || i.flags.includes('out_of_stock') : i.flags.includes(flag))), [data, flag]);
   const cols = useMemo<ColumnDef<any>[]>(() => [
     { accessorKey: 'name', header: 'Product', size: 260, cell: ({ row: r }) => <span className="grid"><span className="font-medium">{r.original.name}{r.original.variant ? ` — ${r.original.variant}` : ''}</span><span className="text-xs text-muted-foreground">{r.original.sku ?? ''}{r.original.category ? ` · ${r.original.category}` : ''}</span></span> },
-    { accessorKey: 'qty', header: 'In stock', size: 100, cell: ({ row: r }) => <span className="num font-medium">{fmt.num(r.original.qty)}{r.original.min_stock !== null && <span className="text-xs font-normal text-muted-foreground"> / {t('min')} {fmt.num(r.original.min_stock)}</span>}</span> },
+    { accessorKey: 'qty', header: 'In stock', size: 100, meta: { align: 'end' }, cell: ({ row: r }) => <span className="num font-medium">{fmt.num(r.original.qty)}{r.original.min_stock !== null && <span className="text-xs font-normal text-muted-foreground"> / {t('min')} {fmt.num(r.original.min_stock)}</span>}</span> },
     { accessorKey: 'perDay', header: 'Sold per day', size: 110, cell: ({ getValue }) => <span className="num">{getValue<any>() || '—'}</span> },
     { accessorKey: 'daysCover', header: 'Days left', size: 100, cell: ({ getValue }) => <span className="num">{getValue<any>() ?? '—'}</span> },
-    { accessorKey: 'price', header: 'Selling price', size: 120, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-    { accessorKey: 'cost', header: 'Purchase cost', size: 120, cell: ({ getValue }) => getValue<any>() === null ? <Badge tone="warning" icon={false}>{t('Missing')}</Badge> : <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'price', header: 'Selling price', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'cost', header: 'Purchase cost', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => getValue<any>() === null ? <Badge tone="warning" icon={false}>{t('Missing')}</Badge> : <span className="num">{money(getValue<any>())}</span> },
     { accessorKey: 'marginPct', header: 'Margin', size: 90, cell: ({ getValue }) => <span className="num">{getValue<any>() === null ? '—' : `${getValue<any>()}%`}</span> },
     { accessorKey: 'supplier', header: 'Supplier', size: 170 },
     { id: 'flags', header: 'Status', size: 210, accessorFn: (r) => r.flags.join(','), cell: ({ row: r }) => <Flags flags={r.original.flags} /> },
@@ -40,24 +40,21 @@ export default function Stock() {
   return (
     <div>
       <PageHeader title={t(ecommerce ? 'Products & Inventory' : 'Products & Stock')} description={t('What you have, what sells, what runs low and what earns. Quantities are worked out from sales, deliveries and counts.')}
-        actions={<>{can('stock:write') && <><Button variant="secondary" onClick={() => setDialog({ kind: 'count' })}><ClipboardCheck />{t('Count stock')}</Button><Button variant="secondary" onClick={() => setDialog({ kind: 'move' })}><PackagePlus />{t('Stock in / out')}</Button><Button variant="primary" onClick={() => setDialog({ kind: 'new' })}><Plus />{t('New product')}</Button></>}</>} />
-      {data && (density === 'simple' ? <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <button className="text-start" onClick={() => setSp(flag === 'low' ? {} : { flag: 'low' })} aria-pressed={flag === 'low'}><Stat label={t('Running low')} value={data.totals.low} tone={data.totals.low ? 'warning' : undefined} hint={t('Tap to see them')} /></button>
-        <button className="text-start" onClick={() => setSp(flag === 'slow_moving' ? {} : { flag: 'slow_moving' })} aria-pressed={flag === 'slow_moving'}><Stat label={t('Not selling')} value={data.totals.slow} hint={t('Money stuck on the shelf')} /></button>
-        <button className="text-start" onClick={() => setSp(flag === 'weak_margin' ? {} : { flag: 'weak_margin' })} aria-pressed={flag === 'weak_margin'}><Stat label={t('Earn too little')} value={data.totals.weakMargin} tone={data.totals.weakMargin ? 'warning' : undefined} hint={t('Less than 15% profit')} /></button>
-      </div> : <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Stat label={t('Products')} value={fmt.num(data.totals.products)} />
-        <Stat label={t('Stock value at cost')} value={money(data.totals.stockValue)} hint={data.totals.withoutCost ? `${data.totals.withoutCost} ${t('without cost')}` : undefined} />
-        <button className="text-start" onClick={() => setSp(flag === 'low' ? {} : { flag: 'low' })} aria-pressed={flag === 'low'}><Stat label={t('Low or out')} value={data.totals.low} tone={data.totals.low ? 'warning' : undefined} /></button>
-        <button className="text-start" onClick={() => setSp(flag === 'slow_moving' ? {} : { flag: 'slow_moving' })} aria-pressed={flag === 'slow_moving'}><Stat label={t('Slow-moving')} value={data.totals.slow} /></button>
-        <button className="text-start" onClick={() => setSp(flag === 'weak_margin' ? {} : { flag: 'weak_margin' })} aria-pressed={flag === 'weak_margin'}><Stat label={t('Weak margin (<15%)')} value={data.totals.weakMargin} tone={data.totals.weakMargin ? 'warning' : undefined} /></button>
-      </div>)}
+        meta={data && <><span className="num">{fmt.num(data.totals.products)} {t('Products')}</span><span className="num">{t('Stock value at cost')} {money(data.totals.stockValue)}</span>{data.totals.withoutCost > 0 && <span className="num text-warning-text">{data.totals.withoutCost} {t('without cost')}</span>}</>}
+        actions={<>{can('stock:write') && <><Menu asButton label={t('Adjust stock')} items={[{ label: t('Stock in / out'), icon: <PackagePlus />, onSelect: () => setDialog({ kind: 'move' }) }, { label: t('Count stock'), icon: <ClipboardCheck />, onSelect: () => setDialog({ kind: 'count' }) }]} trigger={<><PackagePlus />{t('Adjust stock')}</>} /><Button variant="primary" onClick={() => setDialog({ kind: 'new' })}><Plus />{t('New product')}</Button></>}</>} />
+      {data && <SignalStrip className="mb-4" items={[
+        { tone: 'critical', label: t('Low or out'), count: data.totals.low, to: flag === 'low' ? '/stock' : '/stock?flag=low', active: flag === 'low' },
+        { tone: 'warning', label: t('Weak margin (<15%)'), count: data.totals.weakMargin, to: flag === 'weak_margin' ? '/stock' : '/stock?flag=weak_margin', active: flag === 'weak_margin' },
+        { tone: 'warning', label: t('Not selling'), count: data.totals.slow, to: flag === 'slow_moving' ? '/stock' : '/stock?flag=slow_moving', active: flag === 'slow_moving' },
+        { tone: 'warning', label: t('Expiry dates coming up'), count: data.expiring?.length ?? 0 },
+      ]} />}
       {data?.pendingCounts?.length > 0 && <PendingCounts items={data.pendingCounts} onDone={reload} />}
-      {data?.expiring?.length > 0 && <Alert tone="warning" className="mb-6" title={t('Expiry dates coming up')}>
+      <div className="mb-4 grid grid-cols-1 gap-3 empty:hidden lg:grid-cols-2">
+      {data?.expiring?.length > 0 && <Alert tone="warning" title={t('Expiry dates coming up')}>
         <ul className="grid gap-1">{data.expiring.map((e: any) => <li key={e.id}>{e.name}: {t('up to')} {fmt.num(e.possibly_left)} {t('units expire on')} {fmt.date(e.expires_on)} ({e.days_left} {t('days')})</li>)}</ul></Alert>}
-      {changes.data && changes.data.filter((c) => c.change_pct > 0).length > 0 && <Alert tone="warning" className="mb-6" title={t('Supplier costs went up')}>
+      {changes.data && changes.data.filter((c) => c.change_pct > 0).length > 0 && <Alert tone="warning" title={t('Supplier costs went up')}>
         <ul className="grid gap-1">{changes.data.filter((c) => c.change_pct > 0).map((c) => <li key={`${c.product_id}${c.supplier_id}`}>{c.product}: {money(c.prev_cost)} → {money(c.cost)} ({c.supplier}, +{c.change_pct}%){c.marginAfter !== null && ` — ${t('margin')} ${c.marginBefore}% → ${c.marginAfter}%`}</li>)}</ul></Alert>}
-      {flag && <p className="mb-3 text-sm">{t('Filtered')}: <Flags flags={[flag === 'low' ? 'low_stock' : flag]} /> <button className="ms-2 font-medium text-primary-text underline" onClick={() => setSp({})}>{t('Show all')}</button></p>}
+      </div>
       <DataTable stateKey="stock" columns={cols} defaultHidden={density === 'simple' ? ['perDay', 'price', 'cost', 'marginPct', 'supplier'] : density === 'standard' ? ['supplier'] : []} data={loading ? undefined : rows} loading={loading} error={error} exportName="stock" searchPlaceholder="Search products"
         filters={[{ id: 'category', label: 'Category', options: (data?.categories ?? []).map((c: string) => ({ value: c, label: c })) }]} groupable={[{ id: 'category', label: 'Category' }, { id: 'supplier', label: 'Supplier' }]}
         onRowClick={(r) => nav(`/stock/${r.id}`)}
@@ -77,7 +74,7 @@ function PendingCounts({ items, onDone }: { items: any[]; onDone: () => void }) 
     try { await api(`/stock/counts/${id}/review`, { body: { decision, note } }); notify(t(decision === 'confirm' ? 'Count confirmed — stock corrected' : 'Count rejected')); onDone(); } catch (e) { notify((e as Error).message, 'error'); }
   };
   return (
-    <Card className="mb-6 border-warning/40"><CardHeader title={t('Counts waiting for your review')} description={t('The counted quantity differs from the records. Recount and check recent sales and deliveries before confirming. A difference is not proof that anything was taken.')} />
+    <Card tone="warning" className="mb-4"><CardHeader title={t('Counts waiting for your review')} description={t('The counted quantity differs from the records. Recount and check recent sales and deliveries before confirming. A difference is not proof that anything was taken.')} />
       <CardBody className="grid gap-2">{items.map((c) => (
         <div key={c.id} className="flex flex-wrap items-center gap-3 rounded-md border border-border px-3 py-2 text-sm">
           <span className="min-w-0 flex-1 font-medium">{c.name}</span>
@@ -177,14 +174,14 @@ export function ProductDetail() {
   return (
     <div>
       <PageHeader back={{ to: '/stock', label: 'Products & Stock' }} title={`${p.name}${p.variant ? ` — ${p.variant}` : ''}`} meta={<><span>{p.sku}</span><span>{p.category}</span><Flags flags={p.flags} /></>}
-        actions={can('stock:write') && <><Button variant="secondary" onClick={() => setMove('count')}><ClipboardCheck />{t('Count')}</Button><Button variant="secondary" onClick={() => setMove('move')}><PackageMinus />{t('Stock in / out')}</Button><Button variant="primary" onClick={() => setEdit(true)}>{t('Edit')}</Button></>} />
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+        actions={can('stock:write') && <><Button variant="ghost" onClick={() => setEdit(true)}>{t('Edit')}</Button><Button variant="secondary" onClick={() => setMove('count')}><ClipboardCheck />{t('Count')}</Button><Button variant="primary" onClick={() => setMove('move')}><PackageMinus />{t('Stock in / out')}</Button></>} />
+      <FigureRow className="mb-6">
         <Stat label={t('In stock')} value={fmt.num(p.qty)} hint={p.min_stock !== null ? `${t('minimum')} ${fmt.num(p.min_stock)}` : undefined} tone={p.flags.includes('low_stock') || p.flags.includes('out_of_stock') ? 'warning' : undefined} />
         <Stat label={t('Sold in 30 days')} value={fmt.num(p.sold_30)} hint={p.demandChangePct !== null ? `${p.demandChangePct > 0 ? '+' : ''}${p.demandChangePct}% ${t('vs previous 30 days')}` : undefined} />
         <Stat label={t('Days of stock left')} value={p.daysCover ?? '—'} hint={p.reorderQty ? `${t('Suggested order')}: ${p.reorderQty}` : undefined} />
         <Stat label={t('Margin')} value={p.marginPct === null ? '—' : `${p.marginPct}%`} hint={`${money(p.price)} − ${money(p.cost)}`} tone={p.flags.includes('weak_margin') ? 'warning' : undefined} />
         <Stat label={t('Value at cost')} value={money(p.stockValue)} hint={p.idleDays !== null ? `${p.idleDays} ${t('days since last sale')}` : undefined} />
-      </div>
+      </FigureRow>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card><CardHeader title={t('Purchase cost history')} description={t('From recorded purchases')} /><CardBody>
           {data.costHistory.length ? <ul className="grid gap-1.5 text-sm">{data.costHistory.map((c: any, i: number) => <li key={i} className="flex justify-between gap-2"><span>{fmt.date(c.ordered_at)} · {c.supplier}</span><span className="num">{money(c.cost)} × {fmt.num(c.qty)}</span></li>)}</ul> : <p className="text-sm text-muted-foreground">{t('No purchases recorded for this product.')}</p>}
@@ -197,7 +194,7 @@ export function ProductDetail() {
         <DataTable<any> stateKey="mv" data={data.movements} exportName="stock-movements" empty={<p className="text-sm text-muted-foreground">{t('No movements.')}</p>} columns={[
           { accessorKey: 'occurred_at', header: 'When', size: 160, cell: ({ getValue }) => <span className="num">{fmt.dateTime(getValue<any>())}</span> },
           { accessorKey: 'kind', header: 'Movement', size: 150, cell: ({ getValue }) => t(KIND[getValue<any>()] ?? getValue<any>()) },
-          { accessorKey: 'quantity', header: 'Quantity', size: 100, cell: ({ getValue }) => <span className={`num font-medium ${Number(getValue<any>()) < 0 ? 'text-critical-text' : 'text-success-text'}`}>{Number(getValue<any>()) > 0 ? '+' : ''}{fmt.num(getValue<any>())}</span> },
+          { accessorKey: 'quantity', header: 'Quantity', size: 100, meta: { align: 'end' }, cell: ({ getValue }) => <span className={`num font-medium ${Number(getValue<any>()) < 0 ? 'text-critical-text' : 'text-success-text'}`}>{Number(getValue<any>()) > 0 ? '+' : ''}{fmt.num(getValue<any>())}</span> },
           { accessorKey: 'reason', header: 'Reason', size: 220 }, { accessorKey: 'expires_on', header: 'Expiry', size: 110, cell: ({ getValue }) => getValue<any>() ? fmt.date(getValue<any>()) : '' },
           { accessorKey: 'by_name', header: 'Recorded by', size: 140, cell: ({ row: r }) => r.original.by_name ?? t(r.original.source) },
         ]} />

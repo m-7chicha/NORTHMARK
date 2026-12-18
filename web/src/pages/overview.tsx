@@ -6,7 +6,7 @@ import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { ProcessingList, useUpload, type Uploaded } from '../app/upload';
 import { cn } from '../design-system/cn';
-import { Badge, Button, buttonVariants, Card, CardBody, CardHeader, Skeleton } from '../design-system/primitives';
+import { Badge, Button, buttonVariants, Card, CardBody, CardHeader, Skeleton, Hint } from '../design-system/primitives';
 import { EmptyState, FileDropZone, GrowthPath, ImpactRange, KpiCard, OpportunityCard, PageHeader, Section, StatusBadge } from '../design-system/patterns';
 import { growthStage } from '../design-system/status';
 
@@ -116,7 +116,7 @@ export default function Overview() {
                   </Card>
                   <div className="grid content-start gap-3">
                     {data.opportunities.slice(1, 4).map((o: any) => <OpportunityCard key={o.id} o={o} to={`/opportunities/${o.id}`} />)}
-                    {data.opportunities.length < 2 && <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">{t('More opportunities appear as you add sales, cost and customer data.')}</p>}
+                    {data.opportunities.length < 2 && <Hint className="rounded-lg border border-dashed border-border p-4">{t('More opportunities appear as you add sales, cost and customer data.')}</Hint>}
                   </div>
                 </div>
               ) : <EmptyState compact title={t('No open opportunities right now')} description={t('We look for opportunities every time new data arrives. Adding costs, customers and several months of sales gives the analysis more to work with.')} />}

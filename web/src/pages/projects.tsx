@@ -6,9 +6,9 @@ import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
-import { Alert, Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Textarea } from '../design-system/primitives';
+import { Alert, Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Textarea, Menu } from '../design-system/primitives';
 import { EmptyState, PageHeader, Section, StatusBadge } from '../design-system/patterns';
-import { Stat, today, useMoney } from './ops/kit';
+import { Stat, today, useMoney, FigureRow } from './ops/kit';
 
 export default function Projects() {
   const t = useT();
@@ -24,7 +24,7 @@ export default function Projects() {
     { accessorKey: 'schedule', header: 'Schedule', size: 150, cell: ({ getValue }) => <StatusBadge kind="schedule" value={getValue<any>()} /> },
     { accessorKey: 'progressPct', header: 'Progress', size: 100, cell: ({ getValue }) => <span className="num">{getValue<any>() ?? '—'}%</span> },
     { accessorKey: 'due_on', header: 'Due', size: 110, cell: ({ getValue }) => <span className="num">{fmt.date(getValue<any>())}</span> },
-    { accessorKey: 'contract_value', header: 'Value', size: 120, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'contract_value', header: 'Value', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
     { id: 'margin', header: 'Margin planned → forecast', size: 190, accessorFn: (r) => r.forecastMarginPct, cell: ({ row: r }) => <span className="num">{r.original.plannedMarginPct ?? '—'}% → <span className={(r.original.marginErosionPts ?? 0) >= 5 ? 'font-semibold text-critical-text' : ''}>{r.original.forecastMarginPct ?? '—'}%</span></span> },
     { accessorKey: 'blocker', header: 'Blocker', size: 220, cell: ({ getValue }) => getValue<any>() ? <span className="text-sm text-warning-text">{getValue<any>()}</span> : '' },
   ], [t, fmt, money]);
@@ -32,10 +32,10 @@ export default function Projects() {
     <div>
       <PageHeader title={t('Projects & Operations')} description={t('Delivery dates, blockers, costs and margins for every project. Forecast cost = cost so far + the estimated cost of the milestones not yet done.')}
         actions={can('projects:write') && <Button variant="primary" onClick={() => setOpen(true)}><Plus />{t('New project')}</Button>} />
-      {data && <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {data && <FigureRow className="mb-6">
         <Stat label={t('Active projects')} value={active.length} /><Stat label={t('Behind schedule')} value={active.filter((p) => p.schedule === 'late').length} tone="critical" />
         <Stat label={t('Margin eroding (5+ points)')} value={active.filter((p) => (p.marginErosionPts ?? 0) >= 5).length} tone="warning" /><Stat label={t('Value in progress')} value={money(active.reduce((s, p) => s + p.contract_value, 0))} />
-      </div>}
+      </FigureRow>}
       <DataTable stateKey="prj" columns={cols} data={data ?? undefined} loading={loading} error={error} exportName="projects" searchPlaceholder="Search projects" onRowClick={(r) => nav(`/projects/${r.id}`)}
         filters={[{ id: 'status', label: 'Status', options: ['planned', 'active', 'on_hold', 'completed', 'cancelled'].map((v) => ({ value: v, label: v.replace('_', ' ') })) }, { id: 'schedule', label: 'Schedule', options: [['on_track', 'On track'], ['late', 'Behind schedule'], ['blocked', 'Blocked'], ['done', 'Done']].map(([value, label]) => ({ value, label })) }]}
         empty={<EmptyState icon={<FolderKanban />} title={t('No projects')} description={t('Create projects for client work to follow delivery, costs and margin.')} />} />
@@ -84,14 +84,14 @@ export function ProjectDetail() {
   return (
     <div>
       <PageHeader back={{ to: '/projects', label: 'Projects' }} title={p.name} meta={<><StatusBadge kind="project" value={p.status} /><StatusBadge kind="schedule" value={p.schedule} /><span>{p.customer ?? t('Internal')}</span><span>{p.manager}</span></>}
-        actions={w && p.status !== 'completed' && <><Button variant="secondary" onClick={() => setDlg('blocker')}>{t(p.blocker ? 'Update blocker' : 'Report a blocker')}</Button><Button variant="secondary" onClick={() => setDlg('cost')}><Plus />{t('Record a cost')}</Button><Button variant="primary" onClick={() => setDlg('complete')}><CheckCircle2 />{t('Mark completed')}</Button></>} />
+        actions={w && p.status !== 'completed' && <><Menu asButton label={t('More')} items={[{ label: t(p.blocker ? 'Update blocker' : 'Report a blocker'), onSelect: () => setDlg('blocker') }, { label: t('Record a cost'), icon: <Plus />, onSelect: () => setDlg('cost') }]} trigger={<>{t('More')}</>} /><Button variant="primary" onClick={() => setDlg('complete')}><CheckCircle2 />{t('Mark completed')}</Button></>} />
       {p.blocker && <Alert tone="warning" className="mb-6" title={t('Blocked')}>{p.blocker}{p.dependency_supplier && ` · ${t('depends on')} ${p.dependency_supplier}`}</Alert>}
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <FigureRow className="mb-6">
         <Stat label={t('Contract value')} value={money(p.contract_value)} hint={`${t('invoiced')} ${money(p.invoiced)}`} />
         <Stat label={t('Estimated cost')} value={money(p.estimated_cost)} /><Stat label={t('Cost so far')} value={money(p.actual_cost)} hint={`${p.progressPct ?? '—'}% ${t('of milestones done')}`} />
         <Stat label={t('Forecast cost')} value={money(p.forecastCost)} tone={p.forecastCost > p.estimated_cost * 1.05 ? 'critical' : undefined} />
         <Stat label={t('Margin planned → forecast')} value={`${p.plannedMarginPct ?? '—'}% → ${p.forecastMarginPct ?? '—'}%`} tone={(p.marginErosionPts ?? 0) >= 5 ? 'critical' : undefined} />
-      </div>
+      </FigureRow>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card><CardHeader title={t('Milestones')} actions={w && <Button size="sm" variant="ghost" onClick={() => setDlg('milestone')}><Plus />{t('Add')}</Button>} /><CardBody>
           {data.milestones.length ? <ul className="grid gap-2">{data.milestones.map((m: any) => (

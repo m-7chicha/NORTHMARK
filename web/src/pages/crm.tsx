@@ -6,14 +6,15 @@ import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
-import { Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Tabs, Textarea } from '../design-system/primitives';
+import { Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Tabs, Textarea, useExplain, Menu } from '../design-system/primitives';
 import { EmptyState, PageHeader, StatusBadge } from '../design-system/patterns';
-import { Stat, useMoney } from './ops/kit';
+import { Stat, useMoney, FigureRow } from './ops/kit';
 
 const STAGES = ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'];
 
 export default function Crm() {
   const t = useT();
+  const explain = useExplain();
   const money = useMoney();
   const [sp, setSp] = useSearchParams();
   const { can, fmt, notify } = useSession();
@@ -32,10 +33,10 @@ export default function Crm() {
   return (
     <div>
       <PageHeader title={t('CRM & Clients')} description={t('Business clients, the deals in progress, contracts and their renewal dates, and how much the company depends on a few clients.')}
-        actions={can('crm:write') && <><Button variant="secondary" onClick={() => setDlg({ interaction: null })}><MessageSquarePlus />{t('Log a call or meeting')}</Button><Button variant="secondary" onClick={() => setDlg('contract')}><Plus />{t('New contract')}</Button><Button variant="primary" onClick={() => setDlg('lead')}><Plus />{t('New lead')}</Button></>} />
+        actions={can('crm:write') && <><Menu asButton label={t('More')} items={[{ label: t('Log a call or meeting'), icon: <MessageSquarePlus />, onSelect: () => setDlg({ interaction: null }) }, { label: t('New contract'), icon: <Plus />, onSelect: () => setDlg('contract') }]} trigger={<>{t('More')}</>} /><Button variant="primary" onClick={() => setDlg('lead')}><Plus />{t('New lead')}</Button></>} />
       <Tabs className="mb-6" value={tab} onValueChange={(v) => setSp({ tab: v })} items={[{ value: 'directory', label: t('Clients') }, { value: 'pipeline', label: t('Pipeline') }, { value: 'contracts', label: t('Contracts & renewals') }, { value: 'clients', label: t('Client concentration') }]} />
       {tab === 'pipeline' && d && <>
-        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">{d.stages.filter((s: any) => !['won', 'lost'].includes(s.stage)).map((s: any) => <Stat key={s.stage} label={<StatusBadge kind="lead" value={s.stage} />} value={money(s.value)} hint={`${s.leads} ${t('leads')}`} />)}</div>
+        <FigureRow className="mb-6">{d.stages.filter((s: any) => !['won', 'lost'].includes(s.stage)).map((s: any) => <Stat key={s.stage} label={<StatusBadge kind="lead" value={s.stage} />} value={money(s.value)} hint={`${s.leads} ${t('leads')}`} />)}</FigureRow>
         <div className="grid grid-cols-1 gap-3 overflow-x-auto pb-2 lg:grid-cols-6">{STAGES.map((st) => (
           <section key={st} aria-label={t(st)} className="min-w-56 rounded-lg bg-surface-secondary p-2.5">
             <h3 className="mb-2 flex items-center justify-between px-1 text-sm font-semibold"><StatusBadge kind="lead" value={st} /><span className="num text-muted-foreground">{d.leads.filter((l: any) => l.stage === st).length}</span></h3>
@@ -50,13 +51,13 @@ export default function Crm() {
         {d.quietClients.length > 0 && <Card className="mt-6"><CardHeader title={t('Clients without contact for 60+ days')} /><CardBody><ul className="flex flex-wrap gap-2">{d.quietClients.map((c: any) => <li key={c.id}><button onClick={() => setOpen(c.id)} className="cursor-pointer rounded-full border border-border px-3 py-1 text-sm hover:border-primary hover:text-primary-text">{c.name}</button></li>)}</ul></CardBody></Card>}
       </>}
       {tab === 'directory' && <>
-        <p className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"><Network className="size-4 text-primary-text" aria-hidden />{t('Click a client to see what they mean to the company and which clients look like them.')}</p>
+        {explain && <p className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"><Network className="size-4 text-primary-text" aria-hidden />{t('Click a client to see what they mean to the company and which clients look like them.')}</p>}
         <DataTable<any> stateKey="crm-clients" data={clients.data ?? undefined} loading={clients.loading} exportName="clients" searchPlaceholder="Search clients" onRowClick={(r) => setOpen(r.id)}
           empty={<EmptyState icon={<Handshake />} title={t('No clients yet')} description={t('Won deals and imported client lists appear here.')} />} columns={[
             { accessorKey: 'name', header: 'Client', size: 260, cell: ({ row: r }) => <span className="grid"><span className="font-medium">{r.original.name}</span><span className="text-xs text-muted-foreground">{r.original.email ?? r.original.phone ?? ''}</span></span> },
             { accessorKey: 'city', header: 'City', size: 110 },
             { accessorKey: 'purchases', header: 'Invoices', size: 100, cell: ({ getValue }) => <span className="num">{getValue<any>()}</span> },
-            { accessorKey: 'total_spent', header: 'Revenue', size: 150, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+            { accessorKey: 'total_spent', header: 'Revenue', size: 150, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
             { accessorKey: 'last_purchase', header: 'Last invoice', size: 130, cell: ({ getValue }) => <span className="num">{fmt.date(getValue<any>())}</span> },
             { accessorKey: 'segment', header: 'Relationship', size: 140, cell: ({ getValue }) => <Badge tone={getValue<any>() === 'loyal' ? 'success' : getValue<any>() === 'returning' ? 'info' : 'neutral'} icon={false}>{t(getValue<any>() === 'loyal' ? 'Long-standing' : getValue<any>() === 'returning' ? 'Repeat' : 'New')}</Badge> },
           ]} />
@@ -65,7 +66,7 @@ export default function Crm() {
         {d?.renewals.length > 0 && <Card className="mb-6 border-warning/40"><CardHeader title={t('Coming up for renewal or end')} description={t('Next 120 days')} /><CardBody><Details items={d.renewals.map((r: any) => [`${r.customer} — ${r.title}`, <span key={r.id}>{money(r.value)} · {t(r.billing)} · <span className={r.days_left <= 45 ? 'font-semibold text-warning-text' : ''}>{fmt.date(r.key_date)} ({r.days_left} {t('days')})</span></span>])} /></CardBody></Card>}
         <DataTable<any> stateKey="ctr" data={contracts.data ?? undefined} loading={contracts.loading} exportName="contracts" searchPlaceholder="Search contracts" empty={<EmptyState icon={<Handshake />} title={t('No contracts')} description={t('Record your client contracts to follow renewals and recurring revenue.')} />} columns={[
           { accessorKey: 'customer', header: 'Client', size: 200 }, { accessorKey: 'title', header: 'Contract', size: 260 }, { accessorKey: 'service', header: 'Service', size: 180 },
-          { accessorKey: 'value', header: 'Value', size: 120, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> }, { accessorKey: 'billing', header: 'Billing', size: 100, cell: ({ getValue }) => t(getValue<any>()) },
+          { accessorKey: 'value', header: 'Value', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> }, { accessorKey: 'billing', header: 'Billing', size: 100, cell: ({ getValue }) => t(getValue<any>()) },
           { accessorKey: 'starts_on', header: 'Start', size: 110, cell: ({ getValue }) => fmt.date(getValue<any>()) }, { accessorKey: 'renewal_on', header: 'Renewal / end', size: 130, cell: ({ row: r }) => fmt.date(r.original.renewal_on ?? r.original.ends_on) },
           { accessorKey: 'status', header: 'Status', size: 110, cell: ({ getValue }) => <StatusBadge kind="contract" value={getValue<any>()} /> },
         ]} />

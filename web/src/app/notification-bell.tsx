@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Popover } from '@base-ui/react/popover';
-import { Bell, CheckCheck, FileText, Lightbulb, ShieldAlert, Truck, Wallet } from 'lucide-react';
+import { Bell, CheckCheck, FileText, Target, ShieldAlert, Truck, Wallet } from 'lucide-react';
 import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { cn } from '../design-system/cn';
 import { buttonVariants } from '../design-system/primitives';
 import { useSession } from './session';
 
-const ICON: Record<string, typeof Bell> = { risk: ShieldAlert, opportunity: Lightbulb, file: FileText, delivery: Truck, money: Wallet };
+const ICON: Record<string, typeof Bell> = { risk: ShieldAlert, opportunity: Target, file: FileText, delivery: Truck, money: Wallet };
 const TONE: Record<string, string> = { critical: 'bg-critical-tint text-critical-text', warning: 'bg-warning-tint text-warning-text', info: 'bg-primary-soft text-primary-text', success: 'bg-success-tint text-success-text' };
 
 function useAgo() {

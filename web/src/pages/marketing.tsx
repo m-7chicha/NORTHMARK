@@ -6,9 +6,9 @@ import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
-import { Alert, Badge, Button, buttonVariants, Card, CardBody, CardHeader, Checkbox, Details, Dialog, Disclosure, Field, Input, Select, Skeleton, Tabs, Textarea } from '../design-system/primitives';
+import { Alert, Badge, Button, buttonVariants, Card, CardBody, CardHeader, Checkbox, Details, Dialog, Disclosure, Field, Input, Select, Skeleton, Tabs, Textarea, Hint } from '../design-system/primitives';
 import { EmptyState, PageHeader, Section, Stepper, StatusBadge } from '../design-system/patterns';
-import { RangeSwitch, Stat, today, useMoney, useDensity } from './ops/kit';
+import { RangeSwitch, Stat, today, useMoney, useDensity, FigureRow } from './ops/kit';
 
 const STAGES = ['objective', 'research', 'strategy', 'content', 'budget', 'execution', 'monitoring', 'optimization', 'impact'];
 const STAGE_LABEL = ['Objective', 'Market research', 'Strategy', 'Content', 'Budget', 'Execution', 'Monitoring', 'Optimization', 'Business impact'];
@@ -42,28 +42,28 @@ function Campaigns() {
   const { data: d, loading, error } = useApi<any>(`/marketing/overview?days=${days}`, [days]);
   const cols = useMemo<ColumnDef<any>[]>(() => [
     { accessorKey: 'name', header: 'Campaign', size: 240, cell: ({ row: r }) => <span className="grid"><span className="font-medium">{r.original.name}</span><span className="text-xs text-muted-foreground">{r.original.platform === 'meta' ? 'Meta' : r.original.platform === 'tiktok' ? 'TikTok' : r.original.platform} · {t(r.original.objective ?? '')}{r.original.synthetic ? ` · ${t('synthetic data')}` : ''}</span></span> },
-    { accessorKey: 'spend', header: 'Spend', size: 110, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-    { accessorKey: 'clicks', header: 'Clicks', size: 90, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>())}</span> },
+    { accessorKey: 'spend', header: 'Spend', size: 110, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'clicks', header: 'Clicks', size: 90, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>())}</span> },
     { accessorKey: 'ctrPct', header: 'CTR', size: 70, cell: ({ getValue }) => <span className="num">{getValue<any>() ?? '—'}%</span> },
-    { accessorKey: 'cpc', header: 'CPC', size: 80, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-    { accessorKey: 'cpm', header: 'CPM', size: 80, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'cpc', header: 'CPC', size: 80, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'cpm', header: 'CPM', size: 80, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
     { accessorKey: 'platformRoas', header: 'Platform ROAS', size: 120, cell: ({ getValue }) => <span className="num text-muted-foreground">{getValue<any>() ?? '—'}</span> },
     { id: 'orders', header: 'Orders → delivered', size: 140, accessorFn: (r) => r.delivered, cell: ({ row: r }) => <span className="num">{r.original.orders} → {r.original.delivered}</span> },
     { accessorKey: 'deliveredRoas', header: 'Delivered ROAS', size: 120, cell: ({ getValue }) => <span className="num">{getValue<any>() ?? '—'}</span> },
-    { accessorKey: 'costPerDelivered', header: 'Cost per delivered', size: 140, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-    { accessorKey: 'contribution', header: 'Profit after ads', size: 130, cell: ({ getValue }) => <span className={`num font-semibold ${getValue<any>() < 0 ? 'text-critical-text' : 'text-success-text'}`}>{money(getValue<any>())}</span> },
-    { accessorKey: 'contributionPerOrder', header: 'Per delivered order', size: 140, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'costPerDelivered', header: 'Cost per delivered', size: 140, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'contribution', header: 'Profit after ads', size: 130, meta: { align: 'end' }, cell: ({ getValue }) => <span className={`num font-semibold ${getValue<any>() < 0 ? 'text-critical-text' : 'text-success-text'}`}>{money(getValue<any>())}</span> },
+    { accessorKey: 'contributionPerOrder', header: 'Per delivered order', size: 140, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
   ], [t, fmt, money]);
   if (loading && !d) return <Skeleton className="h-72" />;
   if (error || !d) return <EmptyState title={t('No marketing data')} description={error?.message ?? ''} />;
   return (<>
     <div className="mb-4 flex flex-wrap items-center gap-3"><RangeSwitch label="Period" value={days} onChange={setDays} options={[['30', '30 days'], ['60', '60 days'], ['90', '90 days']]} />
       {d.connections.map((c: any) => <Badge key={c.provider_id} tone={c.status === 'connected' ? 'success' : 'critical'} icon={false}>{c.external_account}: {t(c.status === 'connected' ? 'up to date' : 'not syncing')}</Badge>)}</div>
-    <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <FigureRow className="mb-6">
       <Stat label={t('Ad spend')} value={money(d.totals.spend)} /><Stat label={t('Delivered sales from campaigns')} value={money(d.totals.deliveredRevenue)} />
       <Stat label={t('Delivered ROAS')} value={d.totals.deliveredRoas ?? '—'} hint={t('Delivered sales ÷ spend — not profit')} />
       <Stat label={t('Profit after ads')} value={money(d.totals.contributionAfterAds)} tone={d.totals.contributionAfterAds < 0 ? 'critical' : 'success'} hint={t('After product, delivery and refunds')} />
-    </div>
+    </FigureRow>
     <DataTable stateKey="camp" defaultHidden={density !== 'full' ? ['clicks', 'cpm'] : []} columns={cols} data={d.campaigns} exportName="campaign-economics" onRowClick={(r) => nav(`/marketing/campaigns/${r.id}`)} empty={<EmptyState icon={<Megaphone />} title={t('No campaigns in this period')} description={t('Connect an ad account or import an ad report.')} />} />
     <Disclosure title={t('What these numbers mean')}><Details items={Object.entries(d.definitions).map(([k, v]) => [t({ platformRoas: 'Platform ROAS', deliveredRoas: 'Delivered ROAS', contribution: 'Profit after ads' }[k] ?? k), t(v as string)])} /></Disclosure>
     <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -85,8 +85,8 @@ function Organic() {
     <DataTable<any> stateKey="posts" data={o.posts} exportName="organic-posts" empty={null as any} columns={[
       { accessorKey: 'published_at', header: 'Published', size: 120, cell: ({ getValue }) => <span className="num">{fmt.date(getValue<any>())}</span> }, { accessorKey: 'format', header: 'Format', size: 90 },
       { accessorKey: 'caption', header: 'Caption', size: 280 }, { accessorKey: 'product', header: 'Product', size: 180 },
-      { accessorKey: 'reach', header: 'Reach', size: 90, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>())}</span> },
-      { accessorKey: 'interactions', header: 'Interactions', size: 110, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>())}</span> },
+      { accessorKey: 'reach', header: 'Reach', size: 90, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>())}</span> },
+      { accessorKey: 'interactions', header: 'Interactions', size: 110, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>())}</span> },
       { accessorKey: 'engagement_rate_pct', header: 'Engagement', size: 110, cell: ({ getValue }) => <span className="num">{getValue<any>()}%</span> },
     ]} />
   </>);
@@ -100,7 +100,7 @@ function Plans() {
   const [open, setOpen] = useState(false);
   const setStage = async (p: any, i: number) => { try { await api(`/marketing/plans/${p.id}`, { method: 'PATCH', body: { stage: STAGES[i] } }); reload(); } catch (e) { notify((e as Error).message, 'error'); } };
   return (<>
-    <div className="mb-4 flex justify-between gap-3"><p className="max-w-2xl text-sm text-muted-foreground">{t('A campaign goes from objective to measured business impact. Approval is required before launch; the platform never publishes or spends on its own.')}</p>
+    <div className="mb-4 flex justify-between gap-3"><Hint className="max-w-2xl">{t('A campaign goes from objective to measured business impact. Approval is required before launch; the platform never publishes or spends on its own.')}</Hint>
       {can('marketing:write') && <Button variant="primary" onClick={() => setOpen(true)}><Plus />{t('New campaign plan')}</Button>}</div>
     {loading ? <Skeleton className="h-48" /> : data?.length ? <div className="grid gap-4">{data.map((p) => (
       <Card key={p.id}><CardHeader title={p.name} description={`${t(p.objective)} · ${(p.products ?? []).join(', ')} · ${p.starts_on ? `${fmt.date(p.starts_on)} → ${fmt.date(p.ends_on)}` : t('dates not set')}`}
@@ -235,21 +235,21 @@ export function CampaignDetail() {
   return (
     <div>
       <PageHeader back={{ to: '/marketing', label: 'Marketing' }} title={c.name} meta={<><span>{c.platform === 'meta' ? 'Meta' : 'TikTok'}</span><span>{t(c.objective ?? '')}</span>{c.synthetic && <Badge tone="neutral" icon={false}>{t('Synthetic platform data')}</Badge>}</>} />
-      {p && <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      {p && <FigureRow className="mb-6">
         <Stat label={t('Spend')} value={money(p.spend)} hint={`${fmt.num(p.clicks)} ${t('clicks')} · CTR ${p.ctrPct}%`} />
         <Stat label={t('Platform-reported')} value={`${fmt.num(p.reported_conversions)} ${t('conv.')}`} hint={`ROAS ${p.platformRoas ?? '—'} (${t('platform attribution')})`} />
         <Stat label={t('Store orders')} value={`${p.orders}`} hint={`${p.confirmed} ${t('confirmed')} · ${p.lost} ${t('cancelled or returned')}`} />
         <Stat label={t('Delivered')} value={`${p.delivered}`} hint={`${money(p.delivered_revenue)} · ROAS ${p.deliveredRoas ?? '—'}`} />
         <Stat label={t('Profit after ads')} value={money(p.contribution)} tone={p.contribution < 0 ? 'critical' : 'success'} hint={`${money(p.contributionPerOrder)} ${t('per delivered order')}`} />
-      </div>}
+      </FigureRow>}
       <Section title={t('Ad sets and ads')}><DataTable<any> stateKey="grp" data={data.groups} exportName="ad-groups" empty={<p className="text-sm text-muted-foreground">{t('No ad sets.')}</p>} columns={[
         { accessorKey: 'name', header: 'Name', size: 220, cell: ({ row: r }) => <span className={r.original.level === 'ad' ? 'ps-4' : 'font-medium'}>{r.original.name}</span> }, { accessorKey: 'level', header: 'Level', size: 100, cell: ({ getValue }) => t(String(getValue<any>() ?? '')) },
         { accessorKey: 'audience', header: 'Audience', size: 180 }, { accessorKey: 'format', header: 'Format', size: 90 }, { accessorKey: 'hook', header: 'Hook', size: 200 }, { accessorKey: 'product', header: 'Product', size: 170 },
-        { accessorKey: 'spend', header: 'Spend', size: 100, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> }, { accessorKey: 'ctr_pct', header: 'CTR', size: 70 }, { accessorKey: 'cpc', header: 'CPC', size: 80 },
+        { accessorKey: 'spend', header: 'Spend', size: 100, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> }, { accessorKey: 'ctr_pct', header: 'CTR', size: 70 }, { accessorKey: 'cpc', header: 'CPC', size: 80 },
       ]} /></Section>
       <Section title={t('Orders from this campaign')}><DataTable<any> stateKey="co" data={data.orders} exportName="campaign-orders" empty={<p className="text-sm text-muted-foreground">{t('No orders linked.')}</p>} columns={[
         { accessorKey: 'external_ref', header: 'Order', size: 110, cell: ({ row: r }) => <Link to={`/orders/${r.original.id}`}>{r.original.external_ref}</Link> }, { accessorKey: 'ordered_at', header: 'Placed', size: 130, cell: ({ getValue }) => fmt.date(getValue<any>()) },
-        { accessorKey: 'region', header: 'Region', size: 120 }, { accessorKey: 'total', header: 'Total', size: 110, cell: ({ getValue }) => money(getValue<any>()) }, { accessorKey: 'status', header: 'Status', size: 140, cell: ({ getValue }) => <StatusBadge kind="order" value={getValue<any>()} /> },
+        { accessorKey: 'region', header: 'Region', size: 120 }, { accessorKey: 'total', header: 'Total', size: 110, meta: { align: 'end' }, cell: ({ getValue }) => money(getValue<any>()) }, { accessorKey: 'status', header: 'Status', size: 140, cell: ({ getValue }) => <StatusBadge kind="order" value={getValue<any>()} /> },
       ]} /></Section>
     </div>
   );

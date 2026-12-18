@@ -149,7 +149,7 @@ export function DataTable<T extends Record<string, any>>(p: DataTableProps<T>) {
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input type="search" value={qDraft} onChange={(e) => setQDraft(e.target.value)} placeholder={t(p.searchPlaceholder ?? 'Search')} aria-label={t(p.searchPlaceholder ?? 'Search')}
-            className="h-10 w-full rounded-md border border-input bg-surface ps-9 pe-3 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring" />
+            className="h-9 w-full rounded-md border border-input bg-surface ps-9 pe-3 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring" />
         </div>
         {basic.map(renderFilter)}
         {advanced.length > 0 && <Button variant="ghost" onClick={() => setShowAdvanced(!showAdvanced)} aria-expanded={showAdvanced}><ListFilter />{t('More filters')}</Button>}
@@ -162,7 +162,7 @@ export function DataTable<T extends Record<string, any>>(p: DataTableProps<T>) {
             </Select></div>
           )}
           <BMenu.Root>
-            <BMenu.Trigger className={buttonVariants({ variant: 'secondary', size: 'icon' })} aria-label={t('Choose columns')}><Columns3 /></BMenu.Trigger>
+            <BMenu.Trigger className={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label={t('Choose columns')} title={t('Choose columns')}><Columns3 /></BMenu.Trigger>
             <BMenu.Portal><BMenu.Positioner sideOffset={6} align="end" className="z-50"><BMenu.Popup className="min-w-52 rounded-lg border border-border bg-surface-raised p-1 shadow-lg outline-none">
               <p className="px-3 py-2 text-xs font-medium text-muted-foreground">{t('Show columns')}</p>
               {table.getAllLeafColumns().filter((c) => c.getCanHide() && c.id !== '_select' && c.id !== '_actions').map((c) => (
@@ -174,7 +174,7 @@ export function DataTable<T extends Record<string, any>>(p: DataTableProps<T>) {
               ))}
             </BMenu.Popup></BMenu.Positioner></BMenu.Portal>
           </BMenu.Root>
-          {p.exportName && !p.fetchPage && <Button variant="secondary" onClick={exportCsv} disabled={!total}><Download />{t('Export')}</Button>}
+          {p.exportName && !p.fetchPage && <Button variant="ghost" onClick={exportCsv} disabled={!total}><Download />{t('Export')}</Button>}
         </div>
       </div>
       {showAdvanced && advanced.length > 0 && <div className="flex flex-wrap gap-2 rounded-lg border border-border bg-surface-secondary p-3">{advanced.map(renderFilter)}</div>}
@@ -191,15 +191,15 @@ export function DataTable<T extends Record<string, any>>(p: DataTableProps<T>) {
       ) : !total ? (
         activeFilters ? <div className="rounded-lg border border-border bg-surface px-6 py-10 text-center text-sm text-muted-foreground">{t('Nothing matches these filters.')} <button className="cursor-pointer font-medium text-primary-text underline" onClick={() => { setQDraft(''); url.set({ q: null, ...Object.fromEntries((p.filters ?? []).map((f) => [`f.${f.id}`, null])) }); }}>{t('Clear filters')}</button></div> : <>{p.empty}</>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+        <div className="overflow-hidden rounded-lg border border-border bg-surface">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-sm" style={{ minWidth: table.getTotalSize() }}>
-              <thead className="bg-surface-secondary/60">
+              <thead>
                 {table.getHeaderGroups().map((hg) => (
                   <tr key={hg.id}>{hg.headers.map((h) => {
                     const sorted = h.column.getIsSorted();
                     return (
-                      <th key={h.id} style={{ width: h.getSize() }} className="group relative h-11 border-b border-border px-3 text-start align-middle text-xs font-semibold text-muted-foreground"
+                      <th key={h.id} style={{ width: h.getSize() }} className={cn('group relative h-10 border-b border-border px-3 align-middle text-[0.6875rem] font-semibold uppercase tracking-[0.04em] text-muted-foreground', (h.column.columnDef.meta as any)?.align === 'end' ? 'text-end' : 'text-start')}
                         aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}>
                         {h.isPlaceholder ? null : h.column.getCanSort() ? (
                           <button className="inline-flex min-h-8 cursor-pointer items-center gap-1 hover:text-foreground" onClick={h.column.getToggleSortingHandler()}>
@@ -226,7 +226,7 @@ export function DataTable<T extends Record<string, any>>(p: DataTableProps<T>) {
                         </button>
                       </td>
                     ) : r.getVisibleCells().map((c) => (
-                      <td key={c.id} className={cn('px-3 align-middle', p.dense ? 'py-2' : 'py-3')}>{c.getIsPlaceholder() ? null : flexRender(c.column.columnDef.cell, c.getContext())}</td>
+                      <td key={c.id} className={cn('px-3 align-middle', p.dense ? 'py-1.5' : 'py-2.5', (c.column.columnDef.meta as any)?.align === 'end' && 'num text-end')}>{c.getIsPlaceholder() ? null : flexRender(c.column.columnDef.cell, c.getContext())}</td>
                     ))}
                   </tr>
                 ))}
