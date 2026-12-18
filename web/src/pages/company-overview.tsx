@@ -5,7 +5,7 @@ import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Progress, Select, Skeleton } from '../design-system/primitives';
-import { EmptyState, ImpactRange, KpiCard, PageHeader, StatusBadge } from '../design-system/patterns';
+import { EmptyState, ImpactRange, KpiCard, PageHeader, SignalStrip, StatusBadge } from '../design-system/patterns';
 import { AttentionList, Stat, useMoney } from './ops/kit';
 
 const METRICS: [string, string][] = [['revenue', 'Revenue invoiced'], ['collected_cash', 'Cash collected'], ['gross_margin_pct', 'Planned project margin %'], ['new_customers', 'New clients won'], ['project_on_time_pct', 'Projects delivered on time %'], ['custom', 'Other (entered manually)']];
@@ -22,12 +22,18 @@ export default function CompanyOverview() {
   const m = d.money;
   return (
     <div>
-      <PageHeader title={`${t('Good to see you')}, ${me.user.full_name.split(' ')[0]}`} description={t('The whole company on one page: money, clients, projects, people, objectives and risks. Each block opens its department.')} />
+      <PageHeader title={me.tenants.find((x) => x.id === me.activeTenantId)?.name ?? t('Overview')} description={t('The whole company on one page: money, clients, projects, people, objectives and risks. Each block opens its department.')} />
+      <SignalStrip className="mb-4" items={[
+        { tone: 'critical', label: t('High risks'), count: (d.risks ?? []).filter((a: any) => a.severity === 'high' || a.severity === 'critical').length, to: '/risks' },
+        { tone: 'critical', label: t('Projects behind'), count: d.projects?.late ?? 0, to: '/projects' },
+        { tone: 'warning', label: t('Overdue invoices'), count: d.receivables?.overdueCount ?? 0, to: '/invoicing' },
+        { tone: 'warning', label: t('Decisions waiting'), count: d.pendingDecisions ?? 0, to: '/execution' },
+      ]} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {m && <KpiCard label={t('Invoiced (90 days)')} value={money(m.invoiced_90)} change={m.invoiced_prev_90 ? Math.round(((m.invoiced_90 - m.invoiced_prev_90) / m.invoiced_prev_90) * 1000) / 10 : null} period={t('vs previous 90 days')} />}
         {m && <KpiCard label={t('Cash collected (90 days)')} value={money(m.collected_90)} source={`${t('Expenses')} ${money(m.expenses_90)}`} />}
         {d.receivables && <KpiCard label={t('Owed by clients')} value={money(d.receivables.total)} source={`${money(d.receivables.overdueTotal)} ${t('overdue')} (${d.receivables.overdueCount})${d.receivables.paymentTrend?.recent_days_late != null ? ` · ${t('paid on average')} ${d.receivables.paymentTrend.recent_days_late} ${t('days late')}` : ''}`} />}
-        {d.cash && <KpiCard label={t('Lowest cash in the next 60 days')} kind="estimate" value={money(d.cash.lowest.balance)} source={`${t('around')} ${fmt.date(d.cash.lowest.date)} · ${t('now')} ${money(d.cash.position.amount)}`} />}
+        {d.cash && <KpiCard label={t('Lowest cash in the next 60 days')} kind="estimate" tone={d.cash.lowest.balance < 0 ? 'critical' : undefined} value={money(d.cash.lowest.balance)} source={`${t('around')} ${fmt.date(d.cash.lowest.date)} · ${t('now')} ${money(d.cash.position.amount)}`} />}
       </div>
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {d.cash && <Card><CardHeader title={t('Cash for the next 60 days')} description={t('Estimate: recorded balance, client payments at their usual delay, known obligations.')} actions={<Link to="/invoicing?tab=cash" className="text-sm font-medium">{t('Details')}</Link>} />

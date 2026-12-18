@@ -1,6 +1,8 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { Toaster } from 'sonner';
+import { Theme } from '@astryxdesign/core/theme';
+import { northmarkTheme } from './design-system/theme';
 import { useT } from './i18n';
 import { AppShell } from './app/shell';
 import { loadSession, PrefsShell, SessionProvider, useSession, type Me, type WorkspaceCtx } from './app/session';
@@ -169,14 +171,27 @@ function Root() {
   return (
     <SessionProvider me={state.me} ws={state.ws} onRefresh={refresh}>
       <WorkspaceRoutes />
-      <span className="sr-only">{t('Growth Intelligence')}</span>
+      <span className="sr-only">Northmark</span>
     </SessionProvider>
   );
+}
+
+/** Astryx components follow the app's own light/dark class on <html>. */
+function NorthmarkTheme({ children }: { children: ReactNode }) {
+  const read = () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light') as 'dark' | 'light';
+  const [mode, setMode] = useState(read);
+  useEffect(() => {
+    const o = new MutationObserver(() => setMode(read()));
+    o.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => o.disconnect();
+  }, []);
+  return <Theme theme={northmarkTheme} mode={mode}>{children}</Theme>;
 }
 
 export default function App() {
   return (
     <PrefsShell>
+      <NorthmarkTheme>
       <TooltipProvider delay={300}>
         <BrowserRouter>
           <Toaster position="bottom-right" closeButton toastOptions={{ className: 'font-sans' }} />
@@ -187,6 +202,7 @@ export default function App() {
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
+      </NorthmarkTheme>
     </PrefsShell>
   );
 }

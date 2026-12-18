@@ -27,6 +27,9 @@ export function useMoney() {
 }
 
 export const SEVERITY_TONE: Record<string, Tone> = { critical: 'critical', high: 'critical', moderate: 'warning', low: 'info', review: 'neutral' };
+const EDGE: Partial<Record<Tone, string>> = { critical: 'border-s-critical', warning: 'border-s-warning', info: 'border-s-info', success: 'border-s-success', neutral: 'border-s-border-strong' };
+/** Inline-start colour edge for a severity: scan a list by colour before reading it. */
+export const severityEdge = (sev: string) => cn('border-s-[3px]', EDGE[SEVERITY_TONE[sev] ?? 'neutral']);
 export const SEVERITY_LABEL: Record<string, string> = { critical: 'Critical', high: 'High', moderate: 'Moderate', low: 'Low', review: 'Review required' };
 
 export function SeverityBadge({ s }: { s: string }) {
@@ -42,9 +45,9 @@ export function AttentionList({ items, empty }: { items: any[] | null | undefine
     <ul className="grid gap-2">
       {items.map((r) => (
         <li key={r.id}>
-          <Link to={`/risks/${r.id}`} className="grid gap-1 rounded-md border border-border px-3 py-2.5 no-underline transition-colors hover:border-input">
-            <span className="flex items-start justify-between gap-2"><span dir="auto" className="text-sm font-medium text-foreground">{r.title}</span><SeverityBadge s={r.severity} /></span>
-            {r.recommended_action && <span dir="auto" className="text-[0.8125rem] text-muted-foreground">{r.recommended_action}</span>}
+          <Link to={`/risks/${r.id}`} className={cn('grid gap-1 rounded-md border border-border border-s-[3px] px-3 py-2.5 no-underline transition-colors hover:bg-surface-secondary/60', EDGE[SEVERITY_TONE[r.severity] ?? 'neutral'])}>
+            <span className="flex items-start justify-between gap-2"><span dir="auto" className="text-sm font-semibold text-heading">{r.title}</span><SeverityBadge s={r.severity} /></span>
+            {r.recommended_action && <span dir="auto" className="line-clamp-2 text-[0.8125rem] text-muted-foreground">{r.recommended_action}</span>}
           </Link>
         </li>
       ))}
@@ -55,10 +58,10 @@ export function AttentionList({ items, empty }: { items: any[] | null | undefine
 export function RangeSwitch<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: [T, string][]; label: string }) {
   const t = useT();
   return (
-    <div role="group" aria-label={t(label)} className="inline-flex rounded-md border border-border bg-surface p-0.5">
+    <div role="group" aria-label={t(label)} className="inline-flex rounded-md bg-surface-secondary p-0.5">
       {options.map(([v, l]) => (
         <button key={v} type="button" onClick={() => onChange(v)} aria-pressed={value === v}
-          className={cn('min-h-9 rounded-[6px] px-3 text-sm font-medium transition-colors', value === v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>{t(l)}</button>
+          className={cn('min-h-8 rounded-[6px] px-3 text-[0.8125rem] font-medium transition-colors', value === v ? 'bg-surface text-heading shadow-sm font-semibold' : 'text-muted-foreground hover:text-heading')}>{t(l)}</button>
       ))}
     </div>
   );
@@ -96,7 +99,7 @@ export function AnswerView({ a }: { a: any }) {
 
 export function Stat({ label, value, hint, tone }: { label: ReactNode; value: ReactNode; hint?: ReactNode; tone?: 'critical' | 'warning' | 'success' }) {
   return (
-    <div className="min-w-0 rounded-lg border border-border bg-surface px-4 py-3.5">
+    <div className={cn('min-w-0 rounded-lg border border-border bg-surface px-4 py-3', tone && 'border-s-[3px]', tone === 'critical' && 'border-s-critical', tone === 'warning' && 'border-s-warning', tone === 'success' && 'border-s-success')}>
       <p className="text-[0.8125rem] text-muted-foreground">{label}</p>
       <p className={cn('num mt-1 font-heading text-xl font-bold', tone === 'critical' && 'text-critical-text', tone === 'warning' && 'text-warning-text', tone === 'success' && 'text-success-text')}>{value}</p>
       {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}

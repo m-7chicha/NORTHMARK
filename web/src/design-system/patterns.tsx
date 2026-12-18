@@ -8,32 +8,67 @@ import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Check, FileUp, Min
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { cn } from './cn';
-import { Badge, Button, Card, Details, Disclosure, type Tone } from './primitives';
+import { Badge, Button, Card, Details, Disclosure, useExplain, type Tone } from './primitives';
 import { FILE_STAGES, fileStageIndex, GROWTH_STAGES, status } from './status';
 
+// ───────────────────────── Signals ─────────────────────────
+/** One colour = one meaning across the product: red risk, orange attention, green upside/healthy, sky information. */
+export const SIGNAL_BG = { critical: 'bg-critical', warning: 'bg-warning', success: 'bg-success', info: 'bg-info' } as const;
+export const SIGNAL_CHIP = { critical: 'bg-critical text-white dark:text-navy', warning: 'bg-warning text-white dark:text-navy', success: 'bg-success text-white dark:text-navy', info: 'bg-info-tint text-info-text' } as const;
+export type Signal = keyof typeof SIGNAL_BG;
+
+/**
+ * Attention strip: the page's state in coloured counts, read before any text. Each tile links to where
+ * the items are. Tiles with zero items go grey so the eye skips them.
+ */
+export function SignalStrip({ items, className }: { items: { tone: Signal; label: ReactNode; count: number; value?: ReactNode; to?: string; icon?: ReactNode }[]; className?: string }) {
+  return (
+    <div className={cn('grid grid-cols-2 gap-3 md:grid-cols-4', className)}>
+      {items.map((it, i) => {
+        const on = it.count > 0;
+        const body = (
+          <>
+            <span className={cn('h-8 w-1 shrink-0 rounded-full', on ? SIGNAL_BG[it.tone] : 'bg-border')} aria-hidden />
+            <span className="min-w-0">
+              <span className={cn('num block font-heading text-xl font-bold leading-none', on ? (it.tone === 'critical' ? 'text-critical-text' : it.tone === 'warning' ? 'text-warning-text' : it.tone === 'success' ? 'text-success-text' : 'text-info-text') : 'text-muted-foreground')}>{it.value ?? it.count}</span>
+              <span className="mt-1 block truncate text-xs font-medium text-muted-foreground">{it.label}</span>
+            </span>
+            {it.icon && <span className={cn('ms-auto [&_svg]:size-4', on ? 'text-heading' : 'text-border-strong')}>{it.icon}</span>}
+          </>
+        );
+        const cls = 'flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-3.5 py-3 no-underline';
+        return it.to ? <Link key={i} to={it.to} className={cn(cls, 'transition-colors hover:border-border-strong hover:bg-surface-secondary/50')}>{body}</Link> : <div key={i} className={cls}>{body}</div>;
+      })}
+    </div>
+  );
+}
+
 // ───────────────────────── Page structure ─────────────────────────
-/** Every page answers: where am I (title + back), what is this and why it matters (description), what can I do (actions). */
+/** Title, one line of facts, actions on the right. Explanations (description) appear only in the advanced view. */
 export function PageHeader({ title, description, back, actions, meta, className }: { title: ReactNode; description?: ReactNode; back?: { to: string; label: string }; actions?: ReactNode; meta?: ReactNode; className?: string }) {
   const t = useT();
+  const explain = useExplain();
   return (
-    <header className={cn('mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4', className)}>
+    <header className={cn('mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3', className)}>
       <div className="min-w-0 max-w-3xl">
-        {back && <Link to={back.to} className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground no-underline hover:text-foreground"><ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />{t(back.label)}</Link>}
-        <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.02em] sm:text-[2rem]">{title}</h1>
-        {description && <p className="mt-2 max-w-[68ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{description}</p>}
-        {meta && <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.8125rem] text-muted-foreground">{meta}</div>}
+        {back && <Link to={back.to} className="mb-2 inline-flex min-h-9 items-center gap-1.5 text-[0.8125rem] font-medium text-muted-foreground no-underline hover:text-heading"><ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />{t(back.label)}</Link>}
+        <h1 className="text-2xl font-bold leading-tight">{title}</h1>
+        {description && explain && <p className="mt-1.5 max-w-[68ch] text-sm text-muted-foreground">{description}</p>}
+        {meta && <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">{meta}</div>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }
 
-export function Section({ title, description, actions, children, className }: { title?: ReactNode; description?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+/** A titled band of the page. `tone` puts a signal mark before the title so the eye finds risk/attention/upside sections first. */
+export function Section({ title, description, actions, children, className, tone, count }: { title?: ReactNode; description?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; tone?: 'critical' | 'warning' | 'success' | 'info'; count?: number }) {
+  const explain = useExplain();
   return (
-    <section className={cn('mt-10 first:mt-0', className)}>
+    <section className={cn('mt-8 first:mt-0', className)}>
       {(title || actions) && (
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>{title && <h2 className="text-lg font-semibold">{title}</h2>}{description && <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{description}</p>}</div>
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+          <div>{title && <h2 className="flex items-center gap-2 text-base font-semibold">{tone && <span className={cn('h-4 w-1 rounded-full', SIGNAL_BG[tone])} aria-hidden />}{title}{count !== undefined && count > 0 && <span className={cn('num rounded-full px-1.5 text-xs font-bold leading-5', tone ? SIGNAL_CHIP[tone] : 'bg-surface-secondary text-muted-foreground')}>{count}</span>}</h2>}{description && explain && <p className="mt-1 max-w-[70ch] text-[0.8125rem] text-muted-foreground">{description}</p>}</div>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>
       )}
@@ -43,18 +78,19 @@ export function Section({ title, description, actions, children, className }: { 
 }
 
 /** Empty states teach: what this does, why it helps, how to start, what you get afterwards. */
+/** Empty state: what is missing and the one action that fixes it. Long explanations show only in the advanced view. */
 export function EmptyState({ icon, title, description, steps, action, secondary, compact }: { icon?: ReactNode; title: ReactNode; description: ReactNode; steps?: ReactNode[]; action?: ReactNode; secondary?: ReactNode; compact?: boolean }) {
+  const explain = useExplain();
   return (
-    <div className={cn('relative overflow-hidden rounded-lg border border-dashed border-border bg-surface', compact ? 'px-5 py-6' : 'px-6 py-10 sm:px-10')}>
-      <NodeGrid className="pointer-events-none absolute -end-6 -top-6 h-40 w-56 text-border" />
-      <div className="relative max-w-xl">
-        {icon && <span className="mb-4 grid size-10 place-items-center rounded-lg bg-primary-soft text-primary-text [&_svg]:size-5">{icon}</span>}
-        <h3 className="text-base font-semibold">{title}</h3>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{description}</p>
-        {steps && steps.length > 0 && <ol className="mt-4 grid gap-2">{steps.map((s, i) => (
+    <div className={cn('rounded-lg border border-dashed border-border-strong bg-surface', compact ? 'px-5 py-5' : 'px-6 py-8 sm:px-8')}>
+      <div className="max-w-xl">
+        {icon && <span className="mb-3 grid size-9 place-items-center rounded-md bg-surface-secondary text-heading [&_svg]:size-5">{icon}</span>}
+        <h3 className="text-[0.9375rem] font-semibold">{title}</h3>
+        {description && (explain || typeof description !== 'string' || description.length <= 90) && <p className="mt-1 text-[0.8125rem] text-muted-foreground">{description}</p>}
+        {steps && steps.length > 0 && <ol className="mt-3 grid gap-1.5">{steps.map((s, i) => (
           <li key={i} className="flex gap-3 text-sm"><span className="num grid size-6 shrink-0 place-items-center rounded-full bg-surface-secondary text-xs font-semibold text-muted-foreground">{i + 1}</span><span className="pt-0.5">{s}</span></li>
         ))}</ol>}
-        {(action || secondary) && <div className="mt-6 flex flex-wrap gap-2">{action}{secondary}</div>}
+        {(action || secondary) && <div className="mt-4 flex flex-wrap gap-2">{action}{secondary}</div>}
       </div>
     </div>
   );
@@ -68,29 +104,29 @@ export function NodeGrid({ className }: { className?: string }) {
       {[0, 1, 2, 3].map((i) => <path key={'h' + i} d={`M10 ${24 + i * 38}h204`} stroke="currentColor" strokeWidth="1" />)}
       <path d="M20 138 58 100l38 24 38-62 38 14 38-52" stroke="var(--primary)" strokeOpacity=".35" strokeWidth="1.5" />
       {[[20, 138], [58, 100], [96, 124], [134, 62], [172, 76]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="3.5" fill="var(--surface)" stroke="var(--primary)" strokeOpacity=".5" />)}
-      <circle cx="210" cy="24" r="4.5" fill="var(--accent)" />
+      <circle cx="210" cy="24" r="4.5" fill="var(--brand-sky)" />
     </svg>
   );
 }
 
 // ───────────────────────── Business Pulse ─────────────────────────
-export function KpiCard({ label, value, change, direction = 'up', period, source, kind = 'actual', unit }: { label: ReactNode; value: ReactNode; change?: number | null; direction?: 'up' | 'down'; period?: ReactNode; source?: ReactNode; kind?: 'actual' | 'estimate'; unit?: string }) {
+export function KpiCard({ label, value, change, direction = 'up', period, source, kind = 'actual', unit, tone }: { label: ReactNode; value: ReactNode; change?: number | null; direction?: 'up' | 'down'; period?: ReactNode; source?: ReactNode; kind?: 'actual' | 'estimate'; unit?: string; tone?: 'critical' | 'warning' }) {
   const t = useT();
   const good = change === null || change === undefined ? null : change === 0 ? null : (change > 0) === (direction === 'up');
   const Icon = !change ? Minus : change > 0 ? ArrowUpRight : ArrowDownRight;
   return (
-    <div className="flex min-w-0 flex-col rounded-lg border border-border bg-surface p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-2"><p className="text-sm font-medium text-muted-foreground">{label}</p>{kind === 'estimate' && <Badge tone="warning">{t('Estimate')}</Badge>}</div>
-      <p className="num mt-3 font-heading text-[1.75rem] font-bold leading-none tracking-[-0.02em]">{value}{unit && <span className="ms-1 text-base font-semibold text-muted-foreground">{unit}</span>}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem]">
+    <div className={cn('flex min-w-0 flex-col rounded-lg border border-border bg-surface p-4', (good === false || tone === 'critical') && 'border-s-[3px] border-s-critical', tone === 'warning' && 'border-s-[3px] border-s-warning')}>
+      <div className="flex items-start justify-between gap-2"><p className="text-[0.8125rem] font-medium text-muted-foreground">{label}</p>{kind === 'estimate' && <Badge tone="warning">{t('Estimate')}</Badge>}</div>
+      <p className={cn('num mt-2 font-heading text-[1.625rem] font-bold leading-none', tone === 'critical' ? 'text-critical-text' : tone === 'warning' ? 'text-warning-text' : 'text-heading')}>{value}{unit && <span className="ms-1 text-sm font-semibold text-muted-foreground">{unit}</span>}</p>
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
         {change === null || change === undefined
-          ? <span className="text-muted-foreground">{t('No earlier period to compare')}</span>
-          : <span className={cn('num inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold', good === null ? 'bg-neutral-tint text-neutral-text' : good ? 'bg-accent-soft text-success-text' : 'bg-critical-tint text-critical-text')}>
+          ? <span className="text-muted-foreground">—</span>
+          : <span className={cn('num inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold', good === null ? 'bg-neutral-tint text-neutral-text' : good ? 'bg-success-tint text-success-text' : 'bg-critical-tint text-critical-text')}>
               <Icon className="size-3.5 rtl:-scale-x-100" aria-hidden />{change > 0 ? '+' : ''}{change}%<span className="sr-only"> {good ? t('better') : t('worse')}</span>
             </span>}
         {period && <span className="text-muted-foreground">{period}</span>}
       </div>
-      {source && <p className="mt-auto pt-3 text-xs text-muted-foreground">{source}</p>}
+      {source && <p className="mt-auto pt-2.5 text-xs text-muted-foreground">{source}</p>}
     </div>
   );
 }
@@ -108,7 +144,7 @@ export function GrowthPath({ stage, compact, className }: { stage: number; compa
             <div className="flex min-w-0 items-center gap-2">
               <span className={cn('grid size-6 shrink-0 place-items-center rounded-full border text-[0.6875rem] font-bold',
                 state === 'done' && 'border-primary bg-primary text-primary-foreground',
-                state === 'current' && 'border-accent bg-accent text-accent-foreground ring-4 ring-accent/30',
+                state === 'current' && 'border-teal bg-surface text-teal ring-4 ring-teal/20',
                 state === 'todo' && 'border-border bg-surface text-muted-foreground')}>
                 {state === 'done' ? <Check className="size-3.5" aria-hidden /> : i + 1}
               </span>
@@ -151,16 +187,16 @@ export function FindingCard({ f, action, advanced }: { f: any; action?: ReactNod
   const s = status('evidence', f.evidence_class);
   const tone: Tone = f.severity === 'critical' ? 'critical' : f.severity === 'warning' ? 'warning' : f.severity === 'positive' ? 'success' : 'neutral';
   return (
-    <Card as="article" className="overflow-hidden">
-      <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5">
+    <Card as="article" tone={tone === 'neutral' ? undefined : tone} className="overflow-hidden">
+      <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-4">
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap gap-1.5"><Badge tone={s.tone} icon={false}>{t(s.label)}</Badge>{tone !== 'neutral' && <Badge tone={tone}>{t(tone === 'success' ? 'Improving' : tone === 'warning' ? 'Needs attention' : 'Urgent')}</Badge>}</div>
           <h3 className="text-[0.9375rem] font-semibold leading-snug">{f.title}</h3>
         </div>
         {action}
       </div>
-      <div className="grid gap-3 px-5 pb-5 pt-2">
-        <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/90">{f.summary}</p>
+      <div className="grid gap-3 px-5 pb-4 pt-2">
+        <p className="whitespace-pre-line text-sm text-foreground/90">{f.summary}</p>
         <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
           {f.period_start && <span className="num">{t('Period')}: {f.period_start} → {f.period_end}</span>}
           {f.confidence !== null && f.confidence !== undefined && <span className="num">{t('Confidence')}: {Math.round(f.confidence * 100)}%</span>}
@@ -186,9 +222,9 @@ export function OpportunityCard({ o, to, lead }: { o: any; to: string; lead?: bo
   const t = useT();
   const s = status('opportunity', o.status);
   return (
-    <Link to={to} className={cn('group block rounded-lg border bg-surface no-underline shadow-sm transition-[border-color,box-shadow] duration-200 hover:shadow-md focus-visible:outline-2 focus-visible:outline-ring',
-      lead ? 'border-primary/40' : 'border-border hover:border-input')}>
-      <div className="grid gap-4 p-5">
+    <Link to={to} className={cn('group block rounded-lg border border-border border-s-[3px] border-s-success bg-surface no-underline transition-[border-color,box-shadow] duration-200 hover:shadow-md focus-visible:outline-2 focus-visible:outline-ring',
+      lead && 'border-success/40')}>
+      <div className="grid gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           {o.status === 'new' ? <Badge tone="growth" icon={false}>{t('New opportunity')}</Badge> : <Badge tone={s.tone} icon={false}>{t(s.label)}</Badge>}
           <span className="text-xs text-muted-foreground">{t(String(o.category ?? '').replace(/_/g, ' '))}</span>
@@ -199,7 +235,7 @@ export function OpportunityCard({ o, to, lead }: { o: any; to: string; lead?: bo
           <div><p className="text-xs text-muted-foreground">{t('Confidence')}</p><p className="num text-sm font-semibold">{Math.round(o.confidence * 100)}%</p></div>
           <div><p className="text-xs text-muted-foreground">{t('Effort')}</p><p className="text-sm font-semibold">{t(o.effort === 'low' ? 'Low effort' : o.effort === 'medium' ? 'Medium effort' : 'High effort')}</p></div>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-text">{t('See why it matters')}<ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden /></span>
+        <span className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-primary-text">{t('Open')}<ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden /></span>
       </div>
     </Link>
   );
@@ -323,18 +359,16 @@ export function FileDropZone({ onFiles, busy, compact, aiUse, onAiUse }: { onFil
   const [over, setOver] = useState(false);
   return (
     <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); if (e.dataTransfer.files.length) onFiles(Array.from(e.dataTransfer.files)); }}
-      className={cn('relative overflow-hidden rounded-xl border-2 border-dashed bg-surface transition-colors duration-150', over ? 'border-primary bg-primary-soft' : 'border-input/60', compact ? 'p-5' : 'p-8 sm:p-10')}>
-      <NodeGrid className="pointer-events-none absolute -bottom-8 end-0 h-36 w-52 text-border opacity-70" />
+      className={cn('relative overflow-hidden rounded-lg border-2 border-dashed bg-surface transition-colors duration-150', over ? 'border-teal bg-primary-soft' : 'border-border-strong', compact ? 'p-4' : 'p-6 sm:p-8')}>
       <div className={cn('relative flex gap-5', compact ? 'flex-col sm:flex-row sm:items-center' : 'flex-col items-start')}>
-        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><FileUp className="size-6" aria-hidden /></span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-text"><FileUp className="size-5" aria-hidden /></span>
         <div className="min-w-0 flex-1">
-          <p className="font-heading text-lg font-semibold">{busy ? t('Uploading…') : t('Drop any business file here')}</p>
-          <p className="mt-1 max-w-[60ch] text-sm text-muted-foreground">{t('No need to sort anything first. We read the file, work out what it is, and show you what we found before anything is added.')}</p>
-          {!compact && <p className="mt-2 text-xs text-muted-foreground">{t('Accepted')}: {t(SUPPORTED_FORMATS)}</p>}
+          <p className="font-heading text-base font-semibold">{busy ? t('Uploading…') : t('Drop any business file here')}</p>
+          {!compact && <p className="mt-1 text-xs text-muted-foreground">{t(SUPPORTED_FORMATS)}</p>}
         </div>
         <div className="flex flex-col gap-2 sm:items-end">
           <Button variant="primary" size="lg" onClick={() => input.current?.click()} loading={busy}><Upload />{t('Choose files')}</Button>
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-[0.8125rem] text-muted-foreground"><input type="checkbox" className="size-4 accent-[var(--primary)]" checked={aiUse} onChange={(e) => onAiUse(e.target.checked)} />{t('Let the AI help read these files')}</label>
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-[0.8125rem] text-muted-foreground"><input type="checkbox" className="size-4 accent-[var(--primary)]" checked={aiUse} onChange={(e) => onAiUse(e.target.checked)} />{t('Read with AI')}</label>
         </div>
       </div>
       <input ref={input} type="file" multiple hidden onChange={(e) => { if (e.target.files?.length) onFiles(Array.from(e.target.files)); e.target.value = ''; }} />

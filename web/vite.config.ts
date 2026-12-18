@@ -62,6 +62,10 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss(), geminiProxy(env)],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+    // Astryx ships one entry per component; pre-bundle them together so the dev server does not re-optimize on every new page.
+    optimizeDeps: {
+      include: ['@astryxdesign/core/theme', '@astryxdesign/theme-neutral/built', ...['Button', 'Badge', 'Dialog', 'Drawer', 'DropdownMenu', 'Tooltip', 'TabList', 'Switch', 'Spinner', 'ProgressBar'].map((c) => `@astryxdesign/core/${c}`)],
+    },
     server: { port: 5173, proxy: { '/api': 'http://localhost:4000' } },
     build: {
       rollupOptions: { output: { manualChunks: { charts: ['recharts'], table: ['@tanstack/react-table'] } } },

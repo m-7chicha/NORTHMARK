@@ -5,7 +5,7 @@ import { useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { buttonVariants, Card, CardBody, CardHeader, Disclosure, Skeleton } from '../design-system/primitives';
-import { EmptyState, KpiCard, PageHeader } from '../design-system/patterns';
+import { EmptyState, KpiCard, PageHeader, SignalStrip } from '../design-system/patterns';
 import { AttentionList, Flags, RangeSwitch, useDensity, useMoney } from './ops/kit';
 
 const TrendChart = lazy(() => import('../design-system/charts').then((m) => ({ default: m.TrendChart })));
@@ -17,12 +17,12 @@ export default function ShopOverview() {
   const { me, can, fmt } = useSession();
   const [range, setRange] = useState<'today' | 'week' | 'month'>('week');
   const { data: d, loading, error } = useApi<any>(`/shop/overview?range=${range}`, [range]);
-  const first = me.user.full_name.split(' ')[0];
+  const company = me.tenants.find((x) => x.id === me.activeTenantId)?.name ?? t('Overview');
   const simple = useDensity() === 'simple';
   const label = { today: 'today', week: 'the last 7 days', month: 'the last 30 days' }[range];
   return (
     <div>
-      <PageHeader title={`${t('Hello')} ${first}`} description={simple ? t('How your shop is doing, and what to do next.') : t('Your shop at a glance. Everything here comes from what you recorded: sales, purchases, expenses and stock.')}
+      <PageHeader title={company} description={simple ? t('How your shop is doing, and what to do next.') : t('Your shop at a glance. Everything here comes from what you recorded: sales, purchases, expenses and stock.')}
         actions={<RangeSwitch label="Period" value={range} onChange={setRange} options={[['today', 'Today'], ['week', 'Week'], ['month', 'Month']]} />} />
       <div className={simple ? 'mb-6 flex flex-wrap items-center gap-2' : 'mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'}>
         {can('sales:write') && <Link to="/sales?new=quick" className={`${buttonVariants({ variant: 'primary', size: 'lg' })} no-underline`}><Receipt />{t('Record today’s sales')}</Link>}
@@ -32,6 +32,12 @@ export default function ShopOverview() {
       </div>
       {loading && !d ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}</div> : error ? <EmptyState title={t('The overview could not be loaded')} description={error.message} /> : d && (
         <>
+          <SignalStrip className="mb-4" items={[
+            { tone: 'critical', label: t('High risks'), count: (d.attention ?? []).filter((a: any) => a.severity === 'high' || a.severity === 'critical').length, to: '/risks' },
+            { tone: 'warning', label: t('To check'), count: (d.attention ?? []).filter((a: any) => a.severity === 'moderate').length, to: '/risks' },
+            { tone: 'warning', label: t('Running low'), count: d.lowStock?.length ?? 0, to: '/stock?flag=low' },
+            { tone: d.sales?.changePct < 0 ? 'critical' : 'success', label: t('Sales vs before'), count: d.sales?.changePct ? 1 : 0, value: d.sales?.changePct != null ? `${d.sales.changePct > 0 ? '+' : ''}${d.sales.changePct}%` : '—' },
+          ]} />
           {simple ? <>
             <Card className="mb-6"><CardBody className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
               <div>

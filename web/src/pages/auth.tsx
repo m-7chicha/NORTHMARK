@@ -23,21 +23,20 @@ function Brand({ children }: { children: ReactNode }) {
   const t = useT();
   return (
     <div className="grid grid-cols-1 min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="relative hidden overflow-hidden bg-deep p-12 text-[#f4f5ef] lg:flex lg:flex-col">
-        <Logo />
+      <aside className="relative hidden overflow-hidden bg-navy p-12 text-[#F7F9FA] lg:flex lg:flex-col">
+        <Logo tone="onDark" />
         <div className="relative mt-auto max-w-md">
-          <p className="font-heading text-[2.25rem] font-bold leading-[1.12] tracking-[-0.02em]">{t('See beyond the numbers.')}</p>
-          <p className="mt-5 text-[1.0625rem] leading-relaxed text-[#c9d6d1]">{t('Understand your business, discover opportunities backed by your own records, and turn them into measured growth.')}</p>
-          <ul className="mt-8 grid gap-3 text-sm text-[#e5eae5]">
-            {['Drop in any business file — we organise it', 'Every recommendation shows its evidence', 'You approve before anything important happens'].map((s) => (
-              <li key={s} className="flex gap-3"><span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#bfe66b] text-[#153b3a]"><Check className="size-3.5" aria-hidden /></span>{t(s)}</li>
+          <p className="font-heading text-[2.5rem] font-bold leading-[1.1] tracking-[-0.02em]">{t('Grow with clarity.')}</p>
+          <ul className="mt-8 grid gap-3 text-sm text-[#CBD5E1]">
+            {['Every figure from your own records', 'Risks in red, attention in orange, growth in green', 'Nothing runs without your approval'].map((s) => (
+              <li key={s} className="flex gap-3"><span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#0D9488] text-white"><Check className="size-3.5" aria-hidden /></span>{t(s)}</li>
             ))}
           </ul>
         </div>
-        <NodeGrid className="pointer-events-none absolute -end-10 top-24 h-[340px] w-[480px] text-[#24504d]" />
+        <NodeGrid className="pointer-events-none absolute -end-10 top-24 h-[340px] w-[480px] text-[#1E3A5F]" />
       </aside>
       <main className="flex flex-col bg-background px-6 py-10 sm:px-12">
-        <div className="lg:hidden"><Logo tone="onLight" /></div>
+        <div className="lg:hidden"><Logo /></div>
         <div className="mx-auto my-auto w-full max-w-md py-10">{children}</div>
       </main>
     </div>
@@ -55,7 +54,7 @@ function PersonaPicker({ onDone }: { onDone: () => void }) {
     <div className="grid gap-3">
       <p className="text-sm text-muted-foreground">{t('Demo mode: pick a workspace. All data is synthetic.')}</p>
       {(Object.keys(COMPANIES) as ProfileId[]).map((k) => (
-        <button key={k} type="button" onClick={() => { setMockPersona(k); onDone(); }} className="grid gap-0.5 rounded-lg border border-border bg-card p-4 text-start transition-colors hover:border-primary hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-primary">
+        <button key={k} type="button" onClick={() => { setMockPersona(k); onDone(); }} className="grid gap-0.5 rounded-lg border border-border bg-surface p-4 text-start transition-colors hover:border-teal hover:bg-surface-secondary focus-visible:outline-2 focus-visible:outline-ring">
           <span className="font-medium">{COMPANIES[k].name}</span>
           <span className="text-sm text-muted-foreground">{t(COMPANIES[k].editionName)} · {COMPANIES[k].owner}</span>
         </button>))}
@@ -148,8 +147,7 @@ export function AuthScreen({ onDone, noWorkspace }: { onDone: () => void; noWork
   const [mode, setMode] = useState<'in' | 'up'>('in');
   return (
     <Brand>
-      <h1 className="text-[1.75rem] font-bold tracking-[-0.02em]">{mode === 'in' ? t('Welcome back') : t('Create your workspace')}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{mode === 'in' ? t('Sign in to see how your business is doing.') : t('Two short steps. Connecting other tools is optional and can come later.')}</p>
+      <h1 className="text-[1.75rem] font-bold tracking-[-0.02em]">{mode === 'in' ? t('Sign in') : t('Create your workspace')}</h1>
       {noWorkspace && <Alert tone="warning" className="mt-6">{t('Your account is not part of an active company workspace. Ask for an invitation or create a workspace.')}</Alert>}
       <div className="mt-8">{mode === 'in' ? <SignIn onDone={onDone} /> : <Register onDone={onDone} />}</div>
       <p className="mt-8 text-sm text-muted-foreground">

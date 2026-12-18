@@ -1,6 +1,22 @@
 // Strings introduced by the redesigned product UI. English key → [French, Arabic].
 // Merged into UI by translations.ts; untranslated strings fall back to English.
 export const APP_UI: Record<string, [string, string]> = {
+  "Assistant": ["Assistant", "المساعد"],
+  "High risks": ["Risques élevés", "مخاطر عالية"],
+  "To check": ["À vérifier", "للتحقق"],
+  "Orders waiting > 48h": ["Commandes en attente > 48 h", "طلبات تنتظر أكثر من 48 ساعة"],
+  "COD overdue": ["Contre-remboursement en retard", "الدفع عند الاستلام متأخر"],
+  "Running low": ["Stock bas", "مخزون منخفض"],
+  "Sales vs before": ["Ventes vs avant", "المبيعات مقارنة بالسابق"],
+  "Projects behind": ["Projets en retard", "مشاريع متأخرة"],
+  "Overdue invoices": ["Factures en retard", "فواتير متأخرة"],
+  "Decisions waiting": ["Décisions en attente", "قرارات في الانتظار"],
+  "Grow with clarity.": ["Grandir avec clarté.", "انمُ بوضوح."],
+  "Every figure from your own records": ["Chaque chiffre vient de vos propres données", "كل رقم من سجلاتك أنت"],
+  "Risks in red, attention in orange, growth in green": ["Risques en rouge, attention en orange, croissance en vert", "المخاطر بالأحمر، التنبيه بالبرتقالي، النمو بالأخضر"],
+  "Nothing runs without your approval": ["Rien ne s’exécute sans votre accord", "لا يُنفَّذ شيء دون موافقتك"],
+  "Read with AI": ["Lire avec l’IA", "القراءة بالذكاء الاصطناعي"],
+  "Growth Assistant": ["Assistant croissance", "مساعد النمو"],
   "Growth Intelligence": ["Growth Intelligence", "Growth Intelligence"],
   "Win-back list": ["Liste de reconquête", "قائمة استعادة العملاء"],
   "Re-engagement offer": ["Offre de relance", "عرض إعادة التفاعل"],

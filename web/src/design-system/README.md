@@ -1,20 +1,21 @@
 # Design system
 
-Intelligent Teal, built from `docs/BRAND, DESIGN SYSTEM & UX IMPLEMENTATION.md`. The visual rules are in [`web/DESIGN.md`](../../DESIGN.md); this file is the developer guide. Live examples of everything below are at `/design` (visible in the user menu when "Show advanced details" is on).
+Northmark brand on the **Astryx** component library (`@astryxdesign/core`, React 19). The visual rules are in [`web/DESIGN.md`](../../DESIGN.md); this file is the developer guide. Look up any Astryx component with `npx astryx component <Name>`. Live examples of everything below are at `/design` (visible in the user menu when "Show advanced details" is on).
 
 ## Files
 
 | File | What it holds |
 |---|---|
-| `tokens.css` | Every colour, shadow and chart colour as a semantic CSS variable, for `:root` (light, default) and `.dark`. Components never use raw hex. |
-| `../index.css` | Tailwind v4 `@theme inline` mapping of the tokens, fonts, radii, easing, base styles (Arabic font, focus ring, reduced motion), `num` utility for tabular figures. |
+| `tokens.css` | Every Northmark colour, shadow and chart colour as a semantic CSS variable, for `:root` (light, default) and `.dark`. Components never use raw hex. |
+| `theme.ts` | Northmark theme for Astryx components (`defineTheme` extending the neutral theme), same values as `tokens.css`. Applied in `App.tsx`, following the `.dark` class. |
+| `../index.css` | Cascade layers (Astryx reset < Tailwind < Astryx < utilities), Astryx CSS, Tailwind v4 `@theme inline` mapping of the tokens, fonts, radii, easing, base styles (Arabic font, focus ring, reduced motion), `num` utility for tabular figures. |
 | `cn.ts` | `cn()` = `twMerge(clsx())`. |
-| `primitives.tsx` | Button, Input, Textarea, Select, Field, Checkbox, Switch, Card, Badge, Alert, Skeleton, Spinner, Separator, Progress, Dialog, Drawer, Menu, Tooltip, Tabs, Disclosure, Kbd, Details. Built on Base UI. |
-| `patterns.tsx` | Page-level and product patterns: PageHeader, Section, EmptyState, NodeGrid, KpiCard, GrowthPath, EvidenceList, FindingCard, ImpactRange, OpportunityCard, ApprovalGate, ChangeList, Stepper, FileStages, FileDropZone, StatusBadge. |
+| `primitives.tsx` | Button, Input, Textarea, Select, Field, Checkbox, Switch, Card, Badge, Alert, Skeleton, Spinner, Separator, Progress, Dialog, Drawer, Menu, Tooltip, Tabs, Disclosure, Kbd, Details. Interactive ones wrap Astryx; form fields stay native for react-hook-form. `useExplain()` = descriptions only in advanced view. |
+| `patterns.tsx` | Page-level and product patterns: SignalStrip, PageHeader, Section, EmptyState, NodeGrid, KpiCard, GrowthPath, EvidenceList, FindingCard, ImpactRange, OpportunityCard, ApprovalGate, ChangeList, Stepper, FileStages, FileDropZone, StatusBadge. |
 | `data-table.tsx` | `DataTable` (TanStack Table) with URL-persisted state, filters, grouping, selection, CSV export. |
 | `charts.tsx` | `TrendChart`, `BarsChart` (Recharts). Import them lazily from pages — Recharts is a separate chunk. |
 | `status.ts` | Plain-language labels and tones for every backend status (`status(kind, value)`), file stages, Growth Path stages. |
-| `logo.tsx` | **Provisional** logo mark and wordmark. Replace when the final logo exists. |
+| `logo.tsx` | Northmark mark (N in a compass frame) and NORTHMARK wordmark. |
 
 ## Button variants
 
@@ -23,7 +24,7 @@ Intelligent Teal, built from `docs/BRAND, DESIGN SYSTEM & UX IMPLEMENTATION.md`.
 | `primary` | The one main action in a region. |
 | `secondary` (default) | Supporting actions. |
 | `ghost` / `subtle` | Low-emphasis actions, toolbars, "Cancel". |
-| `growth` | Lime. Only for moving something forward on the Growth Path ("Turn this into a plan", "Start"). |
+| `growth` | Same as primary (teal). Kept for compatibility. |
 | `danger` / `danger-outline` | Destructive or irreversible actions. Always confirm first. |
 | `link` | Inline navigation styled as a button. |
 
@@ -32,6 +33,8 @@ Sizes: `sm` 32px, `md` 40px (default), `lg` 44px, `icon`, `icon-sm`. Icon-only b
 ## Rules
 
 - **Tokens only.** Use `bg-primary`, `text-muted-foreground`, `border-border`, `bg-warning-tint`, `text-critical-text` and so on. Status hues (`text-success`) are for icons and borders; words use the `-text` variant.
+- **Signals.** Red = risk, orange = attention, green = upside. Use `Card tone`, `Section tone/count`, `SignalStrip`, `severityEdge()` (ops/kit) so lists are scanned by colour.
+- **No explanations in the simple view.** Header descriptions render only when "Show advanced details" is on.
 - **Never colour alone.** `Badge` and `StatusBadge` carry an icon; keep it.
 - **Plain language.** Map backend values through `status.ts`; show payloads through `ChangeList`, never raw JSON. Technical details go behind `advanced` from `useSession()`.
 - **RTL.** Use logical utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`). Flip arrows with `rtl:-scale-x-100`.

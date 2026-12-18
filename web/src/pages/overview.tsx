@@ -25,7 +25,6 @@ export default function Overview() {
   const { upload, busy } = useUpload();
   const [aiUse, setAiUse] = useState(true);
   const [files, setFiles] = useState<Uploaded[]>([]);
-  const firstName = me.user.full_name.split(' ')[0];
   const company = me.tenants.find((x) => x.id === me.activeTenantId)?.name;
 
   if (loading) return <div className="grid gap-6"><Skeleton className="h-10 w-80" /><div className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr]"><Skeleton className="h-72" /><Skeleton className="h-72" /></div><Skeleton className="h-48" /></div>;
@@ -52,12 +51,12 @@ export default function Overview() {
   return (
     <div>
       <PageHeader
-        title={`${t('Good to see you')}, ${firstName}`}
+        title={company ?? t('Overview')}
         description={data.period ? <>{t('Here is how')} <span className="font-medium text-foreground">{company}</span> {t('is doing, based on your records from')} <span className="num">{periodLabel}</span>.</> : t("Here is where you will see how your business is doing, what's worth acting on, and what needs you.")}
         meta={data.period && <>
           <span className="inline-flex items-center gap-1.5"><Clock className="size-3.5" aria-hidden />{t('Latest sale recorded')} {fmt.date(data.freshness?.last_transaction)}</span>
           {data.freshness?.last_import && <span>{t('Last data added')} {fmt.dateTime(data.freshness.last_import)}</span>}
-          <span>{t('Figures are actual results, not estimates')}</span>
+          {periodLabel && <span className="num">{periodLabel}</span>}
         </>}
         actions={setupOpen && <Link to="/welcome" className={buttonVariants({ variant: 'subtle' }) + ' no-underline'}>{t('Finish setting up')}<ArrowRight className="rtl:-scale-x-100" /></Link>}
       />
@@ -98,11 +97,11 @@ export default function Overview() {
 
           {/* Opportunities */}
           {can('opportunities:read') && (
-            <Section title={t('Worth acting on')} description={t('Opportunities found in your own records, ranked by likely value, confidence and effort.')}
+            <Section tone="success" count={data.opportunities.length} title={t('Worth acting on')} description={t('Opportunities found in your own records, ranked by likely value, confidence and effort.')}
               actions={<Link to="/opportunities" className={buttonVariants({ variant: 'ghost' }) + ' no-underline'}>{t('All opportunities')}<ArrowRight className="rtl:-scale-x-100" /></Link>}>
               {top ? (
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-                  <Card className="border-primary/30">
+                  <Card tone="success">
                     <div className="grid gap-5 p-6">
                       <div className="flex flex-wrap items-center gap-2"><Badge tone="growth" icon={false}>{t('Top opportunity')}</Badge><StatusBadge kind="opportunity" value={top.status} /></div>
                       <h3 className="text-xl font-bold leading-snug">{top.title}</h3>
@@ -173,8 +172,8 @@ export default function Overview() {
 
 function PulseColumn({ title, tone, items, empty }: { title: string; tone: 'success' | 'warning' | 'neutral'; items: React.ReactNode[]; empty: string }) {
   return (
-    <div className="rounded-lg bg-surface-secondary/60 p-4">
-      <p className="flex items-center gap-2 text-sm font-semibold"><span className={cn('size-2 rounded-full', tone === 'success' ? 'bg-success' : tone === 'warning' ? 'bg-warning' : 'bg-neutral')} aria-hidden />{title}</p>
+    <div className={cn('rounded-md border-s-[3px] bg-surface-secondary/60 p-3.5', tone === 'success' ? 'border-s-success' : tone === 'warning' ? 'border-s-warning' : 'border-s-border-strong')}>
+      <p className="text-sm font-semibold text-heading">{title}</p>
       {items.length ? <ul className="mt-2 grid gap-1.5 text-sm">{items.map((x, i) => <li key={i}>{x}</li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">{empty}</p>}
     </div>
   );
@@ -188,8 +187,8 @@ function NeedsYou({ needs }: { needs: { icon: typeof Bell; label: string; count:
       <CardBody className="pt-4">
         {needs.length ? <ul className="grid gap-1">{needs.map((n) => (
           <li key={n.label}><Link to={n.to} className="flex min-h-12 items-center gap-3 rounded-md px-2 text-sm text-foreground no-underline hover:bg-surface-secondary">
-            <n.icon className={cn('size-4 shrink-0', n.tone === 'critical' ? 'text-critical-text' : n.tone === 'warning' ? 'text-warning-text' : 'text-muted-foreground')} aria-hidden />
-            <span className="flex-1">{n.label}</span><span className="num rounded-full bg-surface-secondary px-2 text-xs font-semibold">{n.count}</span>
+            <n.icon className={cn('size-4 shrink-0', n.tone === 'critical' ? 'text-critical' : n.tone === 'warning' ? 'text-warning' : 'text-muted-foreground')} aria-hidden />
+            <span className="flex-1">{n.label}</span><span className={cn('num min-w-6 rounded-full px-2 text-center text-xs font-bold leading-5', n.tone === 'critical' ? 'bg-critical text-white dark:text-navy' : n.tone === 'warning' ? 'bg-warning text-white dark:text-navy' : 'bg-surface-secondary text-heading')}>{n.count}</span>
           </Link></li>
         ))}</ul> : <p className="text-sm text-muted-foreground">{t('Nothing is waiting for you. Good moment to review opportunities.')}</p>}
       </CardBody>

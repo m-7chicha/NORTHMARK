@@ -283,7 +283,7 @@ function SimilarityGraph({ graph, selected, onSelect, onOpen }: { graph: { nodes
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="size-full touch-none select-none" role="img" aria-label={t('Similarity map')}
         onPointerDown={(e) => down(e, null)} onPointerMove={move} onPointerUp={up} onPointerLeave={() => { drag.current = null; }}
         onWheel={(e) => zoom(e.deltaY < 0 ? 1.08 : 1 / 1.08)}>
-        <defs><radialGradient id="ci-self" cx="50%" cy="40%"><stop offset="0%" stopColor="var(--brand-accent)" /><stop offset="100%" stopColor="var(--primary)" /></radialGradient></defs>
+        <defs><radialGradient id="ci-self" cx="50%" cy="40%"><stop offset="0%" stopColor="var(--brand-sky)" /><stop offset="100%" stopColor="var(--primary)" /></radialGradient></defs>
         <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
           {edges.map((e, i) => {
             const a = byId.get(e.source)!, b = byId.get(e.target)!; const on = focusId && (e.source === focusId || e.target === focusId);

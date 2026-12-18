@@ -1,11 +1,11 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessagesSquare, Plus } from 'lucide-react';
+import { Banknote, Clock, MessagesSquare, Plus, ShieldAlert, TriangleAlert } from 'lucide-react';
 import { useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { Badge, buttonVariants, Card, CardBody, CardHeader, Details, Skeleton } from '../design-system/primitives';
-import { EmptyState, KpiCard, PageHeader } from '../design-system/patterns';
+import { EmptyState, KpiCard, PageHeader, SignalStrip } from '../design-system/patterns';
 import { AttentionList, RangeSwitch, Stat, useDensity, useMoney } from './ops/kit';
 
 const TrendChart = lazy(() => import('../design-system/charts').then((m) => ({ default: m.TrendChart })));
@@ -17,14 +17,21 @@ export default function CommerceOverview() {
   const density = useDensity();
   const money = useMoney();
   const { me, can, fmt } = useSession();
+  const company = me.tenants.find((x) => x.id === me.activeTenantId)?.name ?? t('Overview');
   const [days, setDays] = useState<'7' | '30' | '90'>('30');
   const { data: d, loading, error } = useApi<any>(`/commerce/overview?days=${days}`, [days]);
   const f = d?.funnel, pf = d?.previousFunnel;
   return (
     <div>
-      <PageHeader title={`${t('Hello')} ${me.user.full_name.split(' ')[0]}`} description={t('Orders, delivery, cash and marketing in one view. Placed orders, delivered sales, collected cash and profit are kept apart because they are not the same money.')}
+      <PageHeader title={company} description={t('Orders, delivery, cash and marketing in one view. Placed orders, delivered sales, collected cash and profit are kept apart because they are not the same money.')}
         actions={<><RangeSwitch label="Period" value={days} onChange={setDays} options={[['7', '7 days'], ['30', '30 days'], ['90', '90 days']]} />{can('orders:write') && <Link to="/orders?new=1" className={`${buttonVariants({ variant: 'primary' })} no-underline`}><Plus />{t('New order')}</Link>}</>} />
       {loading && !d ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}</div> : error ? <EmptyState title={t('The overview could not be loaded')} description={error.message} /> : d && <>
+        <SignalStrip className="mb-4" items={[
+          { tone: 'critical', label: t('High risks'), count: (d.alerts ?? []).filter((a: any) => a.severity === 'high' || a.severity === 'critical').length, to: '/risks', icon: <ShieldAlert /> },
+          { tone: 'warning', label: t('To check'), count: (d.alerts ?? []).filter((a: any) => a.severity === 'moderate').length, to: '/risks', icon: <TriangleAlert /> },
+          { tone: 'warning', label: t('Orders waiting > 48h'), count: f?.unconfirmed_over_48h ?? 0, to: '/orders?status=new', icon: <Clock /> },
+          { tone: 'critical', label: t('COD overdue'), count: d.cod?.overdue_amount ? 1 : 0, value: money(d.cod?.overdue_amount ?? 0), to: '/delivery?tab=cod', icon: <Banknote /> },
+        ]} />
         {f && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <KpiCard label={t('Orders placed')} value={fmt.num(f.placed)} change={chg(f.placed, pf?.placed)} source={`${money(f.placed_value)} · ${t('average')} ${money(f.avgOrderValue)}`} />
           <KpiCard label={t('Delivered sales')} value={money(f.delivered_value)} change={chg(f.delivered_value, pf?.delivered_value)} source={`${f.delivered} ${t('orders delivered')} · ${f.in_progress} ${t('on the way')}`} />

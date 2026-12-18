@@ -7,7 +7,7 @@ import { Logo, LogoMark } from '../design-system/logo';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Checkbox, Details, Dialog, Disclosure, Drawer, Field, Input, Menu, Progress, Select, Skeleton, Switch, Tabs, Textarea, Tooltip } from '../design-system/primitives';
 import { ApprovalGate, EmptyState, FileDropZone, FileStages, FindingCard, GrowthPath, KpiCard, OpportunityCard, PageHeader, Section, Stepper } from '../design-system/patterns';
 
-const SWATCHES = ['brand-deep', 'brand-primary', 'brand-accent', 'background', 'surface', 'surface-secondary', 'foreground', 'muted-foreground', 'border', 'input', 'success', 'warning', 'critical', 'info', 'neutral', 'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'];
+const SWATCHES = ['brand-navy', 'brand-teal', 'brand-sky', 'brand-slate', 'background', 'surface', 'surface-secondary', 'foreground', 'muted-foreground', 'border', 'input', 'success', 'warning', 'critical', 'info', 'neutral', 'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'];
 // Catalog-only sample content: clearly labelled examples, never shown elsewhere in the product.
 const EX_FINDING = { title: 'Example: revenue up 6% vs previous period', summary: 'Example summary text explaining what changed and why it matters.', evidence_class: 'calculated', severity: 'positive', confidence: 0.92, period_start: '2026-01-01', period_end: '2026-03-31', limitations: ['Example limitation'], evidence: [{ evidence_class: 'verified_internal', label: 'Example evidence item' }] };
 const EX_OPP = { id: 'x', title: 'Example: bundle two products that sell together', category: 'revenue_per_customer', status: 'new', impact_low: 120, impact_high: 340, impact_currency: 'EUR', confidence: 0.7, effort: 'low' };
@@ -21,7 +21,7 @@ export default function Catalog() {
   return (
     <div>
       <PageHeader title={t('Design system')} description={t('Intelligent Teal: tokens, components and patterns used across the product. All content on this page is example content.')} />
-      <Section title="Brand"><div className="flex flex-wrap items-center gap-6"><Card className="bg-deep p-5"><Logo /></Card><Logo tone="onLight" /><LogoMark className="size-12" /><Badge tone="warning">Provisional mark</Badge></div></Section>
+      <Section title="Brand"><div className="flex flex-wrap items-center gap-6"><Card className="bg-navy p-5"><Logo tone="onDark" /></Card><Logo /><LogoMark className="size-12" /></div></Section>
       <Section title="Colour tokens"><div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">{SWATCHES.map((s) => (
         <div key={s} className="overflow-hidden rounded-lg border border-border bg-surface"><div className="h-14" style={{ background: `var(--${s})` }} /><p className="px-3 py-2 font-mono text-xs">--{s}</p></div>
       ))}</div></Section>

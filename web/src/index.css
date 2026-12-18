@@ -1,5 +1,15 @@
+/* Cascade order: Astryx reset < Tailwind preflight < Astryx components < Astryx theme < utilities. */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
 @import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
 @import "./design-system/tokens.css";
+
+/* reset.css follows the OS light/dark setting; the app's own preference wins. */
+:where(html:not(.dark)) { color-scheme: light; }
+.dark { color-scheme: dark; }
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -11,6 +21,15 @@
   --color-surface-secondary: var(--surface-secondary);
   --color-surface-raised: var(--surface-raised);
   --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
+  --color-border-strong: var(--border-strong);
+  --color-navy: var(--brand-navy);
+  --color-teal: var(--brand-teal);
+  --color-sky: var(--brand-sky);
+  --color-ws-sme: var(--ws-sme);
+  --color-ws-shop: var(--ws-shop);
+  --color-ws-ecommerce: var(--ws-ecommerce);
+  --color-nav-active-foreground: var(--nav-active-foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -23,7 +42,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-soft: var(--accent-soft);
-  --color-deep: var(--brand-deep);
+  --color-deep: var(--brand-navy);
   --color-nav: var(--nav);
   --color-nav-foreground: var(--nav-foreground);
   --color-nav-muted: var(--nav-muted);
@@ -51,9 +70,9 @@
   --font-heading: "Manrope Variable", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: 6px;
-  --radius-md: 8px;   /* inputs */
-  --radius-lg: 12px;  /* cards */
-  --radius-xl: 16px;  /* dialogs */
+  --radius-md: 8px;   /* inputs, buttons */
+  --radius-lg: 10px;  /* cards */
+  --radius-xl: 14px;  /* dialogs */
 
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
@@ -68,15 +87,15 @@
   .grid > * { min-width: 0; }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-size: 0.9375rem;
-    line-height: 1.55;
+    font-size: 0.875rem;
+    line-height: 1.5;
     font-feature-settings: "cv11", "ss01";
   }
   /* Arabic gets its own face first, with slightly more line height for its ascenders/descenders. */
   :lang(ar) body, [lang="ar"] body { font-family: "IBM Plex Sans Arabic", var(--font-sans); line-height: 1.7; }
-  h1, h2, h3, h4 { @apply font-heading text-foreground; text-wrap: balance; letter-spacing: -0.012em; }
+  h1, h2, h3, h4 { @apply font-heading text-heading; text-wrap: balance; letter-spacing: -0.02em; }
   :lang(ar) h1, :lang(ar) h2, :lang(ar) h3, :lang(ar) h4 { font-family: "IBM Plex Sans Arabic", var(--font-heading); letter-spacing: 0; }
-  ::selection { background: var(--accent); color: var(--accent-foreground); }
+  ::selection { background: color-mix(in oklab, var(--brand-teal) 24%, transparent); }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
   a { color: var(--primary-text); text-underline-offset: 3px; }
   input, textarea, select { caret-color: var(--primary); }

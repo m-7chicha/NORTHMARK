@@ -9,7 +9,7 @@ import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Disclosure, Field, Input, Select, Skeleton, Switch, Tabs, Textarea } from '../design-system/primitives';
 import { EmptyState, EvidenceList, PageHeader, Section, StatusBadge } from '../design-system/patterns';
-import { SeverityBadge, Stat, useDensity, useMoney } from './ops/kit';
+import { SeverityBadge, Stat, useDensity, useMoney, severityEdge } from './ops/kit';
 
 const TREND: Record<string, string> = { new: 'New', increasing: 'Getting worse', stable: 'Stable', decreasing: 'Improving' };
 const EVENT: Record<string, string> = { detected: 'Detected', reassessed: 'Reassessed', escalated: 'Got more serious', deescalated: 'Got less serious', status_changed: 'Status changed', note: 'Note', action: 'Action taken', condition_cleared: 'No longer detected', reopened: 'Detected again', assigned: 'Owner changed' };
@@ -57,9 +57,9 @@ export default function Risks() {
           <div className="mt-6">
           <Card><CardHeader title={t('Needs attention first')} description={t('Critical, high and “review required”, highest score first.')} /><CardBody>
             {d.attention.length ? <ul className="grid gap-2">{d.attention.map((r: any) => (
-              <li key={r.id}><Link to={`/risks/${r.id}`} className="grid gap-1 rounded-md border border-border px-3 py-2.5 no-underline hover:border-input">
-                <span className="flex flex-wrap items-start justify-between gap-2"><span dir="auto" className="text-sm font-medium text-foreground">{r.title}</span><span className="flex gap-1.5"><SeverityBadge s={r.severity} /><StatusBadge kind="risk" value={r.status} /></span></span>
-                <span dir="auto" className="text-[0.8125rem] text-muted-foreground">{r.recommended_action}</span></Link></li>))}</ul>
+              <li key={r.id}><Link to={`/risks/${r.id}`} className={`grid gap-1 rounded-md border border-border px-3 py-2.5 no-underline hover:bg-surface-secondary/60 ${severityEdge(r.severity)}`}>
+                <span className="flex flex-wrap items-start justify-between gap-2"><span dir="auto" className="text-sm font-semibold text-heading">{r.title}</span><span className="flex gap-1.5"><SeverityBadge s={r.severity} /><StatusBadge kind="risk" value={r.status} /></span></span>
+                <span dir="auto" className="line-clamp-2 text-[0.8125rem] text-muted-foreground">{r.recommended_action}</span></Link></li>))}</ul>
               : <EmptyState compact icon={<ShieldCheck />} title={t('Nothing urgent')} description={t('No critical or high risk is open.')} />}
           </CardBody></Card>
           </div>
@@ -76,9 +76,9 @@ export default function Risks() {
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <Card><CardHeader title={t('Needs attention first')} description={t('Critical, high and “review required”, highest score first.')} /><CardBody>
             {d.attention.length ? <ul className="grid gap-2">{d.attention.map((r: any) => (
-              <li key={r.id}><Link to={`/risks/${r.id}`} className="grid gap-1 rounded-md border border-border px-3 py-2.5 no-underline hover:border-input">
-                <span className="flex flex-wrap items-start justify-between gap-2"><span dir="auto" className="text-sm font-medium text-foreground">{r.title}</span><span className="flex gap-1.5"><SeverityBadge s={r.severity} /><StatusBadge kind="risk" value={r.status} /></span></span>
-                <span dir="auto" className="text-[0.8125rem] text-muted-foreground">{r.recommended_action}</span></Link></li>))}</ul>
+              <li key={r.id}><Link to={`/risks/${r.id}`} className={`grid gap-1 rounded-md border border-border px-3 py-2.5 no-underline hover:bg-surface-secondary/60 ${severityEdge(r.severity)}`}>
+                <span className="flex flex-wrap items-start justify-between gap-2"><span dir="auto" className="text-sm font-semibold text-heading">{r.title}</span><span className="flex gap-1.5"><SeverityBadge s={r.severity} /><StatusBadge kind="risk" value={r.status} /></span></span>
+                <span dir="auto" className="line-clamp-2 text-[0.8125rem] text-muted-foreground">{r.recommended_action}</span></Link></li>))}</ul>
               : <EmptyState compact icon={<ShieldCheck />} title={t('Nothing urgent')} description={t('No critical or high risk is open.')} />}
           </CardBody></Card>
           <Card><CardHeader title={t('By category')} /><CardBody><ul className="grid gap-2">{d.categories.map((c: any) => (
@@ -110,9 +110,9 @@ export default function Risks() {
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <Card><CardHeader title={t('Needs attention first')} description={t('Critical, high and “review required”, highest score first.')} /><CardBody>
             {d.attention.length ? <ul className="grid gap-2">{d.attention.map((r: any) => (
-              <li key={r.id}><Link to={`/risks/${r.id}`} className="grid gap-1 rounded-md border border-border px-3 py-2.5 no-underline hover:border-input">
-                <span className="flex flex-wrap items-start justify-between gap-2"><span dir="auto" className="text-sm font-medium text-foreground">{r.title}</span><span className="flex gap-1.5"><SeverityBadge s={r.severity} /><StatusBadge kind="risk" value={r.status} /></span></span>
-                <span dir="auto" className="text-[0.8125rem] text-muted-foreground">{r.recommended_action}</span></Link></li>))}</ul>
+              <li key={r.id}><Link to={`/risks/${r.id}`} className={`grid gap-1 rounded-md border border-border px-3 py-2.5 no-underline hover:bg-surface-secondary/60 ${severityEdge(r.severity)}`}>
+                <span className="flex flex-wrap items-start justify-between gap-2"><span dir="auto" className="text-sm font-semibold text-heading">{r.title}</span><span className="flex gap-1.5"><SeverityBadge s={r.severity} /><StatusBadge kind="risk" value={r.status} /></span></span>
+                <span dir="auto" className="line-clamp-2 text-[0.8125rem] text-muted-foreground">{r.recommended_action}</span></Link></li>))}</ul>
               : <EmptyState compact icon={<ShieldCheck />} title={t('Nothing urgent')} description={t('No critical or high risk is open.')} />}
           </CardBody></Card>
           <Card><CardHeader title={t('By category')} /><CardBody><ul className="grid gap-2">{d.categories.map((c: any) => (
@@ -145,9 +145,9 @@ export default function Risks() {
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <Card><CardHeader title={t('Needs attention first')} description={t('Critical, high and “review required”, highest score first.')} /><CardBody>
             {d.attention.length ? <ul className="grid gap-2">{d.attention.map((r: any) => (
-              <li key={r.id}><Link to={`/risks/${r.id}`} className="grid gap-1 rounded-md border border-border px-3 py-2.5 no-underline hover:border-input">
-                <span className="flex flex-wrap items-start justify-between gap-2"><span dir="auto" className="text-sm font-medium text-foreground">{r.title}</span><span className="flex gap-1.5"><SeverityBadge s={r.severity} /><StatusBadge kind="risk" value={r.status} /></span></span>
-                <span dir="auto" className="text-[0.8125rem] text-muted-foreground">{r.recommended_action}</span></Link></li>))}</ul>
+              <li key={r.id}><Link to={`/risks/${r.id}`} className={`grid gap-1 rounded-md border border-border px-3 py-2.5 no-underline hover:bg-surface-secondary/60 ${severityEdge(r.severity)}`}>
+                <span className="flex flex-wrap items-start justify-between gap-2"><span dir="auto" className="text-sm font-semibold text-heading">{r.title}</span><span className="flex gap-1.5"><SeverityBadge s={r.severity} /><StatusBadge kind="risk" value={r.status} /></span></span>
+                <span dir="auto" className="line-clamp-2 text-[0.8125rem] text-muted-foreground">{r.recommended_action}</span></Link></li>))}</ul>
               : <EmptyState compact icon={<ShieldCheck />} title={t('Nothing urgent')} description={t('No critical or high risk is open.')} />}
           </CardBody></Card>
           <Card><CardHeader title={t('By category')} /><CardBody><ul className="grid gap-2">{d.categories.map((c: any) => (

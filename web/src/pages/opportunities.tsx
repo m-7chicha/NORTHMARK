@@ -36,7 +36,7 @@ export default function Opportunities() {
     { accessorKey: 'score', header: 'Score', size: 90, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>(), 2)}</span> },
     { accessorKey: 'status', header: 'Status', size: 160, cell: ({ row: r }) => <StatusBadge kind="opportunity" value={r.original.status} /> },
     { id: '_actions', header: '', size: 60, enableSorting: false, cell: ({ row: r }) => <button className="grid size-10 cursor-pointer place-items-center rounded-md hover:bg-surface-secondary" aria-label={t(r.original.saved ? 'Remove from saved' : 'Save')} aria-pressed={r.original.saved}
-      onClick={async (e) => { e.stopPropagation(); await api(`/opportunities/${r.original.id}`, { method: 'PATCH', body: { saved: !r.original.saved } }); reload(); }}><Star className={cn('size-4', r.original.saved ? 'fill-accent text-accent-foreground' : 'text-muted-foreground')} /></button> },
+      onClick={async (e) => { e.stopPropagation(); await api(`/opportunities/${r.original.id}`, { method: 'PATCH', body: { saved: !r.original.saved } }); reload(); }}><Star className={cn('size-4', r.original.saved ? 'fill-warning text-warning' : 'text-muted-foreground')} /></button> },
   ], [t, fmt, reload]);
   return (
     <div>
