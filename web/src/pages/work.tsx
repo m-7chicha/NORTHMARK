@@ -31,7 +31,7 @@ export default function Work() {
   const [create, setCreate] = useState(false);
   return (
     <div>
-      <PageHeader title={t('Tasks & Team')} description={t('Who is doing what, what is late or blocked, and how the team is keeping up. Accountability notices follow clear, configurable rules — never an AI judgement.')}
+      <PageHeader title={t('Tasks')} description={t('Who is doing what, what is late or blocked, and how the team is keeping up. Accountability notices follow clear, configurable rules — never an AI judgement.')}
         actions={<>
           {can('tasks:manage') && <Button variant="secondary" onClick={async () => { await api('/accountability/evaluate', { body: {} }); tasks.reload(); }}><CalendarClock />{t('Check deadlines now')}</Button>}
           {can('tasks:write') && <Button variant="primary" onClick={() => setCreate(true)}><Plus />{t('New task')}</Button>}

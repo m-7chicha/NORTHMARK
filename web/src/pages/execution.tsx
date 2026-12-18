@@ -19,7 +19,7 @@ export default function Execution() {
   const tab = sp.get('tab') ?? (sp.get('action') ? 'actions' : 'approvals');
   return (
     <div>
-      <PageHeader title={t('Approvals & Actions')} description={t('Important changes wait here for a decision. Each request shows exactly what will happen, what it affects and the consequences. Preparing and running an action are separate permissions.')} />
+      <PageHeader title={t('Approvals')} description={t('Important changes wait here for a decision. Each request shows exactly what will happen, what it affects and the consequences. Preparing and running an action are separate permissions.')} />
       <Tabs className="mb-6" value={tab} onValueChange={(v) => setSp({ tab: v })} items={[{ value: 'approvals', label: t('Decisions'), count: counters.approvals }, { value: 'actions', label: t('Prepared actions') }]} />
       {tab === 'approvals' ? <Approvals /> : can('execution:read') ? <Actions /> : <Alert tone="info">{t('You do not have access to prepared actions.')}</Alert>}
     </div>
@@ -41,7 +41,7 @@ function Approvals() {
       </div>
       {loading ? <Skeleton className="h-40" /> : error ? <Alert tone="critical">{(error as Error).message}</Alert> : data?.length ? (
         <ul className="grid gap-3">{data.map((a) => (
-          <li key={a.id}><button onClick={() => setOpen(a)} className="grid grid-cols-1 w-full cursor-pointer gap-3 rounded-lg border border-border bg-surface p-5 text-start shadow-sm transition-colors hover:border-input sm:grid-cols-[1fr_auto] sm:items-center">
+          <li key={a.id}><button onClick={() => setOpen(a)} className={`grid grid-cols-1 w-full cursor-pointer gap-3 rounded-lg border border-border border-s-[3px] bg-surface p-4 text-start transition-colors hover:bg-surface-secondary/60 ${a.status !== 'pending' ? 'border-s-border-strong' : a.risk_level >= 4 ? 'border-s-critical' : a.risk_level === 3 ? 'border-s-warning' : 'border-s-info'} sm:grid-cols-[1fr_auto] sm:items-center`}>
             <span className="grid gap-1.5"><span className="font-semibold">{a.summary}</span>
               <span className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-muted-foreground"><Badge tone={a.risk_level >= 4 ? 'critical' : a.risk_level === 3 ? 'warning' : 'info'} icon={false}>{t(RISK[a.risk_level])}</Badge>{t('Requested by')} {a.requested_by_name ?? t('AI assistant')} · {fmt.dateTime(a.created_at)}</span></span>
             <span className="flex items-center gap-2"><StatusBadge kind="approval" value={a.status} />{a.status === 'pending' && <span className="text-sm font-medium text-primary-text">{t('Review')}</span>}</span>

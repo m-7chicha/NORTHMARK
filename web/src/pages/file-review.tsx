@@ -6,7 +6,7 @@ import { api, useApi } from '../api';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
-import { Alert, Badge, Button, buttonVariants, Card, CardBody, CardHeader, Details, Dialog, Disclosure, Field, Select, Skeleton, Switch, Textarea } from '../design-system/primitives';
+import { Alert, Badge, Button, buttonVariants, Card, CardBody, CardHeader, Details, Dialog, Disclosure, Field, Select, Skeleton, Switch, Textarea, Hint } from '../design-system/primitives';
 import { EmptyState, FileStages, PageHeader, Section, StatusBadge } from '../design-system/patterns';
 import { FILE_PROCESSING } from '../design-system/status';
 
@@ -72,7 +72,7 @@ export default function FileReview() {
                 <div><p className="text-sm text-muted-foreground">{t('How sure we are')}</p><p className="num mt-1 font-heading text-lg font-bold">{f.confidence === null ? '—' : `${Math.round(f.confidence * 100)}%`}</p></div>
               </div>
               {f.target_entity && f.status !== 'imported' && <p className="text-sm">{t('If you add it')}: <span className="num font-semibold">{toAdd}</span> {t('new records')}{stats.duplicate ? <>, <span className="num font-semibold">{stats.duplicate}</span> {t('already in your data (skipped)')}</> : null}{stats.invalid ? <>, <span className="num font-semibold">{stats.invalid}</span> {t('need a fix and will be left out')}</> : null}.</p>}
-              {!f.target_entity && f.status !== 'imported' && <p className="text-sm">{t('If you add it, the document is filed under')} <span className="font-semibold">{t(DOMAIN_LABEL[f.domain] ?? 'General document')}</span> {t('with the key details we found. It does not change your figures.')}</p>}
+              {!f.target_entity && f.status !== 'imported' && <Hint className="text-sm text-foreground">{t('If you add it, the document is filed under')} <span className="font-semibold">{t(DOMAIN_LABEL[f.domain] ?? 'General document')}</span> {t('with the key details we found. It does not change your figures.')}</Hint>}
               {f.status === 'imported' && <Alert tone="success" title={t('Added to your data')}>{f.datasets?.[0] ? `${f.datasets[0].imported_count} ${t('records added')}, ${f.datasets[0].duplicate_count} ${t('were already there')}.` : null} <Link to="/data?tab=history" className="font-medium underline">{t('See import history')}</Link></Alert>}
               {f.review_reasons?.length > 0 && f.status === 'needs_review' && (
                 <div className="rounded-lg border border-warning/40 bg-warning-tint p-4"><p className="text-sm font-semibold text-warning-text">{t('Please check before adding, because:')}</p>

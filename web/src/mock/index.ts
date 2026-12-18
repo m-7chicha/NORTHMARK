@@ -148,7 +148,7 @@ async function resolve(p: ProfileId, method: string, path: string, body: any): P
   // ── risks (all profiles) ──
   if (pathname === '/risks/dashboard') return riskDashboard(D.rk, context(p).workspace.riskCategories);
   if (pathname === '/risks') return D.rk;
-  if (seg[0] === 'risks' && seg[1]) { const r = byId(D.rk, seg[1]) ?? notFound(); return { risk: r, evidence: [{ label: 'Calculation', value: r.description }], events: [{ id: 'e1', type: 'detected', at: r.detected_at, note: 'Detected by the risk check' }], members: [] }; }
+  if (seg[0] === 'risks' && seg[1]) { const r = byId(D.rk, seg[1]) ?? notFound(); return { risk: r, evidence: [{ label: 'Calculation', evidence_class: 'calculated', excerpt: r.description, period_start: ymd(30), period_end: ymd(0) }], events: [{ id: 'e2', type: 'reassessed', created_at: iso(1, 8), severity: r.severity, score: r.score ?? null, note: 'Checked again' }, { id: 'e1', type: 'detected', created_at: r.detected_at, severity: r.severity, score: r.score ?? null, note: 'Detected by the risk check' }], members: [] }; }
   if (pathname === '/risks-report') return { periodDays: 30, generatedAt: iso(0), open: D.rk, opened: D.rk.slice(0, 4), closed: [{ title: 'Stock count difference on Sucre 1 kg', type: 'resolved' }], escalations: D.rk.filter((r: any) => r.trend === 'increasing').map((r: any) => ({ title: r.title, note: 'Severity rose since last week' })), actionsTaken: [], exposure: D.rk.reduce((a: number, r: any) => a + (r.exposure ?? 0), 0) };
   if (pathname === '/employees') return D.people ?? (p === 'shop' ? SHOP_TEAM : [{ id: 'emp-owner', full_name: c.owner, job_title: 'Owner', department: null, skills: [], status: 'active' }]);
 
@@ -164,7 +164,10 @@ async function resolve(p: ProfileId, method: string, path: string, body: any): P
   if (seg[0] === 'suppliers' && seg[1]) {
     const s = byId(D.sups, seg[1]) ?? notFound();
     const prods = (D.items ?? []).filter((i: any) => i.supplier === s.name);
-    return { supplier: s, products: prods.map((i: any) => ({ id: i.id, name: i.name, cost: i.cost, last_ordered: ymd(5) })), purchases: (D.purchases ?? []).filter((x: any) => x.supplier_id === s.id), prices: prods.map((i: any) => ({ product: i.name, cost: i.cost })) };
+    const own = (D.purchases ?? []).filter((x: any) => x.supplier_id === s.id);
+    const purchases = own.length ? own : Array.from({ length: Math.min(6, s.purchases ?? 4) }, (_, k) => ({ id: `pu-${s.id}-${k}`, ordered_at: iso(8 + k * 14), reference: `BC-${2400 + k}`, total: Math.round((s.spend ?? 600000) / Math.max(1, s.purchases ?? 6)), paid_amount: k === 0 && s.outstanding ? 0 : Math.round((s.spend ?? 600000) / Math.max(1, s.purchases ?? 6)), status: k === 0 ? 'ordered' : 'received' }));
+    return { supplier: s, products: prods.map((i: any) => ({ id: i.id, name: i.name, cost: i.cost, price: i.price, last_ordered: ymd(5) })), purchases,
+      prices: prods.flatMap((i: any) => [{ product: i.name, ordered_at: iso(70), cost: Math.round(i.cost * 0.94) }, { product: i.name, ordered_at: iso(35), cost: Math.round(i.cost * 0.97) }, { product: i.name, ordered_at: iso(6), cost: i.cost }]) };
   }
   if (pathname === '/purchases') return D.purchases ?? [];
   if (pathname === '/suppliers-insights') return { priceChanges: p === 'shop' ? D['/stock/price-changes']() : [], comparison: [] };
@@ -188,8 +191,9 @@ async function resolve(p: ProfileId, method: string, path: string, body: any): P
   if (seg[0] === 'orders' && seg[1]) {
     const o = byId(D.orders, seg[1]) ?? notFound();
     const pr = o._product;
-    return { order: o, lines: [{ id: 'l1', product: pr.name, description: pr.name, quantity: 1, unit_price: pr.price, line_total: pr.price, unit_cost: pr.cost, total: pr.price }], shipment: o.provider ? { id: 'shp-' + o.id, provider: o.provider, provider_id: o.provider_id, tracking_number: o.tracking_number, status: o.shipment_status, shipping_cost: 450, cod_expected: o.payment_method === 'cod' ? o.total : 0 } : null,
-      events: [{ id: 'ev1', at: o.ordered_at, type: 'placed', note: 'Order placed' }], economics: { productCost: pr.cost, shippingCost: 450, contribution: o.total - pr.cost - 450, costKnown: true, note: 'Before advertising cost.' } };
+    return { order: { shipping_fee: 400, ...o }, lines: [{ id: 'l1', product: pr.name, description: pr.name, quantity: 1, unit_price: pr.price, line_total: pr.price, unit_cost: pr.cost, total: pr.price }], shipment: o.provider ? { id: 'shp-' + o.id, provider: o.provider, provider_id: o.provider_id, tracking_number: o.tracking_number, status: o.shipment_status, shipping_cost: 450, cod_expected: o.payment_method === 'cod' ? o.total : 0 } : null,
+      events: (() => { const flow = ['new', 'confirmed', 'preparing', 'shipped', 'delivered']; const end = ['cancelled', 'returned'].includes(o.status) ? [...flow.slice(0, 2), o.status] : flow.slice(0, flow.indexOf(o.status) + 1);
+      return end.map((st, i) => ({ id: 'ev' + i, created_at: new Date(Date.parse(o.ordered_at) + i * 9 * 3600000).toISOString(), to_status: st, note: i === 0 ? 'Order placed' : null })).reverse(); })(), economics: { productCost: pr.cost, shippingCost: 450, contribution: o.total - pr.cost - 450, costKnown: true, note: 'Before advertising cost.' } };
   }
   if (seg[0] === 'marketing' && seg[1] === 'campaigns' && seg[2]) {
     const cp = byId(D.camps, seg[2]) ?? notFound();

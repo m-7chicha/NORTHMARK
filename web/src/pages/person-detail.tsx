@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import type { ColumnDef } from '@tanstack/react-table';
 import { api, useApi } from '../api';
+import { FigureRow, Stat } from './ops/kit';
 import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
@@ -30,9 +31,9 @@ export default function PersonDetail() {
     <div>
       <PageHeader back={{ to: '/work?tab=people', label: 'People' }} title={e.full_name} meta={<><span>{e.job_title ?? t('No role set')}</span>{e.department && <span>{e.department}</span>}<StatusBadge kind="employee" value={e.status} /></>}
         actions={edit && <Button variant="danger-outline" onClick={async () => { if (!confirm(t('Archive this person? Their history is kept.'))) return; await api(`/employees/${id}`, { method: 'DELETE' }); notify(t('Archived')); nav('/work?tab=people'); }}>{t('Archive')}</Button>} />
-      <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiCard label={t('Tasks given')} value={e.tasks.length} /><KpiCard label={t('Done')} value={n('completed')} /><KpiCard label={t('Late now')} value={n('overdue')} /><KpiCard label={t('Missed')} value={e.tasks.filter((x: any) => x.missed_at).length} />
-      </div>
+      <FigureRow className="mb-6">
+        <Stat label={t('Tasks given')} value={e.tasks.length} /><Stat label={t('Done')} value={n('completed')} /><Stat label={t('Late now')} value={n('overdue')} tone={n('overdue') ? 'warning' : undefined} /><Stat label={t('Missed')} value={e.tasks.filter((x: any) => x.missed_at).length} tone={e.tasks.some((x: any) => x.missed_at) ? 'critical' : undefined} />
+      </FigureRow>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card><CardHeader title={t('Profile')} actions={edit && <Button size="sm" variant="primary" disabled={!f.formState.isDirty} loading={f.formState.isSubmitting} onClick={f.handleSubmit(async (v) => {
           await api(`/employees/${id}`, { method: 'PATCH', body: { fullName: v.fullName, jobTitle: v.jobTitle || null, departmentId: v.departmentId || null, managerId: v.managerId || null, status: v.status, responsibilities: v.responsibilities || null, ...(e.email !== null || v.email ? { email: v.email || null, phone: v.phone || null } : {}) } });

@@ -48,7 +48,7 @@ export default function Suppliers() {
   ], [t, fmt, money, can]);
   return (
     <div>
-      <PageHeader title={t(shop ? 'Suppliers & Purchases' : 'Suppliers & Procurement')} description={t('Who you buy from, at what price, how reliably — and what you still owe. Receiving a purchase adds the stock.')}
+      <PageHeader title={t('Suppliers')} description={t('Who you buy from, at what price, how reliably — and what you still owe. Receiving a purchase adds the stock.')}
         actions={can('suppliers:write') && <><Button variant="secondary" onClick={() => setDialog('supplier')}><Plus />{t('New supplier')}</Button><Button variant="primary" onClick={() => setDialog('purchase')}><Plus />{t(shop ? 'Record a purchase' : 'New purchase order')}</Button></>} />
       <Tabs className="mb-6" value={tab} onValueChange={(v) => setSp({ tab: v })} items={[{ value: 'suppliers', label: t('Suppliers') }, { value: 'purchases', label: t(shop ? 'Purchases' : 'Purchase orders') }, { value: 'prices', label: t('Price comparison') }]} />
       {tab === 'suppliers' && <DataTable stateKey="sup" defaultHidden={density === 'simple' ? ['spend_share_pct', 'products'] : []} columns={sCols} data={sups.data ?? undefined} loading={sups.loading} error={sups.error} exportName="suppliers" searchPlaceholder="Search suppliers" onRowClick={(r) => nav(`/suppliers/${r.id}`)}

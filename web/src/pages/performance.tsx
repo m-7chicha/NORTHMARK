@@ -27,7 +27,7 @@ export default function Performance() {
   if (loading) return <Skeleton className="h-72" />;
   return (
     <div>
-      <PageHeader title={t('Performance & Evidence')} description={t('Did it work? Each strategy is measured against a starting point captured before work began, over a comparable period. A change shows what happened alongside the plan — not proof that the plan caused it.')} />
+      <PageHeader title={t('Performance')} description={t('Did it work? Each strategy is measured against a starting point captured before work began, over a comparable period. A change shows what happened alongside the plan — not proof that the plan caused it.')} />
       <Section title={t('Strategy results')}>
         {data?.evaluations?.length ? <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">{data.evaluations.map((e: any) => (
           <Link key={e.id} to={`/strategies/${e.strategy_id}`} className="block no-underline"><Card className="h-full transition-colors hover:border-input"><CardBody className="grid gap-4">

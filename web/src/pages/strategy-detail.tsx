@@ -30,7 +30,7 @@ export default function StrategyDetail() {
   const latest = s.evaluations[0];
   return (
     <div>
-      <PageHeader back={{ to: '/strategies', label: 'Growth Strategies' }} title={s.title}
+      <PageHeader back={{ to: '/strategies', label: 'Strategies' }} title={s.title}
         meta={<><StatusBadge kind="strategy" value={s.status} /><span className="num">{fmt.date(s.start_date)} – {fmt.date(s.end_date)}</span>{s.opportunity_id && <Link to={`/opportunities/${s.opportunity_id}`}>{t('From an opportunity')}</Link>}</>}
         actions={write && <>
           {s.status === 'draft' && <Button variant="primary" onClick={post('submit', 'Sent for approval')} loading={busy === 'submit'} disabled={s.problems.length > 0}><Send />{t('Ask for approval')}</Button>}

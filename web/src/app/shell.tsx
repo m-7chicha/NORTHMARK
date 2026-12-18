@@ -65,18 +65,18 @@ export function useNav() {
 }
 
 /** Detail-page names under each area. */
-const DETAIL: Record<string, string> = { '/stock': 'Product', '/customers': 'Customer', '/suppliers': 'Supplier', '/orders': 'Order', '/risks': 'Risk', '/projects': 'Project', '/marketing': 'Campaign', '/crm': 'Client' };
+const DETAIL: Record<string, string> = { '/stock': 'Product', '/customers': 'Customer', '/suppliers': 'Supplier', '/orders': 'Order', '/risks': 'Risk', '/projects': 'Project', '/marketing': 'Campaign', '/crm': 'Client', '/strategies': 'Strategy', '/opportunities': 'Opportunity', '/work': 'Task', '/data': 'File', '/execution': 'Action' };
 
 /** Route → page context shown in the header ("Where am I?"). */
 const CONTEXT: [RegExp, string, string][] = [
-  [/^\/$/, 'Company', 'Overview'], [/^\/welcome/, 'Getting started', 'Set up your business'], [/^\/profile/, 'Business', 'Business Profile'],
-  [/^\/data\/files/, 'Business Data', 'Review a file'], [/^\/data/, 'Business', 'Business Data'], [/^\/intelligence\/customers/, 'Intelligence', 'Customer Intelligence'],
-  [/^\/intelligence\/products/, 'Intelligence', 'Product & Revenue'], [/^\/intelligence/, 'Business', 'Business Intelligence'], [/^\/market/, 'Intelligence', 'Market Intelligence'],
-  [/^\/opportunities\/./, 'Opportunities', 'Opportunity'], [/^\/opportunities/, 'Intelligence', 'Opportunities'], [/^\/strategies\/./, 'Growth Strategies', 'Strategy'],
-  [/^\/strategies/, 'Execution', 'Growth Strategies'], [/^\/execution/, 'Execution', 'Approvals & Actions'], [/^\/work\/tasks/, 'Tasks & Team', 'Task'],
-  [/^\/work\/people/, 'Tasks & Team', 'Team member'], [/^\/work\/warnings/, 'Tasks & Team', 'Accountability notice'], [/^\/work/, 'Execution', 'Tasks & Team'],
-  [/^\/integrations/, 'Management', 'Connected Platforms'], [/^\/performance/, 'Management', 'Performance & Evidence'], [/^\/notifications/, 'Management', 'Notifications'],
-  [/^\/ai\/jobs/, 'Administration', 'AI analysis'], [/^\/admin/, 'Management', 'Administration'], [/^\/design/, 'Developers', 'Design system'],
+  [/^\/$/, 'Company', 'Overview'], [/^\/welcome/, 'Getting started', 'Set up your business'], [/^\/profile/, 'Settings', 'Business profile'],
+  [/^\/data\/files/, 'Data & files', 'Review a file'], [/^\/data/, 'Settings', 'Data & files'], [/^\/intelligence\/customers/, 'Analytics', 'Customer analytics'],
+  [/^\/intelligence\/products/, 'Analytics', 'Product analytics'], [/^\/intelligence/, 'Company', 'Analytics'], [/^\/market/, 'Insights', 'Market'],
+  [/^\/opportunities\/./, 'Opportunities', 'Opportunity'], [/^\/opportunities/, 'Insights', 'Opportunities'], [/^\/strategies\/./, 'Strategies', 'Strategy'],
+  [/^\/strategies/, 'Insights', 'Strategies'], [/^\/execution/, 'Team', 'Approvals'], [/^\/work\/tasks/, 'Tasks', 'Task'],
+  [/^\/work\/people/, 'Tasks', 'Team member'], [/^\/work\/warnings/, 'Tasks', 'Accountability notice'], [/^\/work/, 'Team', 'Tasks'],
+  [/^\/integrations/, 'Settings', 'Connections'], [/^\/performance/, 'Insights', 'Performance'], [/^\/notifications/, 'Settings', 'Notifications'],
+  [/^\/ai\/jobs/, 'Administration', 'AI analysis'], [/^\/admin/, 'Settings', 'Administration'], [/^\/design/, 'Developers', 'Design system'],
 ];
 
 /** Count badges carry meaning by colour: red = risk, orange = waiting on you, green = upside, grey = info. */

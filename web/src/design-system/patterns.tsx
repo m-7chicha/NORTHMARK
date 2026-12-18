@@ -134,23 +134,28 @@ export function KpiCard({ label, value, change, direction = 'up', period, source
 // ───────────────────────── Growth Path ─────────────────────────
 /** Discover → Understand → Plan → Approve → Execute → Measure, with the current stage always visible. */
 export function GrowthPath({ stage, compact, className }: { stage: number; compact?: boolean; className?: string }) {
+  return <StagePath stages={[...GROWTH_STAGES]} current={stage} compact={compact} className={className} />;
+}
+
+
+/** A lifecycle track: done steps teal, the current step ringed, a stopped flow (cancelled, failed) ends in red. */
+export function StagePath({ stages, current, stopped, className, compact }: { stages: string[]; current: number; stopped?: string | null; className?: string; compact?: boolean }) {
   const t = useT();
   return (
-    <ol className={cn('flex w-full items-center', className)} aria-label={t('Growth path')}>
-      {GROWTH_STAGES.map((s, i) => {
-        const state = i < stage ? 'done' : i === stage ? 'current' : 'todo';
+    <ol className={cn('flex w-full flex-wrap items-center gap-y-2', className)} aria-label={t('Progress')}>
+      {stages.map((s, i) => {
+        const state = stopped && i === current ? 'stopped' : i < current ? 'done' : i === current ? 'current' : 'todo';
         return (
           <li key={s} className="flex min-w-0 flex-1 items-center last:flex-none" aria-current={state === 'current' ? 'step' : undefined}>
-            <div className="flex min-w-0 items-center gap-2">
-              <span className={cn('grid size-6 shrink-0 place-items-center rounded-full border text-[0.6875rem] font-bold',
-                state === 'done' && 'border-primary bg-primary text-primary-foreground',
-                state === 'current' && 'border-teal bg-surface text-teal ring-4 ring-teal/20',
-                state === 'todo' && 'border-border bg-surface text-muted-foreground')}>
-                {state === 'done' ? <Check className="size-3.5" aria-hidden /> : i + 1}
+            <span className="flex items-center gap-2">
+              <span className={cn('grid size-5 shrink-0 place-items-center rounded-full border text-[0.625rem] font-bold',
+                state === 'done' && 'border-teal bg-teal text-white', state === 'current' && 'border-teal bg-surface text-teal ring-4 ring-teal/15',
+                state === 'stopped' && 'border-critical bg-critical text-white', state === 'todo' && 'border-border-strong bg-surface text-muted-foreground')}>
+                {state === 'done' ? <Check className="size-3" aria-hidden /> : state === 'stopped' ? '!' : i + 1}
               </span>
-              <span className={cn('truncate text-xs font-medium', state === 'todo' ? 'text-muted-foreground' : 'text-foreground', compact && state !== 'current' && 'hidden sm:inline')}>{t(s)}</span>
-            </div>
-            {i < GROWTH_STAGES.length - 1 && <span className={cn('mx-2 h-px min-w-3 flex-1', i < stage ? 'bg-primary' : 'bg-border')} aria-hidden />}
+              <span className={cn('whitespace-nowrap text-xs font-medium', state === 'todo' ? 'text-muted-foreground' : state === 'stopped' ? 'text-critical-text' : 'text-heading', compact && state !== 'current' && state !== 'stopped' && 'sr-only')}>{t(state === 'stopped' && stopped ? stopped : s)}</span>
+            </span>
+            {i < stages.length - 1 && <span className={cn('mx-2 h-px min-w-4 flex-1', i < current ? 'bg-teal' : 'bg-border')} aria-hidden />}
           </li>
         );
       })}
@@ -329,26 +334,9 @@ export function Stepper({ steps, current, onStep }: { steps: string[]; current: 
 
 /** Real processing stages for an uploaded file (from the pipeline status, never simulated). */
 export function FileStages({ statusValue }: { statusValue: string }) {
-  const t = useT();
   const idx = fileStageIndex(statusValue);
-  const stopped = statusValue === 'failed' || statusValue === 'rejected';
-  return (
-    <ol className="flex flex-wrap items-center gap-x-1 gap-y-2" aria-label={t('Processing stages')}>
-      {FILE_STAGES.map((s, i) => {
-        const done = !stopped && i < idx || (statusValue === 'imported' && i === idx);
-        const current = !stopped && i === idx && statusValue !== 'imported';
-        return (
-          <li key={s} className="flex items-center gap-1" aria-current={current ? 'step' : undefined}>
-            <span className={cn('inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium',
-              done && 'bg-primary-soft text-primary-text', current && 'bg-primary text-primary-foreground', !done && !current && 'bg-surface-secondary text-muted-foreground')}>
-              {done && <Check className="size-3" aria-hidden />}{current && i < 4 && <span className="size-1.5 animate-pulse rounded-full bg-current" aria-hidden />}{t(s)}
-            </span>
-            {i < FILE_STAGES.length - 1 && <span className="h-px w-3 bg-border" aria-hidden />}
-          </li>
-        );
-      })}
-    </ol>
-  );
+  const stopped = statusValue === 'failed' ? 'Could not be read' : statusValue === 'rejected' ? 'Not used' : null;
+  return <StagePath stages={[...FILE_STAGES]} current={statusValue === 'imported' ? FILE_STAGES.length : Math.max(0, idx)} stopped={stopped} />;
 }
 
 // ───────────────────────── Universal intake drop zone ─────────────────────────

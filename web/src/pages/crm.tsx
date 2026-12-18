@@ -32,7 +32,7 @@ export default function Crm() {
   if (loading && !d) return <Skeleton className="h-72" />;
   return (
     <div>
-      <PageHeader title={t('CRM & Clients')} description={t('Business clients, the deals in progress, contracts and their renewal dates, and how much the company depends on a few clients.')}
+      <PageHeader title={t('Clients')} description={t('Business clients, the deals in progress, contracts and their renewal dates, and how much the company depends on a few clients.')}
         actions={can('crm:write') && <><Menu asButton label={t('More')} items={[{ label: t('Log a call or meeting'), icon: <MessageSquarePlus />, onSelect: () => setDlg({ interaction: null }) }, { label: t('New contract'), icon: <Plus />, onSelect: () => setDlg('contract') }]} trigger={<>{t('More')}</>} /><Button variant="primary" onClick={() => setDlg('lead')}><Plus />{t('New lead')}</Button></>} />
       <Tabs className="mb-6" value={tab} onValueChange={(v) => setSp({ tab: v })} items={[{ value: 'directory', label: t('Clients') }, { value: 'pipeline', label: t('Pipeline') }, { value: 'contracts', label: t('Contracts & renewals') }, { value: 'clients', label: t('Client concentration') }]} />
       {tab === 'pipeline' && d && <>

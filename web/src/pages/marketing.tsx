@@ -7,7 +7,7 @@ import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
 import { Alert, Badge, Button, buttonVariants, Card, CardBody, CardHeader, Checkbox, Details, Dialog, Disclosure, Field, Input, Select, Skeleton, Tabs, Textarea, Hint } from '../design-system/primitives';
-import { EmptyState, PageHeader, Section, Stepper, StatusBadge } from '../design-system/patterns';
+import { EmptyState, PageHeader, Section, Stepper, StatusBadge, SignalStrip, StagePath } from '../design-system/patterns';
 import { RangeSwitch, Stat, today, useMoney, useDensity, FigureRow } from './ops/kit';
 
 const STAGES = ['objective', 'research', 'strategy', 'content', 'budget', 'execution', 'monitoring', 'optimization', 'impact'];
@@ -21,7 +21,7 @@ export default function Marketing() {
   const tab = sp.get('tab') ?? 'campaigns';
   return (
     <div>
-      <PageHeader title={t('Marketing Intelligence')} description={t('Which campaigns bring delivered, paid and profitable orders — not just clicks. Plan campaigns, prepare content from your real products, and keep publishing and spending under your approval.')} />
+      <PageHeader title={t('Marketing')} description={t('Which campaigns bring delivered, paid and profitable orders — not just clicks. Plan campaigns, prepare content from your real products, and keep publishing and spending under your approval.')} />
       <Tabs className="mb-6" value={tab} onValueChange={(v) => setSp({ tab: v })} items={[{ value: 'campaigns', label: t('Campaigns & results') }, { value: 'organic', label: t('Organic content') }, { value: 'plans', label: t('Campaign planning') }, { value: 'studio', label: t('Content studio') }, { value: 'research', label: t('Market & competitors') }]} />
       {tab === 'campaigns' && <Campaigns />}
       {tab === 'organic' && <Organic />}
@@ -43,6 +43,7 @@ function Campaigns() {
   const cols = useMemo<ColumnDef<any>[]>(() => [
     { accessorKey: 'name', header: 'Campaign', size: 240, cell: ({ row: r }) => <span className="grid"><span className="font-medium">{r.original.name}</span><span className="text-xs text-muted-foreground">{r.original.platform === 'meta' ? 'Meta' : r.original.platform === 'tiktok' ? 'TikTok' : r.original.platform} · {t(r.original.objective ?? '')}{r.original.synthetic ? ` · ${t('synthetic data')}` : ''}</span></span> },
     { accessorKey: 'spend', header: 'Spend', size: 110, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
+    { accessorKey: 'contribution', header: 'Profit after ads', size: 130, meta: { align: 'end' }, cell: ({ getValue }) => <span className={`num font-semibold ${getValue<any>() < 0 ? 'text-critical-text' : 'text-success-text'}`}>{money(getValue<any>())}</span> },
     { accessorKey: 'clicks', header: 'Clicks', size: 90, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{fmt.num(getValue<any>())}</span> },
     { accessorKey: 'ctrPct', header: 'CTR', size: 70, cell: ({ getValue }) => <span className="num">{getValue<any>() ?? '—'}%</span> },
     { accessorKey: 'cpc', header: 'CPC', size: 80, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
@@ -51,20 +52,25 @@ function Campaigns() {
     { id: 'orders', header: 'Orders → delivered', size: 140, accessorFn: (r) => r.delivered, cell: ({ row: r }) => <span className="num">{r.original.orders} → {r.original.delivered}</span> },
     { accessorKey: 'deliveredRoas', header: 'Delivered ROAS', size: 120, cell: ({ getValue }) => <span className="num">{getValue<any>() ?? '—'}</span> },
     { accessorKey: 'costPerDelivered', header: 'Cost per delivered', size: 140, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
-    { accessorKey: 'contribution', header: 'Profit after ads', size: 130, meta: { align: 'end' }, cell: ({ getValue }) => <span className={`num font-semibold ${getValue<any>() < 0 ? 'text-critical-text' : 'text-success-text'}`}>{money(getValue<any>())}</span> },
     { accessorKey: 'contributionPerOrder', header: 'Per delivered order', size: 140, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
   ], [t, fmt, money]);
   if (loading && !d) return <Skeleton className="h-72" />;
   if (error || !d) return <EmptyState title={t('No marketing data')} description={error?.message ?? ''} />;
   return (<>
     <div className="mb-4 flex flex-wrap items-center gap-3"><RangeSwitch label="Period" value={days} onChange={setDays} options={[['30', '30 days'], ['60', '60 days'], ['90', '90 days']]} />
-      {d.connections.map((c: any) => <Badge key={c.provider_id} tone={c.status === 'connected' ? 'success' : 'critical'} icon={false}>{c.external_account}: {t(c.status === 'connected' ? 'up to date' : 'not syncing')}</Badge>)}</div>
+      {d.connections.filter((c: any) => c.status !== 'connected').map((c: any) => <Badge key={c.provider_id} tone="critical">{c.external_account}: {t('not syncing')}</Badge>)}</div>
+    <SignalStrip className="mb-4" items={[
+      { tone: 'critical', label: t('Campaigns losing money'), count: d.campaigns.filter((c: any) => c.contribution < 0).length },
+      { tone: 'success', label: t('Profitable campaigns'), count: d.campaigns.filter((c: any) => c.contribution > 0).length },
+      { tone: 'warning', label: t('Delivered ROAS under 1'), count: d.campaigns.filter((c: any) => c.deliveredRoas !== null && c.deliveredRoas < 1).length },
+      { tone: 'critical', label: t('Platforms not syncing'), count: d.connections.filter((c: any) => c.status !== 'connected').length, to: '/integrations' },
+    ]} />
     <FigureRow className="mb-6">
       <Stat label={t('Ad spend')} value={money(d.totals.spend)} /><Stat label={t('Delivered sales from campaigns')} value={money(d.totals.deliveredRevenue)} />
       <Stat label={t('Delivered ROAS')} value={d.totals.deliveredRoas ?? '—'} hint={t('Delivered sales ÷ spend — not profit')} />
       <Stat label={t('Profit after ads')} value={money(d.totals.contributionAfterAds)} tone={d.totals.contributionAfterAds < 0 ? 'critical' : 'success'} hint={t('After product, delivery and refunds')} />
     </FigureRow>
-    <DataTable stateKey="camp" defaultHidden={density !== 'full' ? ['clicks', 'cpm'] : []} columns={cols} data={d.campaigns} exportName="campaign-economics" onRowClick={(r) => nav(`/marketing/campaigns/${r.id}`)} empty={<EmptyState icon={<Megaphone />} title={t('No campaigns in this period')} description={t('Connect an ad account or import an ad report.')} />} />
+    <DataTable stateKey="camp" defaultHidden={density !== 'full' ? ['clicks', 'cpm', 'ctrPct', 'cpc', 'platformRoas', 'contributionPerOrder'] : []} columns={cols} data={d.campaigns} exportName="campaign-economics" onRowClick={(r) => nav(`/marketing/campaigns/${r.id}`)} empty={<EmptyState icon={<Megaphone />} title={t('No campaigns in this period')} description={t('Connect an ad account or import an ad report.')} />} />
     <Disclosure title={t('What these numbers mean')}><Details items={Object.entries(d.definitions).map(([k, v]) => [t({ platformRoas: 'Platform ROAS', deliveredRoas: 'Delivered ROAS', contribution: 'Profit after ads' }[k] ?? k), t(v as string)])} /></Disclosure>
     <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
       <Card><CardHeader title={t('Where orders come from')} /><CardBody><Details items={d.sources.map((s: any) => [t(s.source === 'none' ? 'Direct / organic' : s.source === 'meta' ? 'Meta ads' : s.source === 'tiktok' ? 'TikTok ads' : s.source), `${s.orders} ${t('orders')} · ${s.share_pct}%`])} /></CardBody></Card>
@@ -106,7 +112,10 @@ function Plans() {
       <Card key={p.id}><CardHeader title={p.name} description={`${t(p.objective)} · ${(p.products ?? []).join(', ')} · ${p.starts_on ? `${fmt.date(p.starts_on)} → ${fmt.date(p.ends_on)}` : t('dates not set')}`}
         actions={<span className="flex flex-wrap items-center gap-2"><StatusBadge kind="plan" value={p.status} />{can('marketing:write') && ['draft'].includes(p.status) && <Button size="sm" variant="primary" onClick={async () => { try { await api(`/marketing/plans/${p.id}/request-approval`, { body: {} }); notify(t('Sent for approval')); reload(); } catch (e) { notify((e as Error).message, 'error'); } }}><Send />{t('Ask for approval')}</Button>}</span>} />
         <CardBody className="grid gap-4">
-          <Stepper steps={STAGE_LABEL.map((s) => t(s))} current={STAGES.indexOf(p.stage)} onStep={can('marketing:write') ? (i) => setStage(p, i) : undefined} />
+          <div className="flex flex-wrap items-center gap-3">
+            <StagePath className="min-w-0 flex-1" stages={STAGE_LABEL} current={STAGES.indexOf(p.stage)} />
+            {can('marketing:write') && STAGES.indexOf(p.stage) < STAGES.length - 1 && <Button size="sm" variant="secondary" onClick={() => setStage(p, STAGES.indexOf(p.stage) + 1)}>{t('Next stage')}: {t(STAGE_LABEL[STAGES.indexOf(p.stage) + 1])}</Button>}
+          </div>
           <Details items={[[t('Audience'), p.audience ?? '—'], [t('Angle'), p.angle ?? '—'], [t('Channels'), (p.channels ?? []).join(', ') || '—'], [t('Budget'), p.budget ? money(p.budget) : '—'], [t('Targets'), Object.entries(p.kpi_targets ?? {}).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join(' · ') || '—'], [t('Content prepared'), `${p.content_count}`]]} />
           <Link to={`/marketing?tab=studio&plan=${p.id}`} className={`${buttonVariants({ variant: 'subtle', size: 'sm' })} w-fit no-underline`}><PenLine />{t('Prepare content for this plan')}</Link>
         </CardBody></Card>))}</div>

@@ -28,7 +28,7 @@ export default function Strategies() {
   const f = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { kpiKey: 'revenue' } });
   return (
     <div>
-      <PageHeader title={t('Growth Strategies')} description={t('Plans that turn opportunities into results: who does what by when, with a baseline captured before work starts so results can be measured honestly.')}
+      <PageHeader title={t('Strategies')} description={t('Plans that turn opportunities into results: who does what by when, with a baseline captured before work starts so results can be measured honestly.')}
         actions={can('strategies:write') && <Button variant="primary" onClick={() => setCreate(true)}><Plus />{t('New strategy')}</Button>} />
       <SectionGuide section="strategies" />
       <Tabs className="mb-6" value={view} onValueChange={(v) => setSp({ view: v })} items={[

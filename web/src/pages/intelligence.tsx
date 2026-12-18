@@ -14,9 +14,9 @@ const BarsChart = lazy(() => import('../design-system/charts').then((m) => ({ de
 const ChartSlot = ({ children, h = 240 }: { children: React.ReactNode; h?: number }) => <Suspense fallback={<Skeleton style={{ height: h }} />}>{children}</Suspense>;
 
 const AREAS = {
-  business: { title: 'Business Intelligence', endpoint: 'finance', task: 'analyze_finance', module: 'finance', description: 'Revenue, costs, margins and trends — calculated from your records, with the period and coverage shown for every figure.' },
-  customers: { title: 'Customer Intelligence', endpoint: 'customers', task: 'analyze_customers', module: 'customers', description: 'Who buys, how often, who is coming back and who has gone quiet.' },
-  products: { title: 'Product & Revenue Intelligence', endpoint: 'products', task: 'analyze_products', module: 'products', description: 'What sells, what earns, what sells together, and where margins are thin.' },
+  business: { title: 'Analytics', endpoint: 'finance', task: 'analyze_finance', module: 'finance', description: 'Revenue, costs, margins and trends — calculated from your records, with the period and coverage shown for every figure.' },
+  customers: { title: 'Customer analytics', endpoint: 'customers', task: 'analyze_customers', module: 'customers', description: 'Who buys, how often, who is coming back and who has gone quiet.' },
+  products: { title: 'Product analytics', endpoint: 'products', task: 'analyze_products', module: 'products', description: 'What sells, what earns, what sells together, and where margins are thin.' },
 } as const;
 
 export default function Intelligence({ area }: { area: keyof typeof AREAS }) {

@@ -9,7 +9,7 @@ import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Details, Dialog, Disclosure, Field, Input, Select, Skeleton, Switch, Tabs, Textarea, Menu } from '../design-system/primitives';
 import { EmptyState, EvidenceList, PageHeader, Section, SignalStrip, StatusBadge } from '../design-system/patterns';
-import { SeverityBadge, Stat, useDensity, useMoney, severityEdge, FigureRow } from './ops/kit';
+import { SeverityBadge, Stat, useDensity, useMoney, severityEdge, FigureRow, SEVERITY_TONE } from './ops/kit';
 
 const TREND: Record<string, string> = { new: 'New', increasing: 'Getting worse', stable: 'Stable', decreasing: 'Improving' };
 const EVENT: Record<string, string> = { detected: 'Detected', reassessed: 'Reassessed', escalated: 'Got more serious', deescalated: 'Got less serious', status_changed: 'Status changed', note: 'Note', action: 'Action taken', condition_cleared: 'No longer detected', reopened: 'Detected again', assigned: 'Owner changed' };
@@ -152,7 +152,7 @@ export function RiskDetail() {
         actions={can('risk:write') && <><Menu asButton label={t('More')} items={[{ label: t('Add note or action'), onSelect: () => setDlg('note') }, ...(can('tasks:write') && !r.task_id ? [{ label: t('Create a task'), icon: <ListPlus />, onSelect: () => setDlg('task') }] : [])]} trigger={<>{t('More')}</>} /><Button variant="primary" onClick={() => setDlg('status')}>{t('Change status')}</Button></>} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="grid gap-6">
-          <Card><CardHeader title={t('What was found')} /><CardBody className="grid gap-4 text-sm">
+          <Card tone={SEVERITY_TONE[r.severity]}><CardHeader title={t('What was found')} /><CardBody className="grid gap-4 text-sm">
             <p>{r.description}</p>
             <div className="rounded-md border border-primary/30 bg-primary-soft px-4 py-3"><p className="font-semibold text-primary-text">{t('What to do')}</p><p className="mt-1">{r.recommended_action}</p></div>
             {r.potential_impact && <Details items={[[t('Possible consequence'), r.potential_impact], [t('Money exposed'), r.exposure ? money(r.exposure) : '—'], [t('Period'), r.period_start ? `${fmt.date(r.period_start)} → ${fmt.date(r.period_end)}` : '—']]} />}
@@ -163,7 +163,7 @@ export function RiskDetail() {
         <div className="grid content-start gap-6">
           <Card><CardHeader title={t('Assessment')} /><CardBody className="grid gap-3 text-sm">
             {r.score === null ? <Alert tone="warning">{t('Not scored: the evidence is not enough. A person needs to review it.')}</Alert> : <>
-              <p className="num font-heading text-3xl font-bold">{r.score}<span className="text-base font-medium text-muted-foreground"> / 25</span></p>
+              <p className={`num font-heading text-3xl font-bold ${r.score >= 10 ? 'text-critical-text' : r.score >= 5 ? 'text-warning-text' : 'text-heading'}`}>{r.score}<span className="text-base font-medium text-muted-foreground"> / 25</span></p>
               <Details items={[[t('Likelihood'), `${r.likelihood} / 5`], [t('Impact'), `${r.impact} / 5`]]} /></>}
             <Details items={[[t('Confidence'), t(CONF[r.confidence] ?? r.confidence)], [t('Basis'), t({ observed: 'Observed in your records', calculated: 'Calculated', estimate: 'Estimate', hypothesis: 'Hypothesis' }[r.evidence_class as string] ?? r.evidence_class)], [t('Detected'), fmt.dateTime(r.detected_at)], [t('Last checked'), fmt.dateTime(r.last_evaluated_at)]]} />
           </CardBody></Card>

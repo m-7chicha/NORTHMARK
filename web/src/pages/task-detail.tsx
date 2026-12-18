@@ -29,12 +29,13 @@ export default function TaskDetail() {
   if (error || !k) return <EmptyState title={t('This task could not be found')} description={t('It may belong to someone else, or it was removed.')} />;
   const mine = k.assignee_employee_id === ws.employeeId;
   const manager = can('tasks:manage');
-  const allowed = NEXT[k.status].filter((s) => manager || (mine && ['accepted', 'in_progress', 'blocked', 'submitted_for_review', 'completed'].includes(s)));
+  const ORDER = ['completed', 'submitted_for_review', 'in_progress', 'accepted', 'blocked', 'cancelled'];
+  const allowed = NEXT[k.status].filter((s) => manager || (mine && ['accepted', 'in_progress', 'blocked', 'submitted_for_review', 'completed'].includes(s))).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
   const late = k.due_at && new Date(k.due_at) < new Date() && !['completed', 'cancelled'].includes(k.status);
   const go = async (to: string, extra: Record<string, string> = {}) => { try { await api(`/tasks/${id}/status`, { body: { status: to, ...extra } }); notify(t('Task updated')); setMove(null); setText(''); setDelay(''); reload(); refreshCounters(); } catch (e) { notify((e as Error).message, 'error'); } };
   return (
     <div>
-      <PageHeader back={{ to: '/work', label: 'Tasks & Team' }} title={k.title}
+      <PageHeader back={{ to: '/work', label: 'Tasks' }} title={k.title}
         meta={<><StatusBadge kind="task" value={k.status} /><span className="inline-flex items-center gap-1"><UserRound className="size-3.5" aria-hidden />{k.assignee ?? t('Unassigned')}</span>{k.due_at && <span className="num inline-flex items-center gap-1"><CalendarClock className="size-3.5" aria-hidden />{t('Due')} {fmt.dateTime(k.due_at)}</span>}</>}
         actions={<>
           {k.is_draft && manager && <Button variant="primary" onClick={async () => { await api(`/tasks/${id}/confirm`, { body: {} }); reload(); }}><CheckCheck />{t('Confirm draft')}</Button>}

@@ -8,7 +8,7 @@ import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
 import { Alert, Badge, Button, buttonVariants, Card, CardBody, CardHeader, Dialog, Field, Input, Select, Tabs } from '../design-system/primitives';
 import { EmptyState, PageHeader } from '../design-system/patterns';
-import { PAYMENT_METHODS, today, useMoney, useDensity } from './ops/kit';
+import { FigureRow, PAYMENT_METHODS, Stat, today, useMoney, useDensity } from './ops/kit';
 
 /** Sales (shop): manual first. A daily total is enough to start; itemised sales unlock stock and margins. */
 export default function Sales() {
@@ -19,10 +19,19 @@ export default function Sales() {
   const open = sp.get('new');
   const [reload, setReload] = useState(0);
   const close = (changed?: boolean) => { sp.delete('new'); setSp(sp); if (changed) setReload((x) => x + 1); };
+  const money = useMoney();
+  const days = useApi<any[]>('/sales/days?days=60', [reload]);
+  const sum = (n: number) => (days.data ?? []).filter((d) => Date.now() - Date.parse(d.day) < n * 86400000).reduce((a, d) => a + Number(d.total || 0), 0);
   return (
     <div>
       <PageHeader title={t('Sales')} description={t('Record what you sell the way that suits you: one total for the day, or each sale with its products. Recorded sales are facts; estimates are always labelled.')}
         actions={can('sales:write') && <><Button variant="secondary" onClick={() => setSp({ tab, new: 'quick' })}><Receipt />{t('Day total')}</Button><Button variant="primary" onClick={() => setSp({ tab, new: 'sale' })}><Plus />{t('New sale')}</Button></>} />
+      {days.data && days.data.length > 0 && <FigureRow className="mb-4">
+        <Stat label={t('Today')} value={money(sum(1))} />
+        <Stat label={t('Last 7 days')} value={money(sum(7))} />
+        <Stat label={t('Last 30 days')} value={money(sum(30))} />
+        <Stat label={t('Average per day')} value={money(Math.round(sum(30) / 30))} hint={t('Last 30 days')} />
+      </FigureRow>}
       <Tabs className="mb-6" value={tab} onValueChange={(v) => setSp({ tab: v })} items={[{ value: 'days', label: t('By day') }, { value: 'sales', label: t('All sales') }, { value: 'import', label: t('Import a file') }]} />
       {tab === 'days' && <Days key={reload} onDay={(d) => setSp({ tab: 'sales', day: d })} />}
       {tab === 'sales' && <SalesList key={reload} day={sp.get('day')} />}

@@ -30,7 +30,7 @@ export default function Projects() {
   ], [t, fmt, money]);
   return (
     <div>
-      <PageHeader title={t('Projects & Operations')} description={t('Delivery dates, blockers, costs and margins for every project. Forecast cost = cost so far + the estimated cost of the milestones not yet done.')}
+      <PageHeader title={t('Projects')} description={t('Delivery dates, blockers, costs and margins for every project. Forecast cost = cost so far + the estimated cost of the milestones not yet done.')}
         actions={can('projects:write') && <Button variant="primary" onClick={() => setOpen(true)}><Plus />{t('New project')}</Button>} />
       {data && <FigureRow className="mb-6">
         <Stat label={t('Active projects')} value={active.length} /><Stat label={t('Behind schedule')} value={active.filter((p) => p.schedule === 'late').length} tone="critical" />

@@ -13,7 +13,7 @@ export default function Services() {
   if (loading && !data) return <Skeleton className="h-64" />;
   return (
     <div>
-      <PageHeader title={t('Services & Revenue')} description={t('Revenue, cost structure and demand trend for each service line.')} />
+      <PageHeader title={t('Services')} description={t('Revenue, cost structure and demand trend for each service line.')} />
       <DataTable<any> stateKey="svc" data={data ?? []} exportName="services" empty={<EmptyState title={t('No services yet')} description={t('Add your service catalogue to follow revenue by service.')} />} columns={[
         { accessorKey: 'name', header: 'Service', size: 260, cell: ({ row: r }) => <span className="grid"><span className="font-medium">{r.original.name}</span><span className="text-xs text-muted-foreground">{r.original.category}</span></span> },
         { accessorKey: 'price', header: 'Price', size: 120, meta: { align: 'end' }, cell: ({ getValue }) => money(getValue<any>()) },

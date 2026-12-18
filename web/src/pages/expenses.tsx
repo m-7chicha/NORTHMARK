@@ -38,7 +38,7 @@ export default function Expenses() {
   ], [t, fmt, money, can]);
   return (
     <div>
-      <PageHeader title={t('Expenses & Finance')} description={t('Money in, money out, and what is left. This is a simple view of your business money, not an accounting system: taxes and depreciation are not calculated.')}
+      <PageHeader title={t('Expenses')} description={t('Money in, money out, and what is left. This is a simple view of your business money, not an accounting system: taxes and depreciation are not calculated.')}
         actions={can('expenses:write') && <><Button variant="secondary" onClick={() => setDialog('cash')}><Calculator />{t('Count the till / record a balance')}</Button><Button variant="primary" onClick={() => setDialog('expense')}><Plus />{t('Record an expense')}</Button></>} />
       <Tabs className="mb-6" value={tab} onValueChange={(v) => setSp({ tab: v })} items={[{ value: 'summary', label: t('Summary') }, { value: 'expenses', label: t('Expenses') }, { value: 'cash', label: t('Cash book') }]} />
       {tab === 'summary' && <>

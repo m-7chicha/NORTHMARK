@@ -7,7 +7,7 @@ import { useT } from '../i18n';
 import { useSession } from '../app/session';
 import { DataTable } from '../design-system/data-table';
 import { Alert, Button, Card, CardBody, CardHeader, Details, Dialog, Field, Input, Select, Skeleton, Switch, Tabs } from '../design-system/primitives';
-import { EmptyState, PageHeader, StatusBadge } from '../design-system/patterns';
+import { EmptyState, PageHeader, SignalStrip, StagePath, StatusBadge } from '../design-system/patterns';
 import { Stat, today, useMoney, useDensity, FigureRow } from './ops/kit';
 
 const STATUSES = ['new', 'confirmed', 'preparing', 'shipped', 'delivered', 'cancelled', 'returned'];
@@ -26,8 +26,7 @@ export default function Orders() {
   const counts = useMemo(() => Object.fromEntries(STATUSES.map((s) => [s, (data ?? []).filter((o) => o.status === s).length])), [data]);
   const rows = useMemo(() => (data ?? []).filter((o) => !status || o.status === status), [data, status]);
   const cols = useMemo<ColumnDef<any>[]>(() => [
-    { accessorKey: 'external_ref', header: 'Order', size: 120, cell: ({ getValue }) => <span className="num font-medium">{getValue<any>()}</span> },
-    { accessorKey: 'ordered_at', header: 'Placed', size: 150, cell: ({ getValue }) => <span className="num">{fmt.dateTime(getValue<any>())}</span> },
+    { accessorKey: 'external_ref', header: 'Order', size: 150, cell: ({ row: r }) => <span className="grid"><span className="num font-semibold text-heading">{r.original.external_ref}</span><span className="num text-xs text-muted-foreground">{fmt.dateTime(r.original.ordered_at)}</span></span> },
     { accessorKey: 'customer', header: 'Customer', size: 170, cell: ({ row: r }) => <span className="grid"><span>{r.original.customer ?? '—'}</span><span className="text-xs text-muted-foreground">{r.original.region}</span></span> },
     { accessorKey: 'total', header: 'Total', size: 110, meta: { align: 'end' }, cell: ({ getValue }) => <span className="num">{money(getValue<any>())}</span> },
     { accessorKey: 'status', header: 'Status', size: 150, cell: ({ getValue }) => <StatusBadge kind="order" value={getValue<any>()} /> },
@@ -36,13 +35,21 @@ export default function Orders() {
     { accessorKey: 'campaign', header: 'Campaign', size: 180, cell: ({ row: r }) => r.original.campaign ? <span className="text-sm">{r.original.campaign}</span> : <span className="text-muted-foreground">{t('Direct')}</span> },
     { accessorKey: 'channel', header: 'Channel', size: 120, cell: ({ getValue }) => t(String(getValue<any>()).replace('sandbox_', '')) },
   ], [t, fmt, money]);
+  const waiting = (data ?? []).filter((o) => o.status === 'new' && Date.now() - Date.parse(o.ordered_at) > 86400000).length;
+  const cod = (data ?? []).filter((o) => o.payment_status === 'pending_collection').length;
   return (
     <div>
       <PageHeader title={t('Orders')} description={t('Every order from every channel through its life: confirmation, preparation, shipping, delivery, cancellation and return.')}
         actions={can('orders:write') && <Button variant="primary" onClick={() => setOpen(true)}><Plus />{t('New order')}</Button>} />
+      {data && <SignalStrip className="mb-4" items={[
+        { tone: 'critical', label: t('Waiting > 24 h'), count: waiting, to: '/orders?status=new', active: false },
+        { tone: 'warning', label: t('To confirm'), count: counts.new ?? 0, to: status === 'new' ? '/orders' : '/orders?status=new', active: status === 'new' },
+        { tone: 'warning', label: t('To collect (COD)'), count: cod, to: '/orders?ord.f.payment_status=pending_collection' },
+        { tone: 'critical', label: t('Returned'), count: counts.returned ?? 0, to: status === 'returned' ? '/orders' : '/orders?status=returned', active: status === 'returned' },
+      ]} />}
       <Tabs className="mb-4" value={status || 'all'} onValueChange={(v) => setSp(v === 'all' ? {} : { status: v })}
         items={[{ value: 'all', label: t('All'), count: data?.length }, ...STATUSES.map((s) => ({ value: s, label: t({ new: 'To confirm', confirmed: 'Confirmed', preparing: 'Preparing', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', returned: 'Returned' }[s]!), count: counts[s] }))]} />
-      <DataTable stateKey="ord" defaultHidden={density !== 'full' ? ['channel'] : []} columns={cols} data={loading ? undefined : rows} loading={loading} error={error} exportName="orders" searchPlaceholder="Search order, customer or tracking number" onRowClick={(r) => nav(`/orders/${r.id}`)}
+      <DataTable stateKey="ord" defaultHidden={density !== 'full' ? ['channel', 'campaign'] : []} columns={cols} data={loading ? undefined : rows} loading={loading} error={error} exportName="orders" searchPlaceholder="Search order, customer or tracking number" onRowClick={(r) => nav(`/orders/${r.id}`)}
         filters={[{ id: 'payment_status', label: 'Payment', options: [['pending_collection', 'To collect (COD)'], ['collected', 'Collected by courier'], ['paid', 'Paid'], ['unpaid', 'Not paid'], ['refunded', 'Refunded']].map(([value, label]) => ({ value, label })) },
           { id: 'region', label: 'Region', advanced: true, options: [...new Set((data ?? []).map((o) => o.region).filter(Boolean))].sort().map((r) => ({ value: r, label: r })) },
           { id: 'provider', label: 'Delivery company', advanced: true, options: [...new Set((data ?? []).map((o) => o.provider).filter(Boolean))].map((r) => ({ value: r, label: r })) }]}
@@ -125,6 +132,9 @@ export function OrderDetail() {
           {o.status === 'delivered' && o.payment_method === 'cod' && o.payment_status === 'pending_collection' && can('delivery:reconcile') && <Button variant="primary" onClick={() => setDlg('collect')}>{t('Courier collected')}</Button>}
           {['new', 'confirmed', 'preparing'].includes(o.status) && <Button variant="danger-outline" onClick={() => setDlg('cancel')}><Ban />{t('Cancel')}</Button>}
         </>} />
+      <Card className="mb-4 px-5 py-4"><StagePath stages={['To confirm', 'Confirmed', 'Preparing', 'Shipped', 'Delivered']}
+        current={({ new: 0, confirmed: 1, preparing: 2, shipped: 3, delivered: 4, cancelled: Math.min(2, ['new', 'confirmed', 'preparing'].indexOf(o.previous_status ?? 'new')), returned: 4 } as Record<string, number>)[o.status] ?? 0}
+        stopped={o.status === 'cancelled' ? 'Cancelled' : o.status === 'returned' ? 'Returned' : null} /></Card>
       <FigureRow className="mb-6">
         <Stat label={t('Order total')} value={money(o.total)} hint={`${t('incl. delivery fee')} ${money(o.shipping_fee)}`} />
         <Stat label={t('Product cost')} value={money(data.economics.productCost)} hint={data.economics.costKnown ? undefined : t('Some costs missing')} />

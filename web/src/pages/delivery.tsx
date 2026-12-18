@@ -44,7 +44,7 @@ export default function Delivery() {
   const c = cod.data;
   return (
     <div>
-      <PageHeader title={t('Delivery & Logistics')} description={t('How each delivery company performs, by region — and whether the cash they collect on delivery actually reaches you.')}
+      <PageHeader title={t('Delivery')} description={t('How each delivery company performs, by region — and whether the cash they collect on delivery actually reaches you.')}
         actions={can('delivery:write') && <Button variant="secondary" onClick={() => setDlg('provider')}><Plus />{t('Add a delivery company')}</Button>} />
       <Tabs className="mb-6" value={tab} onValueChange={(v) => setSp({ tab: v })} items={[{ value: 'performance', label: t('Performance') }, { value: 'shipments', label: t('Shipments') }, { value: 'cod', label: t('Cash on delivery') }, { value: 'providers', label: t('Delivery companies') }]} />
       {tab === 'performance' && <>

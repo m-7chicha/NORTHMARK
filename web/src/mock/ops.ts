@@ -86,7 +86,7 @@ export function warnings(p: ProfileId, D: any) {
   return [...byWho].map(([eid, list], i) => {
     const person = ppl.find((x) => x.id === eid);
     return { id: `warn-${p}-${i + 1}`, employee_id: eid, full_name: person?.full_name ?? '—', level: i === 0 && p !== 'shop' ? 'red' : 'orange', missed_count: list.length + (i === 0 ? 2 : 1),
-      period_start: ymd(30), period_end: ymd(0), status: i === 0 ? 'open' : 'acknowledged', rule: 'Orange at 3 missed tasks in 30 days, red at 5.', report: null, ai_summary: null,
+      period_start: ymd(30), period_end: ymd(0), status: i === 0 ? 'open' : 'acknowledged', rule: { orangeAt: 3, redAt: 5, periodDays: 30, graceHours: 24 }, report: null, ai_summary: null,
       delivered_at: iso(2), acknowledged_at: i === 0 ? null : iso(1), resolved_at: null, resolution_note: null, _tasks: list };
   });
 }

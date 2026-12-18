@@ -53,7 +53,7 @@ export default function Integrations() {
 
   return (
     <div>
-      <PageHeader title={t('Connected Platforms')} description={t('Connect the tools you already use so your sales, products, customers and costs update by themselves. You sign in on their site; we never see your password, we only read, and you can disconnect at any time.')} />
+      <PageHeader title={t('Connections')} description={t('Connect the tools you already use so your sales, products, customers and costs update by themselves. You sign in on their site; we never see your password, we only read, and you can disconnect at any time.')} />
       {result === 'connected' && <Alert tone="success" className="mb-6" title={`${prov(sp.get('provider') ?? '')?.name ?? t('Platform')} ${t('is connected')}`} action={<Button size="sm" variant="ghost" onClick={() => setSp({})}>{t('Close')}</Button>}>{t('Your data is coming in now. The first update usually takes a few minutes; new findings will appear on your home page.')}</Alert>}
       {result && result !== 'connected' && <Alert tone="critical" className="mb-6" title={t('The connection did not complete')}>{t('See the details on the connection below and try again.')}</Alert>}
 

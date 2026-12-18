@@ -29,7 +29,7 @@ export default function Profitability() {
   ], [t, fmt, money]);
   return (
     <div>
-      <PageHeader title={t('Finance & Profitability')} description={t('What was ordered, what was delivered, what was actually collected — and what is left after product, delivery, refunds and advertising. Every assumption is listed below.')}
+      <PageHeader title={t('Profitability')} description={t('What was ordered, what was delivered, what was actually collected — and what is left after product, delivery, refunds and advertising. Every assumption is listed below.')}
         actions={<RangeSwitch label="Period" value={days} onChange={setDays} options={[['30', '30 days'], ['60', '60 days'], ['90', '90 days']]} />} />
       {loading && !p ? <Skeleton className="h-72" /> : error ? <EmptyState title={t('This view could not be loaded')} description={error.message} /> : p && <>
         <FigureRow>{p.waterfall.map((w: any, i: number) => <Stat key={w.key} label={t(w.label)} value={money(w.amount)} tone={i === 3 && w.amount > 0 ? 'warning' : undefined} />)}</FigureRow>
@@ -38,7 +38,7 @@ export default function Profitability() {
             <Details items={[[t('Delivered sales'), money(p.funnel.delivered_value)], [`− ${t('Product costs')}`, money(p.costs.productCosts)], [`− ${t('Delivery costs')}`, `${money(p.costs.shipping)} (${t('of which on failed deliveries')} ${money(p.costs.shippingOnFailed)})`],
               [`− ${t('Refunds')}`, money(p.costs.refunds)], [`− ${t('Advertising')}`, money(p.costs.advertising)],
               [<strong key="c">{t('Contribution')}</strong>, <strong key="v" className={p.contribution.amount < 0 ? 'text-critical-text' : ''}>{money(p.contribution.amount)} ({p.contribution.marginPct ?? '—'}%)</strong>],
-              [`− ${t('Operating expenses')}`, money(p.costs.operating)], [t('Net estimate'), <span key="n">{money(p.netEstimate.amount)} <Badge tone="warning" icon={false}>{t('Estimate')}</Badge></span>]]} />
+              [`− ${t('Operating expenses')}`, money(p.costs.operating)], [t('Net estimate'), <span key="n" className={`num font-semibold ${p.netEstimate.amount < 0 ? 'text-critical-text' : 'text-success-text'}`}>{money(p.netEstimate.amount)} <Badge tone="warning" icon={false}>{t('Estimate')}</Badge></span>]]} />
           </CardBody></Card>
           <Card><CardHeader title={t('Orders')} /><CardBody className="grid grid-cols-2 gap-3">
             <Stat label={t('Placed')} value={p.funnel.placed} hint={money(p.funnel.placed_value)} /><Stat label={t('Delivered')} value={p.funnel.delivered} hint={`${p.funnel.deliveryRatePct ?? '—'}% ${t('of completed shipments')}`} />

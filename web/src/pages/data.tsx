@@ -28,7 +28,7 @@ export default function DataPage() {
   const setTab = (v: string) => setSp((p) => { const n = new URLSearchParams(); n.set('tab', v); if (v === 'records' && p.get('entity')) n.set('entity', p.get('entity')!); return n; });
   return (
     <div>
-      <PageHeader title={t(shop ? 'Files & Imports' : 'Business Data')} description={t('Everything the platform knows about your business, where each record came from, and how complete it is. Add information by dropping files or connecting a platform.')} />
+      <PageHeader title={t(shop ? 'Files & imports' : 'Data & files')} description={t('Everything the platform knows about your business, where each record came from, and how complete it is. Add information by dropping files or connecting a platform.')} />
       <Insights onUpload={() => setTab('uploads')} />
       <Tabs value={tab} onValueChange={setTab} className="mb-6" items={[
         { value: 'uploads', label: t('Files you added'), count: counters.review },

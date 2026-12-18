@@ -35,7 +35,7 @@ export default function Invoicing() {
   const f = fin.data;
   return (
     <div>
-      <PageHeader title={t('Finance & Invoicing')} description={t('What was invoiced, what clients paid, what they still owe, and what cash to expect. Forecasts are estimates and say so.')}
+      <PageHeader title={t('Invoicing')} description={t('What was invoiced, what clients paid, what they still owe, and what cash to expect. Forecasts are estimates and say so.')}
         actions={can('invoicing:write') && <Button variant="primary" onClick={() => setDlg('invoice')}><Plus />{t('New invoice')}</Button>} />
       <Tabs className="mb-6" value={tab} onValueChange={(v) => setSp({ tab: v })} items={[{ value: 'overview', label: t('Overview') }, { value: 'invoices', label: t('Invoices') }, { value: 'receivables', label: t('Owed by clients') }, { value: 'cash', label: t('Cash forecast') }]} />
       {fin.loading && !f ? <Skeleton className="h-72" /> : !f ? null : <>

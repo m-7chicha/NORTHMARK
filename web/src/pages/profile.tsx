@@ -12,7 +12,7 @@ const list = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
 
 export default function Profile() {
   const t = useT();
-  const { can, fmt, notify } = useSession();
+  const { can, fmt, notify, ws } = useSession();
   const { data, loading, reload } = useApi<any>('/profile');
   const f = useForm<ProfileForm>();
   useEffect(() => {
@@ -37,7 +37,7 @@ export default function Profile() {
   });
   return (
     <form onSubmit={save}>
-      <PageHeader title={t('Business Profile')} description={t('How the platform understands your business. It shapes the wording, the analysis and which opportunities are suggested. Every change is kept as a version.')}
+      <PageHeader title={t(ws.workspace?.profile === 'shop' ? 'Shop profile' : 'Business profile')} description={t('How the platform understands your business. It shapes the wording, the analysis and which opportunities are suggested. Every change is kept as a version.')}
         meta={<><span>{t('Version')} {data.version}</span><span>{t('Updated')} {fmt.dateTime(data.updated_at)}</span><span>{data.company.name} · {data.company.currency}</span></>}
         actions={!ro && <Button type="submit" variant="primary" loading={f.formState.isSubmitting} disabled={!f.formState.isDirty}>{t('Save changes')}</Button>} />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

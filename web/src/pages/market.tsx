@@ -27,7 +27,7 @@ export default function Market() {
   const ask = async () => { if (q.trim().length < 3) return; setBusy(true); try { const j = await api('/ai/jobs', { body: { taskType: 'research_market', input: { query: q.trim() } } }); if (ws.workspace?.profile === 'shop') { notify(t('Added to your research results')); setQ(''); setBusy(false); findings.reload(); } else nav(`/ai/jobs/${j.id}`); } catch (e) { notify((e as Error).message, 'error'); setBusy(false); } };
   return (
     <div>
-      <PageHeader title={t('Market Intelligence')} description={t('Research competitors, prices, demand and market gaps from public sources. Every statement keeps its source link and date; facts, estimates and hypotheses are labelled. Nothing is invented.')} />
+      <PageHeader title={t('Market')} description={t('Research competitors, prices, demand and market gaps from public sources. Every statement keeps its source link and date; facts, estimates and hypotheses are labelled. Nothing is invented.')} />
       <SectionGuide section="market" />
       {cfg.data && !available && <Alert tone="info" className="mb-6" title={t('Public web research is not switched on yet')}>{t('An administrator needs to add a search provider key. Everything else in the platform works without it.')}</Alert>}
       {can('ai:run') && (

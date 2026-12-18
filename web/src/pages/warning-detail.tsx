@@ -21,13 +21,13 @@ export default function WarningDetail() {
   const red = w.level === 'red';
   return (
     <div>
-      <PageHeader back={{ to: '/work?tab=accountability', label: 'Accountability' }} title={`${t(red ? 'Red alert' : 'Orange notice')}: ${w.full_name}`}
+      <PageHeader back={{ to: '/work?tab=accountability', label: 'Tasks' }} title={`${t(red ? 'Red alert' : 'Orange notice')}: ${w.full_name}`}
         meta={<><Badge tone={red ? 'critical' : 'warning'}>{w.missed_count} {t('missed tasks')}</Badge><StatusBadge kind="warning" value={w.status} /><span className="num">{fmt.date(w.period_start)} – {fmt.date(w.period_end)}</span></>}
         actions={manager && <>
           {w.status === 'open' && <Button variant="secondary" onClick={async () => { await api(`/warnings/${id}/acknowledge`, { body: {} }); reload(); }}>{t('I am handling this')}</Button>}
           {can('ai:run') && <Button variant="secondary" onClick={async () => { const r = await api(`/warnings/${id}/ai-summary`, { body: {} }); nav(`/ai/jobs/${r.aiJobId}`); }}><FileText />{t('Summarise the evidence')}</Button>}
         </>} />
-      <Alert tone="info" className="mb-6">{t('This notice was created by a fixed rule based only on task dates and status. It is evidence for a conversation, not a judgement. Only managers decide what happens next; the AI can summarise but never takes action against anyone.')}</Alert>
+      <p className="mb-4 text-xs text-muted-foreground">{t('This notice was created by a fixed rule based only on task dates and status. It is evidence for a conversation, not a judgement. Only managers decide what happens next; the AI can summarise but never takes action against anyone.')}</p>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="grid content-start gap-6">
           <Card><CardHeader title={t('The missed tasks')} /><CardBody>
