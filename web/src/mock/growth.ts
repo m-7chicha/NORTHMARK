@@ -77,8 +77,75 @@ const SHOP_FINDINGS = () => [
     period_start: ymd(8), period_end: ymd(8), evidence: [{ label: 'Local news', evidence_class: 'external_sourced', url: 'https://example.com/actualite', accessed_at: iso(8), excerpt: 'Ouverture prévue le mois prochain' }] },
 ];
 
+
+const ECOM_OPPS = () => [
+  opp('opp-e1', { title: 'Move TikTok budget to Meta retargeting', category: 'marketing', status: 'new', low: 60000, high: 110000, confidence: 0.7, effort: 'low',
+    problem: 'Two TikTok campaigns lose money after delivery costs, while Meta retargeting earns 3.9 ROAS.', outcome: 'Same ad spend, more profitable delivered orders.', next: 'Pause “Badges vidéos UGC” and add 30,000 DZD/day to retargeting.',
+    basis: 'Per month: shifted spend × difference in profit per dinar.', kpi: 'revenue', cost: 'None — budget is moved, not added',
+    evidence: [{ label: 'Profit after ads', evidence_class: 'calculated', calculation: 'TikTok UGC: −168,000 DZD; Meta retargeting: +144,000 DZD (90 days)' }],
+    assumptions: ['Retargeting keeps its return at a higher budget.'], limits: ['Attribution uses the campaign tag on the order.'], risks: ['Audience fatigue if the budget grows too fast.'] }),
+  opp('opp-e2', { title: 'Confirm orders by phone within 2 hours', category: 'operations', status: 'new', low: 45000, high: 80000, confidence: 0.65, effort: 'medium',
+    problem: '12% of orders are cancelled; most were confirmed more than 24 hours after being placed.', outcome: 'Fewer cancellations and failed deliveries.', next: 'Call new orders twice a day at 11:00 and 17:00.',
+    basis: 'Per month: cancellations avoided × average contribution per order.', kpi: 'orders', cost: 'About 2 hours of calls per day',
+    evidence: [{ label: 'Cancellation by confirmation delay', evidence_class: 'verified_internal', excerpt: 'Confirmed < 2 h: 4% cancelled. Confirmed > 24 h: 19% cancelled.' }],
+    assumptions: ['Faster calls reach customers while they still want the product.'], limits: [], risks: [] }),
+  opp('opp-e3', { title: 'Switch Constantine deliveries to Rapido Colis', category: 'delivery', status: 'under_review', low: 30000, high: 55000, confidence: 0.6, effort: 'low',
+    problem: 'EcoLivraison fails 37% of deliveries in Constantine, Rapido Colis 10% elsewhere.', outcome: 'More delivered orders, fewer returns.', next: 'Send the next 20 Constantine orders with Rapido Colis.',
+    basis: 'Per month: failed deliveries avoided × contribution per order.', kpi: 'delivery_success', cost: 'About 100 DZD more per parcel',
+    evidence: [{ label: 'Failure rate by company', evidence_class: 'verified_internal', excerpt: 'EcoLivraison Constantine: 13 of 21 failed or returned.' }],
+    assumptions: ['Rapido Colis performs in Constantine as in other regions.'], limits: ['Small sample in Constantine.'], risks: [] }),
+  opp('opp-e4', { title: 'Bundle the hair brush with heat protection spray', category: 'cross_sell', status: 'new', low: 25000, high: 40000, confidence: 0.55, effort: 'low',
+    problem: 'Customers of the hair brush often ask about protection products in comments.', outcome: 'Higher order value on the best-margin product.', next: 'Offer the bundle at checkout for 7 days.',
+    basis: 'Per month: 20% of brush orders × bundle margin.', kpi: 'avg_order_value', cost: 'Stock of 50 sprays',
+    evidence: [{ label: 'Brush orders', evidence_class: 'verified_internal', excerpt: '144 orders in 90 days, 2% returns.' }],
+    assumptions: ['One in five buyers takes the bundle.'], limits: ['Comment analysis is manual.'], risks: [] }),
+];
+const SME_OPPS = () => [
+  opp('op1', { title: 'Renew the 4-hotel HVAC contract 40 days early', category: 'customer_retention', status: 'new', low: 7680000, high: 7680000, confidence: 0.8, effort: 'low',
+    problem: 'The contract with Groupe Hôtelier El Djazair ends in 70 days. A competitor visited two of the hotels.', outcome: 'A 24-month renewal secured before the competitor offers.', next: 'Send the renewal offer with the service report this week.',
+    basis: 'Annual contract value.', kpi: 'revenue', cost: 'Half a day to prepare the offer',
+    evidence: [{ label: 'Contract value', evidence_class: 'verified_internal', excerpt: '640,000 DZD per month, 4 sites.' }, { label: 'Service quality', evidence_class: 'verified_internal', excerpt: '98% of interventions on time in 12 months.' }],
+    assumptions: ['The client values on-time service over price.'], limits: [], risks: ['Price pressure from the competitor.'] }),
+  opp('op2', { title: 'Grow energy audits: 8 new leads in 90 days', category: 'growth', status: 'new', low: 1500000, high: 3000000, confidence: 0.6, effort: 'medium',
+    problem: 'Energy audits earn 63% margin but only 2 were sold in 90 days.', outcome: 'More high-margin work that leads to installation projects.', next: 'Offer a free pre-audit to the 12 largest maintenance clients.',
+    basis: '8 leads × 40% win rate × 380,000 DZD.', kpi: 'revenue', cost: 'One technician day per pre-audit',
+    evidence: [{ label: 'Margin by service', evidence_class: 'calculated', calculation: 'Audit 63%, Installation 34%, Facility management 29%' }],
+    assumptions: ['40% of pre-audits become paid audits.'], limits: ['Win rate based on 5 past audits.'], risks: [] }),
+  opp('op3', { title: 'Invoice milestones within 3 days of completion', category: 'cash', status: 'under_review', low: 900000, high: 1400000, confidence: 0.7, effort: 'low',
+    problem: 'Milestone invoices are sent 11 days after completion on average.', outcome: 'Cash arrives earlier; the January cash gap shrinks.', next: 'Add an invoice task to every milestone.',
+    basis: 'Cash brought forward over the next 60 days.', kpi: 'cash', cost: 'None',
+    evidence: [{ label: 'Invoice delay', evidence_class: 'verified_internal', excerpt: '14 milestones: 11.2 days from completion to invoice.' }],
+    assumptions: [], limits: [], risks: [] }),
+];
+const ECOM_PLANS = () => [
+  strategy('str-e1', { title: 'Profitable ads only', objective: 'Every active campaign earns money after delivery and product costs.', kpi: 'revenue', status: 'in_progress', opportunity_id: 'opp-e1', baseline: 129800, target: 0, actions: [
+    { id: 'act-e1', title: 'Pause TikTok “Badges vidéos UGC”', description: null, owner_employee_id: 'emp-e3', owner_name: 'Amel T.', due_date: ymd(-1), status: 'task_created', task_id: null },
+    { id: 'act-e2', title: 'Raise Meta retargeting by 30,000 DZD/day', description: null, owner_employee_id: 'emp-e3', owner_name: 'Amel T.', due_date: ymd(-2), status: 'planned', task_id: null },
+    { id: 'act-e3', title: 'Review profit per campaign every Monday', description: null, owner_employee_id: 'emp-owner', owner_name: 'Lina K.', due_date: ymd(-5), status: 'planned', task_id: null },
+  ] }),
+  strategy('str-e2', { title: 'Confirm every order within 2 hours', objective: 'Cancellation rate under 8%.', kpi: 'orders', status: 'approved', opportunity_id: 'opp-e2', baseline: 12, target: 8, actions: [
+    { id: 'act-e4', title: 'Call new orders at 11:00 and 17:00', description: null, owner_employee_id: 'emp-e2', owner_name: 'Sofiane R.', due_date: ymd(-3), status: 'planned', task_id: null },
+  ] }),
+];
+const SME_PLANS = () => [
+  strategy('str-m1', { title: 'Close the January cash gap', objective: 'Cash stays above 500,000 DZD through February.', kpi: 'cash', status: 'in_progress', opportunity_id: 'op3', baseline: -1350000, target: 500000, actions: [
+    { id: 'act-m1', title: 'Invoice completed milestones within 3 days', description: null, owner_employee_id: null, owner_name: 'Samia L.', due_date: ymd(-3), status: 'task_created', task_id: null },
+    { id: 'act-m2', title: 'Agree payment dates on the 3 oldest invoices', description: null, owner_employee_id: null, owner_name: 'Samia L.', due_date: ymd(2), status: 'task_created', task_id: null },
+    { id: 'act-m3', title: 'Move the TGBT purchase to 60-day terms', description: null, owner_employee_id: null, owner_name: 'Khaled B.', due_date: ymd(-5), status: 'planned', task_id: null },
+  ] }),
+  strategy('str-m2', { title: 'Renew the hotel contract early', objective: 'Signed 24-month renewal before day 30.', kpi: 'revenue', status: 'draft', opportunity_id: 'op1', baseline: 0, target: 7680000, actions: [] }),
+];
+const MARKET = (p: ProfileId) => p === 'ecommerce' ? [
+  { id: 'f-e1', title: 'Wireless earbuds sell at 2,400–3,200 DZD on competing pages', summary: 'Three Facebook stores advertise similar earbuds below your 3,100 DZD price.', severity: 'moderate', confidence: 0.65, evidence_class: 'external_sourced', limitations: ['Public ad pages only.'], period_start: ymd(3), period_end: ymd(3), evidence: [{ label: 'Ad library', evidence_class: 'external_sourced', url: 'https://example.com/ads', accessed_at: iso(3), excerpt: 'Écouteurs Bluetooth — 2 450 DA' }] },
+  { id: 'f-e2', title: 'Courier prices rise in January', summary: 'Two delivery companies announced +8% to +12% on regional deliveries.', severity: 'moderate', confidence: 0.7, evidence_class: 'external_sourced', limitations: [], period_start: ymd(6), period_end: ymd(6), evidence: [{ label: 'Courier announcement', evidence_class: 'external_sourced', url: 'https://example.com/tarifs', accessed_at: iso(6), excerpt: 'Nouveaux tarifs au 1er janvier' }] },
+] : p === 'sme' ? [
+  { id: 'f-m1', title: 'Public tender: HVAC maintenance for 6 schools in Algiers', summary: 'Deadline in 24 days. Estimated value 9–12 M DZD over two years.', severity: 'info', confidence: 0.8, evidence_class: 'external_sourced', limitations: [], period_start: ymd(2), period_end: ymd(2), evidence: [{ label: 'Tender bulletin', evidence_class: 'external_sourced', url: 'https://example.com/appel-offres', accessed_at: iso(2), excerpt: 'Maintenance CVC — établissements scolaires' }] },
+  { id: 'f-m2', title: 'Copper cable prices up 9% this quarter', summary: 'Installation quotes older than 60 days may be under-priced.', severity: 'moderate', confidence: 0.7, evidence_class: 'external_sourced', limitations: ['Wholesale index, not your supplier prices.'], period_start: ymd(9), period_end: ymd(9), evidence: [{ label: 'Price index', evidence_class: 'external_sourced', url: 'https://example.com/cuivre', accessed_at: iso(9), excerpt: 'Cuivre +9 % sur le trimestre' }] },
+] : [];
+
 const store: Partial<Record<ProfileId, { opps: any[]; plans: any[]; findings: any[] }>> = {};
-const S = (p: ProfileId) => (store[p] ??= p === 'shop' ? { opps: SHOP_OPPS(), plans: SHOP_PLANS(), findings: SHOP_FINDINGS() } : { opps: [], plans: [], findings: [] });
+const S = (p: ProfileId) => (store[p] ??= p === 'shop' ? { opps: SHOP_OPPS(), plans: SHOP_PLANS(), findings: SHOP_FINDINGS() }
+  : p === 'ecommerce' ? { opps: ECOM_OPPS(), plans: ECOM_PLANS(), findings: MARKET(p) } : { opps: SME_OPPS(), plans: SME_PLANS(), findings: MARKET(p) });
 let seq = 100;
 const nid = (p: string) => `${p}-${++seq}`;
 

@@ -7,6 +7,7 @@ import { addFinding, addIdeas, growth, ideaTitles, loc } from './growth';
 import * as AI from './ai';
 import { aiAdvice, settingsMock } from './settings';
 import { clientInsight } from './client-insight';
+import * as OPS from './ops';
 
 const ls = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 export const mockOn = () => ls('mock') !== '0';
@@ -63,7 +64,7 @@ async function resolve(p: ProfileId, method: string, path: string, body: any): P
   // ── session ──
   if (pathname === '/auth/me') return { user: { id: 'u-' + p, email: c.email, full_name: c.owner, email_verified_at: iso(100), preferences: {} }, tenants: [{ id: c.tenant, name: c.name, role: 'owner', edition_id: c.edition }], activeTenantId: c.tenant, csrfToken: 'mock' };
   if (pathname === '/me/context') return context(p);
-  if (pathname === '/me/counters') { const ideas = growth(p, 'GET', '/opportunities', {}, [], q) ?? []; return { unread: (NOTES[p] ??= notes(p, D)).filter((n) => !n.read_at).length, approvals: 1, review: 0, myTasks: 2, opportunities: ideas.filter((o: any) => o.status === 'new').length, risks: D.rk.length }; }
+  if (pathname === '/me/counters') { const ideas = growth(p, 'GET', '/opportunities', {}, [], q) ?? []; return { unread: (NOTES[p] ??= notes(p, D)).filter((n) => !n.read_at).length, approvals: OPS.approvals(p).filter((a) => a.status === 'pending').length, review: 0, myTasks: OPS.tasks(p, D).filter((x) => x.assignee_employee_id === 'emp-owner' && !['completed', 'cancelled'].includes(x.status)).length, opportunities: ideas.filter((o: any) => o.status === 'new').length, risks: D.rk.length }; }
 
   // ── growth path (ideas, plans, steps, market research): stateful for the session ──
   const people = D.people ?? (p === 'shop' ? SHOP_TEAM : [{ id: 'emp-owner', full_name: c.owner }]);
@@ -76,6 +77,28 @@ async function resolve(p: ProfileId, method: string, path: string, body: any): P
     if (pathname === '/notifications/read-all') list.forEach((n) => (n.read_at ??= new Date().toISOString()));
     else if (seg[2] === 'read') { const n = list.find((x) => x.id === seg[1]); if (n) n.read_at ??= new Date().toISOString(); }
     return { items: loc(list) };
+  }
+
+  // ── operations: tasks, notices, approvals, prepared actions, findings, analytics, team ──
+  if (method === 'GET') {
+    if (pathname === '/tasks') return OPS.tasks(p, D);
+    if (seg[0] === 'tasks' && seg[1]) return byId(OPS.tasks(p, D), seg[1]) ?? notFound();
+    if (pathname === '/warnings') return OPS.warnings(p, D).map(({ _tasks, ...w }) => w);
+    if (seg[0] === 'warnings' && seg[1]) { const w = byId(OPS.warnings(p, D), seg[1]) ?? notFound(); const { _tasks, ...warning } = w; return { warning, tasks: _tasks, explanations: [] }; }
+    if (pathname === '/approvals') { const st = q.get('status'); return OPS.approvals(p).filter((a) => !st || a.status === st); }
+    if (pathname === '/execution/actions') return OPS.actions(p);
+    if (seg[0] === 'execution' && seg[1] === 'actions' && seg[2]) return byId(OPS.actions(p), seg[2]) ?? notFound();
+    if (pathname === '/findings' && q.get('module') !== 'market') return OPS.findings(p, q.get('module'));
+    if (pathname === '/intelligence/customers') return OPS.customerIntel(p, D);
+    if (pathname === '/intelligence/products') return OPS.productIntel(p, D);
+    if (pathname === '/onboarding') return OPS.onboarding();
+    if (pathname === '/employees') {
+      const ts = OPS.tasks(p, D); const ws = OPS.warnings(p, D);
+      return OPS.team(p, D).map((e: any) => { const m = ts.filter((x) => x.assignee_employee_id === e.id); return { ...e, manager_name: e.manager_name ?? null,
+        open_tasks: m.filter((x) => !['completed', 'cancelled', 'missed'].includes(x.status)).length, overdue_tasks: m.filter((x) => x.status === 'overdue').length, missed_tasks: m.filter((x) => x.status === 'missed').length,
+        completed_tasks: m.filter((x) => x.status === 'completed').length, warning_level: ws.find((w) => w.employee_id === e.id)?.level ?? null }; });
+    }
+    if (seg[0] === 'employees' && seg[1]) return OPS.person(p, D, seg[1]) ?? notFound();
   }
 
   // ── Team & settings area (files, platforms, performance, profile, admin) ──
@@ -215,7 +238,8 @@ async function resolve(p: ProfileId, method: string, path: string, body: any): P
   // ── direct fixtures (e.g. '/shop/overview') ──
   const fx = D[pathname];
   if (typeof fx === 'function') return fx(q);
-  // Unknown read: an empty list keeps list pages in their empty state.
+  // Unknown read: an empty list keeps list pages in their empty state. Recorded so missing fixtures can be found.
+  ((globalThis as any).__mockMisses ??= new Set<string>()).add(`${p} ${pathname}`);
   return [];
 }
 
