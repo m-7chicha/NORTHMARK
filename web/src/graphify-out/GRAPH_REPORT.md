@@ -1,24 +1,24 @@
 # Graph Report - src  (2026-12-18)
 
 ## Corpus Check
-- 78 files · ~145,716 words
+- 79 files · ~147,399 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 744 nodes · 3885 edges · 28 communities (23 shown, 5 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 7 edges (avg confidence: 0.92)
+- 765 nodes · 4022 edges · 28 communities (24 shown, 4 thin omitted)
+- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 9 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `995e3a15`
+- Built from commit: `4a24187e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - patterns.tsx
-- Button
-- api.ts
-- auth.tsx
+- Skeleton
+- i18n
+- api
 - primitives.tsx
 - App.tsx
 - charts.tsx
@@ -34,76 +34,75 @@
 - ai.ts
 - client-insight.tsx
 - SimilarityGraph
-- data.tsx
+- patterns.tsx
 - assistant.tsx
 - App
 - Home
 - ErrorBoundary
 - client-insight.ts
-- selectColumn
-- ApiError
+- theme.ts
 - useUrlState
 
 ## God Nodes (most connected - your core abstractions)
-1. `useSession()` - 170 edges
+1. `useSession()` - 172 edges
 2. `api()` - 146 edges
 3. `useApi()` - 125 edges
-4. `EmptyState()` - 95 edges
-5. `PageHeader()` - 91 edges
-6. `Button` - 88 edges
-7. `cn()` - 78 edges
-8. `Skeleton()` - 73 edges
-9. `DataTable()` - 71 edges
-10. `StatusBadge()` - 69 edges
+4. `Button` - 102 edges
+5. `EmptyState()` - 96 edges
+6. `PageHeader()` - 92 edges
+7. `Skeleton()` - 80 edges
+8. `cn()` - 78 edges
+9. `Card()` - 75 edges
+10. `Badge()` - 75 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Rules` --references--> `useSession()`  [INFERRED]
-  design-system/README.md → web/src/app/session.tsx
-- `Files` --references--> `DataTable()`  [INFERRED]
-  design-system/README.md → web/src/design-system/data-table.tsx
-- `renderFilter()` --calls--> `Select`  [EXTRACTED]
-  web/src/design-system/data-table.tsx → design-system/primitives.tsx
-- `run()` --calls--> `api()`  [EXTRACTED]
-  pages/execution.tsx → web/src/api.ts
-- `upload()` --calls--> `api()`  [EXTRACTED]
-  app/upload.tsx → web/src/api.ts
+- `Files` --references--> `cn()`  [INFERRED]
+  web/src/design-system/README.md → design-system/cn.ts
+- `Files` --references--> `BarsChart()`  [INFERRED]
+  web/src/design-system/README.md → design-system/charts.tsx
+- `Files` --references--> `TrendChart()`  [INFERRED]
+  web/src/design-system/README.md → design-system/charts.tsx
+- `Files` --references--> `useExplain()`  [INFERRED]
+  web/src/design-system/README.md → web/src/design-system/primitives.tsx
+- `Separator()` --calls--> `cn()`  [EXTRACTED]
+  web/src/design-system/primitives.tsx → design-system/cn.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (28 total, 5 thin omitted)
+## Communities (28 total, 4 thin omitted)
 
 ### Community 0 - "patterns.tsx"
-Cohesion: 0.14
-Nodes (21): ProcessingList(), UploadDialog(), Uploaded, useUpload(), upload(), SUPPORTED_FORMATS, Tone, FILE_PROCESSING (+13 more)
-
-### Community 1 - "Button"
-Cohesion: 0.07
-Nodes (120): KIND_LABEL, PrepareDialog(), cn(), Logo(), LogoMark(), ApprovalGate(), ChangeList(), FileDropZone() (+112 more)
-
-### Community 2 - "api.ts"
-Cohesion: 0.15
-Nodes (12): csvCell(), exportCsv(), DataTableProps, FilterDef, TASK, METRICS, EXAMPLES, TONE (+4 more)
-
-### Community 3 - "auth.tsx"
 Cohesion: 0.16
-Nodes (14): setCsrf(), Root(), loadSession(), NodeGrid(), accountSchema, AuthScreen(), Brand(), companySchema (+6 more)
+Nodes (18): ProcessingList(), UploadDialog(), Uploaded, useUpload(), FileDropZone(), buttonVariants, DataPage(), ENTITIES (+10 more)
+
+### Community 1 - "Skeleton"
+Cohesion: 0.11
+Nodes (65): cn(), FindingCard(), KpiCard(), Section(), StatusBadge(), Badge(), Card(), CardBody() (+57 more)
+
+### Community 2 - "i18n"
+Cohesion: 0.24
+Nodes (7): csvCell(), exportCsv(), DataTableProps, FilterDef, DOMAIN_LABEL, ENTITY_LABEL, kpiName()
+
+### Community 3 - "api"
+Cohesion: 0.06
+Nodes (88): api(), ApiError, setCsrf(), KIND_LABEL, PrepareDialog(), upload(), renderFilter(), ApprovalGate() (+80 more)
 
 ### Community 4 - "primitives.tsx"
-Cohesion: 0.13
-Nodes (10): ICON, TONE, ICON, LABEL, ButtonProps, MenuItem, Separator(), Spinner() (+2 more)
+Cohesion: 0.11
+Nodes (15): ICON, TONE, ICON, LABEL, SearchDialog(), A_BADGE, A_VARIANT, ButtonProps (+7 more)
 
 ### Community 5 - "App.tsx"
 Cohesion: 0.08
-Nodes (46): Admin, AiJob, Assistant, CampaignDetail, Catalog, Crm, CustomerDetail, Customers (+38 more)
+Nodes (47): Admin, AiJob, Assistant, CampaignDetail, Catalog, Crm, CustomerDetail, Customers (+39 more)
 
 ### Community 6 - "charts.tsx"
-Cohesion: 0.26
-Nodes (9): axis, BarsChart(), fmt(), TipBox(), TrendChart(), Button variants, Design system, Files (+1 more)
+Cohesion: 0.23
+Nodes (10): axis, BarsChart(), fmt(), TipBox(), TrendChart(), Button variants, Design system, Files (+2 more)
 
 ### Community 7 - "shell.tsx"
-Cohesion: 0.15
-Nodes (19): NotificationBell(), useAgo(), SearchDialog(), AppShell(), CompanySwitcher(), CONTEXT, DETAIL, FALLBACK_NAV (+11 more)
+Cohesion: 0.10
+Nodes (32): NotificationBell(), useAgo(), AppShell(), BADGE_TONE, CompanySwitcher(), CONTEXT, DETAIL, DOT_TONE (+24 more)
 
 ### Community 8 - "translations.ts"
 Cohesion: 0.36
@@ -118,8 +117,8 @@ Cohesion: 0.17
 Nodes (26): SHOP_FINDINGS(), riskDashboard(), ALL, COMPANIES, customers(), DATA, ecom(), int() (+18 more)
 
 ### Community 11 - "useSession"
-Cohesion: 0.05
-Nodes (138): api(), useApi(), ClientInsightDialog(), useSession(), DataTable(), renderFilter(), EmptyState(), EvidenceList() (+130 more)
+Cohesion: 0.07
+Nodes (104): useApi(), ClientInsightDialog(), useSession(), DataTable(), EmptyState(), PageHeader(), SignalStrip(), useExplain() (+96 more)
 
 ### Community 12 - "growth.ts"
 Cohesion: 0.12
@@ -130,32 +129,36 @@ Cohesion: 0.15
 Nodes (18): UserMenu(), byId(), CONTENT, Job, JOBS, ls(), mockApi(), MockError (+10 more)
 
 ### Community 14 - "session.tsx"
-Cohesion: 0.15
-Nodes (13): applyTheme(), Counters, CUR_AR, Me, Prefs, PrefsShell(), readLocalPrefs(), SessionContext (+5 more)
+Cohesion: 0.14
+Nodes (15): Root(), applyTheme(), Counters, CUR_AR, loadSession(), Me, Prefs, PrefsShell() (+7 more)
 
 ### Community 15 - "opportunities.tsx"
-Cohesion: 0.20
-Nodes (10): ImpactRange(), OpportunityCard(), Empty(), Opportunities(), find(), Big(), Icon, JOB (+2 more)
+Cohesion: 0.18
+Nodes (11): ImpactRange(), OpportunityCard(), EXAMPLES, Empty(), Opportunities(), find(), Big(), Icon (+3 more)
 
 ### Community 16 - "ai.ts"
 Cohesion: 0.23
 Nodes (21): ask(), businessData(), clientAdvice(), content(), discover(), EVIDENCE, filesAdvice(), friendly() (+13 more)
 
 ### Community 17 - "client-insight.tsx"
-Cohesion: 0.27
-Nodes (10): AiStatus(), E, initials(), InsightBody(), N, Ring(), SEG, SEG_COLOR (+2 more)
+Cohesion: 0.14
+Nodes (15): AiStatus(), E, initials(), InsightBody(), N, Ring(), SEG, SEG_COLOR (+7 more)
 
 ### Community 18 - "SimilarityGraph"
 Cohesion: 0.29
 Nodes (3): SimilarityGraph(), move(), toSvg()
 
-### Community 19 - "data.tsx"
-Cohesion: 0.25
-Nodes (8): Data, Tabs(), DataPage(), ENTITIES, ENTITY_COLS, Insights(), Records(), Uploads()
+### Community 19 - "patterns.tsx"
+Cohesion: 0.15
+Nodes (19): EvidenceList(), FileStages(), GrowthPath(), NodeGrid(), Signal, SIGNAL_BG, SIGNAL_CHIP, SUPPORTED_FORMATS (+11 more)
 
 ### Community 20 - "assistant.tsx"
 Cohesion: 0.33
 Nodes (8): Assistant(), ask(), INTRO, JobAnswer(), TITLE, Turn, AnswerView(), EvidenceTag()
+
+### Community 21 - "App"
+Cohesion: 0.18
+Nodes (4): App(), NorthmarkTheme(), TooltipProvider(), VerifyEmail()
 
 ### Community 22 - "Home"
 Cohesion: 0.40
@@ -166,22 +169,22 @@ Cohesion: 0.24
 Nodes (16): clientInsight(), fmtN(), h(), L(), lessonFor(), lng(), pickBy(), relation() (+8 more)
 
 ## Knowledge Gaps
-- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `api()` connect `useSession` to `patterns.tsx`, `Button`, `api.ts`, `auth.tsx`, `primitives.tsx`, `shell.tsx`, `index.ts`, `session.tsx`, `opportunities.tsx`, `data.tsx`, `assistant.tsx`, `ApiError`?**
-  _High betweenness centrality (0.127) - this node is a cross-community bridge._
-- **Should `patterns.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.14153846153846153 - nodes in this community are weakly interconnected._
-- **Why does `useSession()` connect `useSession` to `patterns.tsx`, `Button`, `api.ts`, `primitives.tsx`, `App.tsx`, `charts.tsx`, `shell.tsx`, `index.ts`, `session.tsx`, `opportunities.tsx`, `client-insight.tsx`, `data.tsx`, `assistant.tsx`, `Home`?**
-  _High betweenness centrality (0.109) - this node is a cross-community bridge._
-- **Should `Button` be split into smaller, more focused modules?**
-  _Cohesion score 0.07264957264957266 - nodes in this community are weakly interconnected._
-- **Why does `useApi()` connect `useSession` to `patterns.tsx`, `Button`, `api.ts`, `primitives.tsx`, `shell.tsx`, `opportunities.tsx`, `client-insight.tsx`, `data.tsx`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+- **Why does `api()` connect `api` to `patterns.tsx`, `Skeleton`, `i18n`, `primitives.tsx`, `shell.tsx`, `useSession`, `index.ts`, `session.tsx`, `opportunities.tsx`, `client-insight.tsx`, `patterns.tsx`, `assistant.tsx`, `App`, `api.ts`?**
+  _High betweenness centrality (0.119) - this node is a cross-community bridge._
+- **Should `Skeleton` be split into smaller, more focused modules?**
+  _Cohesion score 0.11100292112950341 - nodes in this community are weakly interconnected._
+- **Why does `useSession()` connect `useSession` to `patterns.tsx`, `Skeleton`, `i18n`, `api`, `primitives.tsx`, `App.tsx`, `charts.tsx`, `shell.tsx`, `index.ts`, `session.tsx`, `opportunities.tsx`, `client-insight.tsx`, `patterns.tsx`, `assistant.tsx`, `Home`?**
+  _High betweenness centrality (0.102) - this node is a cross-community bridge._
+- **Should `api` be split into smaller, more focused modules?**
+  _Cohesion score 0.061721611721611724 - nodes in this community are weakly interconnected._
+- **Why does `Button` connect `api` to `patterns.tsx`, `Skeleton`, `i18n`, `primitives.tsx`, `App.tsx`, `shell.tsx`, `useSession`, `opportunities.tsx`, `client-insight.tsx`, `SimilarityGraph`, `patterns.tsx`, `assistant.tsx`?**
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
 - **Should `primitives.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.13450292397660818 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10822510822510822 - nodes in this community are weakly interconnected._
 - **Should `App.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.0841813135985199 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08156028368794327 - nodes in this community are weakly interconnected._
