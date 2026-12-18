@@ -288,15 +288,15 @@
     "semantic_hash": ""
   },
   "mock/ai.ts": {
-    "mtime": 1797608733.1643775,
-    "seen": 1797609457.6265824,
-    "ast_hash": "ce2da3a49cd798bf12919f29a8043366",
+    "mtime": 1797610732.3315046,
+    "seen": 1797610998.3713524,
+    "ast_hash": "00e61496ce6eeb5b30f58091ad0adb5d",
     "semantic_hash": ""
   },
   "mock/client-insight.ts": {
-    "mtime": 1797607839.794912,
-    "seen": 1797609457.6265862,
-    "ast_hash": "57a5bdcf33e4669ce8c38c0b3505b1cb",
+    "mtime": 1797610797.9093237,
+    "seen": 1797610998.3713567,
+    "ast_hash": "51497295c5c23a2a0469c111dd29553b",
     "semantic_hash": ""
   },
   "mock/growth-i18n.ts": {
@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "mock/index.ts": {
-    "mtime": 1797608587.3885806,
-    "seen": 1797609457.626597,
-    "ast_hash": "20701a4d02192df6c14032c488968305",
+    "mtime": 1797610344.096199,
+    "seen": 1797610998.3713686,
+    "ast_hash": "c1404bceb2221ae2518b3ddb95928b0b",
     "semantic_hash": ""
   },
   "mock/personas.ts": {
