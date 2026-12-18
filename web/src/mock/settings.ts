@@ -46,7 +46,7 @@ const FILES: Record<ProfileId, FileSeed[]> = {
     ['scan_PV_reception_illisible.pdf', 'failed', 'unknown', null, 0, 27, { reason: 'The scan has no readable text. Scan it again at 300 dpi or upload the original PDF.' }],
   ],
 };
-const BY: Record<ProfileId, string[]> = { shop: ['Samir B.', 'Fatima'], ecommerce: ['Lina K.', 'Ryad (support)'], sme: ['Karim A.', 'Hakim B.', 'Nadia F.'] };
+const BY: Record<ProfileId, string[]> = { shop: ['Samir Boudiaf', 'Fatima Zahra Mekki'], ecommerce: ['Lina Kaci', 'Sofiane Rahmani'], sme: ['Karim Aït Ali', 'Hakim Bensalem', 'Nadia Ferhat'] };
 
 function buildFile(p: ProfileId, s: FileSeed, i: number) {
   const [name, status, domain, entity, rows, days, o = {}] = s;
@@ -134,13 +134,13 @@ const DIRECTORY: Provider[] = [
 ];
 const RECO: Record<ProfileId, Record<string, string>> = {
   shop: { pos_caisse: 'You type 44 sales a day by hand — a till connection saves about 40 minutes daily.', google_drive: 'You photographed 6 supplier invoices this month. A shared folder files them automatically.', baridimob: '14% of your sales are not cash. This shows them without typing.', google_business: 'Most corner-shop customers find you on Google Maps.' },
-  ecommerce: { yalidine: '15.6% of deliveries fail. Live tracking shows where, before you pay for ads there.', whatsapp_business: '6 orders are waiting for confirmation. Confirming in WhatsApp is 3× faster.', tiktok_ads: 'Your TikTok connection stopped 6 days ago — reconnect to keep profit per campaign right.', instagram: 'Reels bring 3× more reach than posts for you.' },
+  ecommerce: { yalidine: '10% of deliveries fail. Live tracking shows where, before you pay for ads there.', whatsapp_business: '4 orders are waiting for confirmation. Confirming in WhatsApp is 3× faster.', tiktok_ads: 'Your TikTok connection stopped 6 days ago — reconnect to keep profit per campaign right.', instagram: 'Reels bring 3× more reach than posts for you.' },
   sme: { bank_feed: 'Cash may go negative in 41 days. A bank feed keeps the forecast exact.', hubspot: 'Your pipeline lives in a CSV. A CRM link keeps deals and the client map current.', google_calendar: '6 clients have had no contact for 60+ days. Meetings fill this in automatically.', quickbooks: '58% of receivables are overdue. Invoice sync flags each late payer.' },
 };
 const START: Record<ProfileId, [string, string, string, number, string | null][]> = {
   shop: [['google_sheets', 'connected', 'Cahier de caisse (Google Sheets)', 35, null], ['csv_excel', 'connected', 'Uploads', 180, null]],
   ecommerce: [['shopify', 'connected', 'nova-store.myshopify.com', 12, null], ['meta_ads', 'connected', 'Nova Store — compte publicitaire', 50, null], ['tiktok_ads', 'expired', 'Nova Store — TikTok Ads', 60 * 24 * 6, 'Access token expired — reconnect the account.'], ['rapido_colis', 'connected', 'Compte pro Rapido', 90, null]],
-  sme: [['google_sheets', 'connected', 'Suivi projets 2026', 120, null], ['google_drive', 'connected', 'Dossier Factures fournisseurs', 240, null], ['quickbooks', 'error', 'Atlas Services SARL', 60 * 30, 'The platform did not answer (timeout).']],
+  sme: [['google_sheets', 'connected', 'Suivi projets 2026', 120, null], ['google_drive', 'connected', 'Dossier Factures fournisseurs', 240, null], ['quickbooks', 'connected', 'Atlas Services SARL', 60 * 30, 'The platform did not answer (timeout).']],
 };
 const CONN: Partial<Record<ProfileId, any[]>> = {};
 const RECS = [1250, 18, 12, 214, 90, 256, 40, 33];
@@ -172,9 +172,9 @@ const PROFILE: Record<ProfileId, any> = {
 };
 const BRANCHES: Record<ProfileId, [string, string, boolean][]> = { shop: [['Magasin principal', 'Cité 1200 logements, Bab Ezzouar', true], ['Réserve (arrière-boutique)', 'Même adresse', true]], ecommerce: [['Entrepôt Alger', 'Zone d’activité Oued Smar', true], ['Point relais Oran', 'Hai Es Salam', false]], sme: [['Siège — Hydra', 'Rue des Frères Oughlis, Hydra', true], ['Dépôt — Rouiba', 'Zone industrielle Rouiba', true], ['Antenne Oran', 'Bir El Djir', true]] };
 const TEAM: Record<ProfileId, [string, string, string, string, number][]> = {
-  shop: [['Yacine', 'yacine@cornermarket.test', 'cashier', 'Cashier', 2], ['Fatima', 'fatima@cornermarket.test', 'staff', 'Shelves & stock', 0.2]],
+  shop: [['Yacine Hamdi', 'yacine@elamel.test', 'cashier', 'Cashier', 2], ['Fatima Zahra Mekki', 'fatima@elamel.test', 'staff', 'Shelves & stock', 0.2]],
   ecommerce: [['Ryad', 'ryad@novastore.test', 'support', 'Order confirmation', 0.1], ['Meriem', 'meriem@novastore.test', 'marketing', 'Marketing', 1], ['Comptable externe', 'cabinet@compta.test', 'viewer', 'Accountant (read only)', 6]],
-  sme: [['Samia L.', 'samia@atlas.test', 'manager', 'Finance manager', 0.3], ['Yacine D.', 'yacine@atlas.test', 'manager', 'Sales manager', 1], ['Farid M.', 'farid@atlas.test', 'manager', 'Operations manager', 0.1], ['Hakim B.', 'hakim@atlas.test', 'staff', 'Accountant', 2], ['Nadia F.', 'nadia@atlas.test', 'staff', 'HR & admin', 4]],
+  sme: [['Samia Lounis', 'samia@atlas.test', 'manager', 'Finance manager', 0.3], ['Yacine Djebbar', 'yacine@atlas.test', 'manager', 'Sales manager', 1], ['Farid Mansouri', 'farid@atlas.test', 'manager', 'Operations manager', 0.1], ['Hakim Bensalem', 'hakim@atlas.test', 'staff', 'Accountant', 2], ['Nadia Ferhat', 'nadia@atlas.test', 'staff', 'HR & admin', 4]],
 };
 const AUDIT: [string, string, string, string, number][] = [['user', 'intake.file.uploaded', 'file', 'success', 6], ['system', 'integration.sync.completed', 'connection', 'success', 35], ['ai', 'ai.analysis.ran', 'ai_job', 'success', 70], ['user', 'stock.count.recorded', 'product', 'success', 180], ['ai', 'ai.action.prepare', 'task', 'denied', 240],
   ['user', 'data.import.completed', 'dataset', 'success', 60 * 24 * 3], ['integration', 'integration.token.expired', 'connection', 'failed', 60 * 24 * 6], ['user', 'member.invited', 'member', 'success', 60 * 24 * 8], ['user', 'settings.risk.updated', 'settings', 'success', 60 * 24 * 12], ['system', 'risk.evaluation.ran', 'risk', 'success', 60 * 9]];
@@ -285,7 +285,7 @@ export function settingsMock(p: ProfileId, method: string, path: string, q: URLS
 function dataInsights(p: ProfileId) {
   const coverage: Record<ProfileId, [string, string, number, string][]> = {
     shop: [['sales', 'Sales', 95, '90 days, every day'], ['stock', 'Stock', 80, '18 products, counted 3 days ago'], ['expenses', 'Expenses', 60, 'Rent and wages; small costs missing'], ['suppliers', 'Suppliers', 85, '4 suppliers with prices'], ['customers', 'Customers', 35, '12 regulars named']],
-    ecommerce: [['orders', 'Orders', 98, 'Live from Shopify'], ['ads', 'Ad spend', 70, 'Meta live, TikTok stopped 6 days ago'], ['delivery', 'Delivery', 75, '1 of 2 couriers connected'], ['products', 'Product costs', 100, 'All 11 products'], ['customers', 'Customers', 90, '20 customers with region']],
+    ecommerce: [['orders', 'Orders', 98, 'Live from Shopify'], ['ads', 'Ad spend', 92, 'Meta live, TikTok needs a new sign-in'], ['delivery', 'Delivery', 75, '1 of 2 couriers connected'], ['products', 'Product costs', 100, 'All 11 products'], ['customers', 'Customers', 90, '20 customers with region']],
     sme: [['invoices', 'Invoices', 85, '40 invoices, S2 2026'], ['projects', 'Projects', 70, '8 projects, costs partly missing'], ['finance', 'Ledger', 90, 'Up to November'], ['contracts', 'Contracts', 55, '8 contracts, 2 without renewal date'], ['team', 'Team', 80, '18 people, 6 departments']],
   };
   const learned: Record<ProfileId, [string, string, string][]> = {
@@ -295,8 +295,8 @@ function dataInsights(p: ProfileId) {
   };
   const next: Record<ProfileId, [string, string, string][]> = {
     shop: [['Photos of this week’s supplier receipts', 'Keeps price-change alerts accurate.', 'High'], ['A stock count of the cleaning shelf', 'Confirms whether 2 slow products really are still there.', 'Medium'], ['Small daily expenses (bags, transport)', 'Makes the real profit figure complete.', 'Medium']],
-    ecommerce: [['EcoLivraison settlement statements', 'Reconciles 86,000 DZD of COD still unconfirmed.', 'High'], ['TikTok Ads report for December', 'Your TikTok link stopped — this fills the gap.', 'High'], ['Product weights', 'Makes shipping cost per product exact.', 'Low']],
-    sme: [['Project cost sheets (Bab Ezzouar annex)', 'Explains why the margin dropped from 34% to 8%.', 'High'], ['Bank statements for December', 'Confirms the cash low point forecast for late January.', 'High'], ['Renewal dates for 2 contracts', 'Adds them to the deadline watch.', 'Medium']],
+    ecommerce: [['EcoLivraison settlement statements', 'Reconciles 36,000 DZD of COD not yet settled.', 'High'], ['TikTok Ads report for December', 'Your TikTok link stopped — this fills the gap.', 'High'], ['Product weights', 'Makes shipping cost per product exact.', 'Low']],
+    sme: [['Project cost sheets (Bab Ezzouar annex)', 'Explains why the margin dropped from 34% to 27%.', 'High'], ['Bank statements for December', 'Confirms the cash low point forecast for late January.', 'High'], ['Renewal dates for 2 contracts', 'Adds them to the deadline watch.', 'Medium']],
   };
   return { coverage: coverage[p].map(([key, label, pct, note]) => ({ key, label, pct, note })), learned: learned[p].map(([source, text, link]) => ({ source, text, link })), next: next[p].map(([title, why, priority]) => ({ title, why, priority })), timeSavedHours: { shop: 11, ecommerce: 18, sme: 26 }[p] };
 }

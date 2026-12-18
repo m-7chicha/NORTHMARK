@@ -30,7 +30,7 @@ export default function CommerceOverview() {
           { tone: 'critical', label: t('High risks'), count: (d.alerts ?? []).filter((a: any) => a.severity === 'high' || a.severity === 'critical').length, to: '/risks', icon: <ShieldAlert /> },
           { tone: 'warning', label: t('To check'), count: (d.alerts ?? []).filter((a: any) => a.severity === 'moderate').length, to: '/risks', icon: <TriangleAlert /> },
           { tone: 'warning', label: t('Orders waiting > 48h'), count: f?.unconfirmed_over_48h ?? 0, to: '/orders?status=new', icon: <Clock /> },
-          { tone: 'critical', label: t('COD overdue'), count: d.cod?.overdue_amount ? 1 : 0, value: money(d.cod?.overdue_amount ?? 0), to: '/delivery?tab=cod', icon: <Banknote /> },
+          { tone: 'warning', label: t('COD overdue'), count: d.cod?.overdue_amount ? 1 : 0, value: money(d.cod?.overdue_amount ?? 0), to: '/delivery?tab=cod', icon: <Banknote /> },
         ]} />
         {f && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <KpiCard label={t('Orders placed')} value={fmt.num(f.placed)} change={chg(f.placed, pf?.placed)} source={`${money(f.placed_value)} · ${t('average')} ${money(f.avgOrderValue)}`} />

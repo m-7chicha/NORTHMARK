@@ -33,19 +33,19 @@ const SHOP_OPPS = () => [
     evidence: [{ label: 'Bought together', evidence_class: 'verified_internal', excerpt: 'Café moulu 250 g and Sucre 1 kg were in the same sale 46 times in 30 days.' }, { label: 'Extra money per month', evidence_class: 'calculated', calculation: '46 baskets × 20% × 870 DZD pack margin ≈ 8,000 DZD' }],
     assumptions: ['About 1 in 5 customers takes the pack when it is visible.'], limits: ['Only sales recorded with products are counted.'], risks: ['A pack price that is too low reduces your margin.'], products: ['Café moulu 250 g', 'Sucre 1 kg'] }),
   opp('opp-s2', { title: 'Call 3 regular customers who stopped coming', category: 'customer_retention', status: 'new', low: 7000, high: 9000, confidence: 0.6, effort: 'low',
-    problem: 'Mme Kaci, M. Hadj and Famille Larbi used to come every week. None of them bought anything in the last 5 weeks.', outcome: 'Some of them come back and buy as before.', next: 'Call or message them this week.',
+    problem: 'Houria Kaci, Mohamed Hadj and the Larbi family used to come every week. None of them bought anything in the last 5 weeks.', outcome: 'Some of them come back and buy as before.', next: 'Call or message them this week.',
     basis: 'Per month: what these 3 customers spent on average before they stopped.', kpi: 'active_customers', cost: 'A few phone calls',
     evidence: [{ label: 'Customers who stopped', evidence_class: 'verified_internal', excerpt: '3 customers with 4+ purchases a month have not bought for 35 days or more.' }, { label: 'What they used to spend', evidence_class: 'calculated', calculation: '3 customers × about 3,000 DZD a month ≈ 9,000 DZD' }],
     assumptions: ['At least 2 of the 3 can come back.'], limits: ['Only customers you registered by name are tracked.'], risks: [] }),
   opp('opp-s3', { title: 'Raise cooking oil by 10 DZD', category: 'pricing', status: 'under_review', low: 4500, high: 6000, confidence: 0.65, effort: 'low',
-    problem: 'Your supplier raised the cost by 16%. At today’s price you keep only 12% on each bottle.', outcome: 'Margin on oil back to about 15%.', next: 'Change the price label and watch sales for 2 weeks.',
+    problem: 'Your supplier raised the cost by 8%. At today’s price you keep only 12% on each bottle.', outcome: 'Margin on oil back to about 15%.', next: 'Change the price label and watch sales for 2 weeks.',
     basis: 'Per month: about 177 bottles × 10 DZD, minus a few lost sales.', kpi: 'gross_margin_pct', cost: 'None',
-    evidence: [{ label: 'Purchase cost went up', evidence_class: 'verified_internal', excerpt: 'Grossiste Benali: 250 DZD → 290 DZD per bottle.' }, { label: 'Margin today', evidence_class: 'calculated', calculation: '(330 − 290) ÷ 330 = 12.1%' }],
+    evidence: [{ label: 'Purchase cost went up', evidence_class: 'verified_internal', excerpt: 'Grossiste Benali: 268 DZD → 290 DZD per bottle.' }, { label: 'Margin today', evidence_class: 'calculated', calculation: '(330 − 290) ÷ 330 = 12.1%' }],
     assumptions: ['Customers accept a 10 DZD rise because other shops are higher.'], limits: ['Prices of nearby shops are not checked yet.'], risks: ['Some customers may buy oil elsewhere.'], products: ['Huile de table 1 L'] }),
-  opp('opp-s4', { title: 'Sell the washing powder that is not moving', category: 'inventory', status: 'new', low: 18000, high: 36000, confidence: 0.55, effort: 'medium',
-    problem: '38 boxes of washing powder have not sold for 86 days. That is 36,100 DZD of your money stuck on the shelf.', outcome: 'Money back in your cash box, shelf space for products that sell.', next: 'Offer it at a small discount with a best-seller.',
+  opp('opp-s4', { title: 'Sell the washing powder that is not moving', category: 'inventory', status: 'new', low: 11000, high: 22800, confidence: 0.55, effort: 'medium',
+    problem: '24 boxes of washing powder have not sold for 64 days. That is 22,800 DZD of your money stuck on the shelf.', outcome: 'Money back in your cash box, shelf space for products that sell.', next: 'Offer it at a small discount with a best-seller.',
     basis: 'Money freed: half to all of the stock value, depending on the discount.', kpi: 'revenue', cost: 'A 10% discount on these boxes',
-    evidence: [{ label: 'Days without a sale', evidence_class: 'verified_internal', excerpt: 'Lessive poudre 4 kg: last sale 86 days ago, 38 in stock.' }],
+    evidence: [{ label: 'Days without a sale', evidence_class: 'verified_internal', excerpt: 'Lessive poudre 4 kg: last sale 64 days ago, 24 in stock.' }],
     assumptions: ['A discount moves at least half of the stock in a month.'], limits: [], risks: ['Discounting too much loses money on each box.'], products: ['Lessive poudre 4 kg'] }),
   opp('opp-s5', { title: 'Keep more milk before Fridays', category: 'demand', status: 'new', low: 5000, high: 7500, confidence: 0.68, effort: 'low',
     problem: 'Milk ran out on two Fridays in a row. Customers who could not find it left without buying.', outcome: 'No empty shelf on the busiest milk day.', next: 'Order 20% more milk on Wednesdays.',
@@ -62,9 +62,9 @@ function strategy(id: string, p: { title: string; objective: string; kpi: string
 }
 const SHOP_PLANS = () => [
   strategy('str-s1', { title: 'Milk always on the shelf on Fridays', objective: 'No more empty milk shelf on the busiest day.', kpi: 'revenue', status: 'in_progress', opportunity_id: null, baseline: 21000, target: 26000, actions: [
-    { id: 'act-1', title: 'Order 20% more milk every Wednesday', description: null, owner_employee_id: 'emp-owner', owner_name: 'Samir B.', due_date: ymd(10), status: 'done', task_id: null },
-    { id: 'act-2', title: 'Check the milk shelf on Friday at noon', description: null, owner_employee_id: 'emp-s2', owner_name: 'Yacine', due_date: ymd(3), status: 'done', task_id: null },
-    { id: 'act-3', title: 'Compare Friday sales after 2 weeks', description: null, owner_employee_id: 'emp-owner', owner_name: 'Samir B.', due_date: ymd(-4), status: 'task_created', task_id: null },
+    { id: 'act-1', title: 'Order 20% more milk every Wednesday', description: null, owner_employee_id: 'emp-owner', owner_name: 'Samir Boudiaf', due_date: ymd(10), status: 'done', task_id: null },
+    { id: 'act-2', title: 'Check the milk shelf on Friday at noon', description: null, owner_employee_id: 'emp-s2', owner_name: 'Yacine Hamdi', due_date: ymd(3), status: 'done', task_id: null },
+    { id: 'act-3', title: 'Compare Friday sales after 2 weeks', description: null, owner_employee_id: 'emp-owner', owner_name: 'Samir Boudiaf', due_date: ymd(-4), status: 'task_created', task_id: null },
   ] }),
 ];
 
@@ -79,20 +79,20 @@ const SHOP_FINDINGS = () => [
 
 
 const ECOM_OPPS = () => [
-  opp('opp-e1', { title: 'Move TikTok budget to Meta retargeting', category: 'marketing', status: 'new', low: 60000, high: 110000, confidence: 0.7, effort: 'low',
-    problem: 'Two TikTok campaigns lose money after delivery costs, while Meta retargeting earns 3.9 ROAS.', outcome: 'Same ad spend, more profitable delivered orders.', next: 'Pause “Badges vidéos UGC” and add 30,000 DZD/day to retargeting.',
+  opp('opp-e1', { title: 'Move TikTok budget to Meta retargeting', category: 'marketing', status: 'new', low: 35000, high: 60000, confidence: 0.7, effort: 'low',
+    problem: 'One TikTok campaign loses money after delivery costs, while Meta retargeting earns 5.3× its spend.', outcome: 'Same ad spend, more profitable delivered orders.', next: 'Pause “Badges vidéos UGC” and add 30,000 DZD/day to retargeting.',
     basis: 'Per month: shifted spend × difference in profit per dinar.', kpi: 'revenue', cost: 'None — budget is moved, not added',
-    evidence: [{ label: 'Profit after ads', evidence_class: 'calculated', calculation: 'TikTok UGC: −168,000 DZD; Meta retargeting: +144,000 DZD (90 days)' }],
+    evidence: [{ label: 'Profit after ads', evidence_class: 'calculated', calculation: 'TikTok UGC: −34,000 DZD; Meta retargeting: +179,000 DZD (90 days)' }],
     assumptions: ['Retargeting keeps its return at a higher budget.'], limits: ['Attribution uses the campaign tag on the order.'], risks: ['Audience fatigue if the budget grows too fast.'] }),
   opp('opp-e2', { title: 'Confirm orders by phone within 2 hours', category: 'operations', status: 'new', low: 45000, high: 80000, confidence: 0.65, effort: 'medium',
-    problem: '12% of orders are cancelled; most were confirmed more than 24 hours after being placed.', outcome: 'Fewer cancellations and failed deliveries.', next: 'Call new orders twice a day at 11:00 and 17:00.',
+    problem: '12% of orders are cancelled; half of them were confirmed more than 24 hours after being placed.', outcome: 'Fewer cancellations and failed deliveries.', next: 'Call new orders twice a day at 11:00 and 17:00.',
     basis: 'Per month: cancellations avoided × average contribution per order.', kpi: 'orders', cost: 'About 2 hours of calls per day',
     evidence: [{ label: 'Cancellation by confirmation delay', evidence_class: 'verified_internal', excerpt: 'Confirmed < 2 h: 4% cancelled. Confirmed > 24 h: 19% cancelled.' }],
     assumptions: ['Faster calls reach customers while they still want the product.'], limits: [], risks: [] }),
   opp('opp-e3', { title: 'Switch Constantine deliveries to Rapido Colis', category: 'delivery', status: 'under_review', low: 30000, high: 55000, confidence: 0.6, effort: 'low',
-    problem: 'EcoLivraison fails 37% of deliveries in Constantine, Rapido Colis 10% elsewhere.', outcome: 'More delivered orders, fewer returns.', next: 'Send the next 20 Constantine orders with Rapido Colis.',
+    problem: 'EcoLivraison fails 31% of deliveries in Constantine, Rapido Colis 7% elsewhere.', outcome: 'More delivered orders, fewer returns.', next: 'Send the next 20 Constantine orders with Rapido Colis.',
     basis: 'Per month: failed deliveries avoided × contribution per order.', kpi: 'delivery_success', cost: 'About 100 DZD more per parcel',
-    evidence: [{ label: 'Failure rate by company', evidence_class: 'verified_internal', excerpt: 'EcoLivraison Constantine: 13 of 21 failed or returned.' }],
+    evidence: [{ label: 'Failure rate by company', evidence_class: 'verified_internal', excerpt: 'EcoLivraison Constantine: 13 of 42 failed or returned.' }],
     assumptions: ['Rapido Colis performs in Constantine as in other regions.'], limits: ['Small sample in Constantine.'], risks: [] }),
   opp('opp-e4', { title: 'Bundle the hair brush with heat protection spray', category: 'cross_sell', status: 'new', low: 25000, high: 40000, confidence: 0.55, effort: 'low',
     problem: 'Customers of the hair brush often ask about protection products in comments.', outcome: 'Higher order value on the best-margin product.', next: 'Offer the bundle at checkout for 7 days.',
@@ -112,26 +112,26 @@ const SME_OPPS = () => [
     evidence: [{ label: 'Margin by service', evidence_class: 'calculated', calculation: 'Audit 63%, Installation 34%, Facility management 29%' }],
     assumptions: ['40% of pre-audits become paid audits.'], limits: ['Win rate based on 5 past audits.'], risks: [] }),
   opp('op3', { title: 'Invoice milestones within 3 days of completion', category: 'cash', status: 'under_review', low: 900000, high: 1400000, confidence: 0.7, effort: 'low',
-    problem: 'Milestone invoices are sent 11 days after completion on average.', outcome: 'Cash arrives earlier; the January cash gap shrinks.', next: 'Add an invoice task to every milestone.',
+    problem: 'Milestone invoices are sent 11 days after completion on average.', outcome: 'Cash arrives earlier; the January low point rises.', next: 'Add an invoice task to every milestone.',
     basis: 'Cash brought forward over the next 60 days.', kpi: 'cash', cost: 'None',
     evidence: [{ label: 'Invoice delay', evidence_class: 'verified_internal', excerpt: '14 milestones: 11.2 days from completion to invoice.' }],
     assumptions: [], limits: [], risks: [] }),
 ];
 const ECOM_PLANS = () => [
-  strategy('str-e1', { title: 'Profitable ads only', objective: 'Every active campaign earns money after delivery and product costs.', kpi: 'revenue', status: 'in_progress', opportunity_id: 'opp-e1', baseline: 129800, target: 0, actions: [
-    { id: 'act-e1', title: 'Pause TikTok “Badges vidéos UGC”', description: null, owner_employee_id: 'emp-e3', owner_name: 'Amel T.', due_date: ymd(-1), status: 'task_created', task_id: null },
-    { id: 'act-e2', title: 'Raise Meta retargeting by 30,000 DZD/day', description: null, owner_employee_id: 'emp-e3', owner_name: 'Amel T.', due_date: ymd(-2), status: 'planned', task_id: null },
-    { id: 'act-e3', title: 'Review profit per campaign every Monday', description: null, owner_employee_id: 'emp-owner', owner_name: 'Lina K.', due_date: ymd(-5), status: 'planned', task_id: null },
+  strategy('str-e1', { title: 'Profitable ads only', objective: 'Every active campaign earns money after delivery and product costs.', kpi: 'revenue', status: 'in_progress', opportunity_id: 'opp-e1', baseline: 297500, target: 360000, actions: [
+    { id: 'act-e1', title: 'Pause TikTok “Gadgets vidéos UGC”', description: null, owner_employee_id: 'emp-e3', owner_name: 'Amel Tlemçani', due_date: ymd(-1), status: 'task_created', task_id: null },
+    { id: 'act-e2', title: 'Raise Meta retargeting by 30,000 DZD/day', description: null, owner_employee_id: 'emp-e3', owner_name: 'Amel Tlemçani', due_date: ymd(-2), status: 'planned', task_id: null },
+    { id: 'act-e3', title: 'Review profit per campaign every Monday', description: null, owner_employee_id: 'emp-owner', owner_name: 'Lina Kaci', due_date: ymd(-5), status: 'planned', task_id: null },
   ] }),
   strategy('str-e2', { title: 'Confirm every order within 2 hours', objective: 'Cancellation rate under 8%.', kpi: 'orders', status: 'approved', opportunity_id: 'opp-e2', baseline: 12, target: 8, actions: [
-    { id: 'act-e4', title: 'Call new orders at 11:00 and 17:00', description: null, owner_employee_id: 'emp-e2', owner_name: 'Sofiane R.', due_date: ymd(-3), status: 'planned', task_id: null },
+    { id: 'act-e4', title: 'Call new orders at 11:00 and 17:00', description: null, owner_employee_id: 'emp-e2', owner_name: 'Sofiane Rahmani', due_date: ymd(-3), status: 'planned', task_id: null },
   ] }),
 ];
 const SME_PLANS = () => [
-  strategy('str-m1', { title: 'Close the January cash gap', objective: 'Cash stays above 500,000 DZD through February.', kpi: 'cash', status: 'in_progress', opportunity_id: 'op3', baseline: -1350000, target: 500000, actions: [
-    { id: 'act-m1', title: 'Invoice completed milestones within 3 days', description: null, owner_employee_id: null, owner_name: 'Samia L.', due_date: ymd(-3), status: 'task_created', task_id: null },
-    { id: 'act-m2', title: 'Agree payment dates on the 3 oldest invoices', description: null, owner_employee_id: null, owner_name: 'Samia L.', due_date: ymd(2), status: 'task_created', task_id: null },
-    { id: 'act-m3', title: 'Move the TGBT purchase to 60-day terms', description: null, owner_employee_id: null, owner_name: 'Khaled B.', due_date: ymd(-5), status: 'planned', task_id: null },
+  strategy('str-m1', { title: 'Keep cash above 1 M DZD in January', objective: 'Cash stays above 1,000,000 DZD through February.', kpi: 'cash', status: 'in_progress', opportunity_id: 'op3', baseline: 380000, target: 1000000, actions: [
+    { id: 'act-m1', title: 'Invoice completed milestones within 3 days', description: null, owner_employee_id: null, owner_name: 'Samia Lounis', due_date: ymd(-3), status: 'task_created', task_id: null },
+    { id: 'act-m2', title: 'Agree payment dates on the 3 oldest invoices', description: null, owner_employee_id: null, owner_name: 'Samia Lounis', due_date: ymd(2), status: 'task_created', task_id: null },
+    { id: 'act-m3', title: 'Move the TGBT purchase to 60-day terms', description: null, owner_employee_id: null, owner_name: 'Khaled Benali', due_date: ymd(-5), status: 'planned', task_id: null },
   ] }),
   strategy('str-m2', { title: 'Renew the hotel contract early', objective: 'Signed 24-month renewal before day 30.', kpi: 'revenue', status: 'draft', opportunity_id: 'op1', baseline: 0, target: 7680000, actions: [] }),
 ];
@@ -199,7 +199,7 @@ function growthRaw(p: ProfileId, method: string, path: string, body: any, people
     const next: Record<string, string> = { submit: 'awaiting_approval', start: 'in_progress', pause: 'paused', resume: 'in_progress', complete: 'completed', cancel: 'cancelled', evaluate: 'evaluated' };
     if (seg[2] && next[seg[2]]) {
       if (seg[2] === 'submit') s.approval = { id: `apr-${s.id}`, payload_hash: 'mock', status: 'pending', risk_level: 'low', summary: `Start the plan “${s.title}”`, target: s.title,
-        consequences: `${s.actions.length} tasks are created for the people named in the plan.`, scope: 'This plan only', requested_by_name: 'Samir B.', requested_by_ai_job_id: null, requires_explicit_confirmation: false,
+        consequences: `${s.actions.length} tasks are created for the people named in the plan.`, scope: 'This plan only', requested_by_name: 'Samir Boudiaf', requested_by_ai_job_id: null, requires_explicit_confirmation: false,
         changes: { plan: s.title, actions: s.actions.map((a: Action) => `${a.title} — ${a.owner_name ?? '?'}, ${a.due_date ?? '?'}`) }, decided_at: null, decided_by_name: null, decision_note: null };
       if (seg[2] === 'start') s.actions.forEach((a: Action) => { if (a.status !== 'done') a.status = 'task_created'; });
       if (seg[2] === 'evaluate') {
@@ -223,7 +223,7 @@ function growthRaw(p: ProfileId, method: string, path: string, body: any, people
     const s = st.plans.find((x) => x.approval?.id === seg[1]); if (!s) return undefined;
     const ok = body.decision === 'approve' || body.decision === 'approved';
     s.status = ok ? 'approved' : 'draft';
-    s.approval = { ...s.approval, status: ok ? 'approved' : 'rejected', decided_at: new Date().toISOString(), decided_by_name: 'Samir B.', decision_note: body.note ?? null };
+    s.approval = { ...s.approval, status: ok ? 'approved' : 'rejected', decided_at: new Date().toISOString(), decided_by_name: 'Samir Boudiaf', decision_note: body.note ?? null };
     return { ok: true };
   }
 

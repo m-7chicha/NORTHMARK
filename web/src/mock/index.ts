@@ -24,8 +24,8 @@ function notes(p: ProfileId, D: any) {
   const risk = D.rk.slice(0, 3).map((r: any, i: number) => ({ id: `n-r${i}`, type: 'risk', tone: tone(r.severity), title: r.title, body: r.recommended_action, link: `/risks/${r.id}`, created_at: minsAgo([12, 95, 60 * 26][i]), read_at: null as string | null }));
   const extra: Record<ProfileId, [string, string, string, string, string, number][]> = {
     shop: [['opportunity', 'success', 'New idea: sell coffee and sugar together', 'Could bring 6,000–10,000 DZD a month.', '/opportunities/opp-s1', 40], ['delivery', 'warning', 'Laiterie Distribution Centre delivery is late', 'Expected yesterday. Milk stock is low.', '/suppliers', 60 * 5], ['money', 'info', 'Rent of 45,000 DZD is due in 14 days', 'Laid out in Expenses & Finance.', '/expenses', 60 * 50]],
-    ecommerce: [['delivery', 'warning', '6 orders are waiting for confirmation', 'Call the customers before shipping.', '/orders', 30], ['money', 'success', 'Rapido Colis settlement received', '118,000 DZD confirmed in your account.', '/delivery', 60 * 7], ['file', 'info', 'TikTok Ads report imported', '12 campaigns updated.', '/marketing', 60 * 30]],
-    sme: [['money', 'warning', 'Invoice INV-2026-0100 is 30 days late', 'Groupe Hôtelier El Djazair · 640,000 DZD.', '/invoicing', 45], ['file', 'info', 'Approval needed: TGBT panels purchase', 'Requested by Khaled B. (Purchasing).', '/execution', 60 * 3], ['opportunity', 'success', 'Contract renewal in 38 days', 'Clinique Les Oliviers · facility management.', '/crm', 60 * 28]],
+    ecommerce: [['delivery', 'warning', '4 orders are waiting for confirmation', 'Call the customers before shipping.', '/orders', 30], ['money', 'success', 'Rapido Colis settlement received', '118,000 DZD confirmed in your account.', '/delivery', 60 * 7], ['file', 'info', 'TikTok Ads report imported', '12 campaigns updated.', '/marketing', 60 * 30]],
+    sme: [['money', 'warning', 'Invoice INV-2026-0108 is 5 days late', 'Hôtel Sahel Oran · 196,000 DZD.', '/invoicing', 45], ['file', 'info', 'Approval needed: TGBT panels purchase', 'Requested by Khaled Benali (Purchasing).', '/execution', 60 * 3], ['opportunity', 'success', 'Contract renewal in 38 days', 'Clinique Les Oliviers · facility management.', '/crm', 60 * 28]],
   };
   const ev = extra[p].map(([type, t, title, body, link, m], i) => ({ id: `n-e${i}`, type, tone: t, title, body, link, created_at: minsAgo(m), read_at: null as string | null }));
   const all = [...risk, ...ev].sort((a, b) => b.created_at.localeCompare(a.created_at));
@@ -33,7 +33,7 @@ function notes(p: ProfileId, D: any) {
   return all;
 }
 
-const SHOP_TEAM = [{ id: 'emp-owner', full_name: 'Samir B.', job_title: 'Owner', department: null, skills: [], status: 'active' }, { id: 'emp-s2', full_name: 'Yacine', job_title: 'Cashier', department: null, skills: [], status: 'active' }, { id: 'emp-s3', full_name: 'Fatima', job_title: 'Shelves & stock', department: null, skills: [], status: 'active' }];
+const SHOP_TEAM = [{ id: 'emp-owner', full_name: 'Samir Boudiaf', job_title: 'Owner', department: null, skills: [], status: 'active' }, { id: 'emp-s2', full_name: 'Yacine Hamdi', job_title: 'Cashier', department: null, skills: [], status: 'active' }, { id: 'emp-s3', full_name: 'Fatima Zahra Mekki', job_title: 'Shelves & stock', department: null, skills: [], status: 'active' }];
 type Job = { type: string; text: string; status: 'running' | 'succeeded' | 'failed'; output?: any; error?: string; created: string; findings?: any[] };
 const JOBS = new Map<string, Job>();
 const CONTENT: Partial<Record<ProfileId, any[]>> = {};
@@ -64,7 +64,7 @@ async function resolve(p: ProfileId, method: string, path: string, body: any): P
   // ── session ──
   if (pathname === '/auth/me') return { user: { id: 'u-' + p, email: c.email, full_name: c.owner, email_verified_at: iso(100), preferences: {} }, tenants: [{ id: c.tenant, name: c.name, role: 'owner', edition_id: c.edition }], activeTenantId: c.tenant, csrfToken: 'mock' };
   if (pathname === '/me/context') return context(p);
-  if (pathname === '/me/counters') { const ideas = growth(p, 'GET', '/opportunities', {}, [], q) ?? []; return { unread: (NOTES[p] ??= notes(p, D)).filter((n) => !n.read_at).length, approvals: OPS.approvals(p).filter((a) => a.status === 'pending').length, review: 0, myTasks: OPS.tasks(p, D).filter((x) => x.assignee_employee_id === 'emp-owner' && !['completed', 'cancelled'].includes(x.status)).length, opportunities: ideas.filter((o: any) => o.status === 'new').length, risks: D.rk.length }; }
+  if (pathname === '/me/counters') { const ideas = growth(p, 'GET', '/opportunities', {}, [], q) ?? []; return { unread: (NOTES[p] ??= notes(p, D)).filter((n) => !n.read_at).length, approvals: OPS.approvals(p).filter((a) => a.status === 'pending').length, review: 0, myTasks: OPS.tasks(p, D).filter((x) => x.assignee_employee_id === 'emp-owner' && !['completed', 'cancelled'].includes(x.status)).length, opportunities: ideas.filter((o: any) => o.status === 'new').length, risks: D.rk.filter((r: any) => r.severity === 'high' || r.severity === 'critical').length }; }
 
   // ── growth path (ideas, plans, steps, market research): stateful for the session ──
   const people = D.people ?? (p === 'shop' ? SHOP_TEAM : [{ id: 'emp-owner', full_name: c.owner }]);
@@ -231,8 +231,8 @@ async function resolve(p: ProfileId, method: string, path: string, body: any): P
   if (pathname === '/profile') return { version: 3, updated_at: iso(4), company: { name: c.name, currency: 'DZD', business_models: [] }, versions: [], data: { identity: { legalName: c.name, tradingName: c.name, city: 'Alger', country: 'Algérie', website: '', description: c.editionName }, industry: c.editionName, businessModels: [], salesChannels: [], existingTools: [], productsServices: '', targetCustomers: '', objectives: [] } };
 
   if (pathname === '/intelligence/finance') {
-    const monthly = Array.from({ length: 12 }, (_, i) => ({ month: ymd((11 - i) * 30).slice(0, 7), revenue: [3.1, 3.4, 2.9, 3.6, 3.8, 3.3, 4.1, 3.7, 3.2, 3.9, 3.5, 2.8][i] * (p === 'shop' ? 180000 : p === 'ecommerce' ? 260000 : 1000000) }));
-    return { revenue: { period: { from: ymd(89), to: ymd(0) }, revenue: monthly.slice(-3).reduce((a, m) => a + m.revenue, 0), revenueChangePct: -6.2, transactions: p === 'sme' ? 38 : 3900, avgOrderValue: p === 'sme' ? 231000 : 460, monthly,
+    const monthly = Array.from({ length: 12 }, (_, i) => ({ month: ymd((11 - i) * 30).slice(0, 7), revenue: [3.1, 3.2, 3.0, 3.3, 3.5, 3.4, 3.6, 3.5, 3.4, 3.7, 3.8, 3.9][i] * (p === 'shop' ? 360000 : p === 'ecommerce' ? 300000 : 1000000) }));
+    return { revenue: { period: { from: ymd(89), to: ymd(0) }, revenue: monthly.slice(-3).reduce((a, m) => a + m.revenue, 0), revenueChangePct: 4.8, transactions: p === 'sme' ? 38 : 3900, avgOrderValue: p === 'sme' ? 231000 : 460, monthly,
       byChannel: [{ channel: 'unspecified', revenue: monthly.slice(-3).reduce((a, m) => a + m.revenue, 0) }], byBranch: [], anomalies: [], limitations: ['Mock mode: synthetic figures.'] },
       costs: { grossMarginPct: p === 'sme' ? 34 : 22.4, costCoveragePct: 100, byCategory: [{ category: 'wages', total: 840000 }, { category: 'rent', total: 135000 }], limitations: [] } };
   }
