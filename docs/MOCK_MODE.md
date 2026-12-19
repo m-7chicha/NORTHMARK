@@ -8,7 +8,7 @@ The web app runs entirely on synthetic data, with no server. This is on by defau
   - `web/src/mock/personas.ts` holds the three companies and their data.
   - `web/src/mock/index.ts` turns an API path into mock data. `api()` in `web/src/api.ts` sends every request there while mock mode is on.
 - **Writes** (forms, approvals) return success but change nothing. Reloading the page restores the data.
-- **AI (Gemini, key in `web/.env.local`, called through the dev-server proxy in `web/vite.config.ts`):** assistant, market research, idea discovery, and AI advice in the client window, Files & Imports insights and Connected Platforms recommendations (`/ai/advice/*` in `mock/settings.ts`, prompts in `mock/ai.ts`). Advice is cached per session; while the AI works, or when it is busy, the built-in suggestions show with a label saying so. The fast model `gemini-flash-lite-latest` is tried first.
+- **AI (Gemini, key in `web/.env.local`, called through `web/gemini-proxy.ts`: the dev server route in `web/vite.config.ts`, and `web/api/gemini.ts` on Vercel):** assistant, market research, idea discovery, and AI advice in the client window, Files & Imports insights and Connected Platforms recommendations (`/ai/advice/*` in `mock/settings.ts`, prompts in `mock/ai.ts`). Advice is cached per session; while the AI works, or when it is busy, the built-in suggestions show with a label saying so. The fast model `gemini-flash-lite-latest` is tried first.
 
 ## Personas
 

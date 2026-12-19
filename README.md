@@ -63,6 +63,12 @@ npm run dev:web
 
 Open http://localhost:5173 and pick a workspace. Demo mode is the default; `localStorage.mock = '0'` switches the app to the real API.
 
+## Deploy the demo to Vercel
+
+1. Import the repository in Vercel and set **Root Directory** to `web`. Everything else comes from `web/vercel.json`.
+2. Add the environment variable `GEMINI_API_KEY` (optional: `GEMINI_MODEL`) so the AI assistant works. Without it, every page still works on demo data.
+3. Deploy. The AI requests go through the serverless function `web/api/gemini.ts`, so the key never reaches the browser.
+
 ## Run the full platform
 
 Prerequisite: podman (or docker) for PostgreSQL.
